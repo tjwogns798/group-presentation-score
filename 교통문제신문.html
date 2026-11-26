@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>어린이 교통 신문</title>
+  <style>
+    :root {
+      --paper: #f4efe4;
+      --sheet: #fffdf7;
+      --ink: #1f1c17;
+      --muted: #6f675b;
+      --line: #d9d0bf;
+      --rule: #2b2721;
+      --red: #b8352b;
+      --red-soft: #f6dfda;
+      --green: #2f6f4f;
+      --green-soft: #dcefe3;
+      --amber: #9a6a12;
+      --amber-soft: #f7ead0;
+      --blue: #2c5d8a;
+      --blue-soft: #dde9f4;
+      --white: #fff;
+      --c-jam: #d0632a;
+      --c-acc: #c23a3a;
+      --c-air: #557a2e;
+      --c-park: #2f63a3;
+      --c-wrap: #7a4fa0;
+      --head: "Batang", "AppleMyungjo", "Noto Serif KR", serif;
+      --body: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --content: 1080px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); color: var(--ink); }
+    body { margin: 0; min-width: 320px; font-family: var(--body); font-size: 17px; line-height: 1.6; background: var(--paper); }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button, select { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 3px solid rgba(44, 93, 138, .45); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    h1, h2, h3 { font-family: var(--head); margin: 0; letter-spacing: -.01em; line-height: 1.3; }
+    .muted { color: var(--muted); }
+    .small { font-size: 14px; }
+
+    /* header */
+    .app-header { position: sticky; top: 0; z-index: 20; background: rgba(244, 239, 228, .97); border-bottom: 1px solid var(--line); }
+    .header-inner { width: min(100% - 32px, var(--content)); margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+    .brand { display: flex; align-items: center; gap: 8px; font-family: var(--head); font-weight: 700; font-size: 21px; background: none; border: 0; padding: 0; white-space: nowrap; }
+    @media (max-width: 560px) { .brand { font-size: 17px; } .brand .bt { display: none; } .chip { padding: 5px 10px; font-size: 13px; } }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 700; }
+    .chip.btn:hover { border-color: var(--ink); }
+    .chip.dark { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    main { width: min(100% - 32px, var(--content)); margin: 0 auto; padding: 24px 0 80px; }
+
+    /* buttons */
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--rule); background: var(--white); border-radius: 12px; padding: 10px 18px; font-weight: 700; }
+    .button:hover:not(:disabled) { background: #f3eee3; }
+    .button.primary { background: var(--ink); color: var(--white); }
+    .button.primary:hover:not(:disabled) { background: #3a352d; }
+    .button.big { font-size: 19px; padding: 14px 26px; border-radius: 14px; }
+    .button.sm { font-size: 14px; padding: 6px 12px; border-radius: 10px; }
+    .button.danger { color: var(--red); border-color: var(--red); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+    .card + .card { margin-top: 16px; }
+
+    /* login */
+    .login { max-width: 520px; margin: 30px auto; text-align: center; }
+    .login h1 { font-size: 30px; }
+    .login form { margin-top: 20px; display: grid; gap: 14px; text-align: left; }
+    .login label { font-weight: 700; display: grid; gap: 6px; }
+    .login select, .login input { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 20px; background: var(--white); }
+    .login select:focus, .login input:focus { border-color: var(--ink); outline: none; }
+
+    /* front page */
+    .front { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 26px 28px 30px; box-shadow: 0 2px 0 rgba(0,0,0,.04); }
+    .masthead { text-align: center; border-bottom: 4px double var(--rule); padding-bottom: 10px; }
+    .masthead .title { font-family: var(--head); font-weight: 900; font-size: clamp(32px, 6vw, 54px); letter-spacing: .04em; line-height: 1.1; }
+    .masthead .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); margin-top: 10px; padding-top: 6px; flex-wrap: wrap; }
+    .lead { margin: 18px 0 6px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
+    .lead h2 { font-size: clamp(22px, 3.4vw, 30px); }
+    .lead p { margin: 6px 0 0; color: var(--muted); }
+    .progress-pill { font-weight: 700; font-size: 15px; background: var(--ink); color: var(--white); border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+    .stories { margin-top: 18px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+    .story { position: relative; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 18px 16px 20px; display: grid; gap: 8px; border-radius: 0; }
+    .story:nth-child(odd) { border-right: 1px solid var(--line); }
+    .story:hover { background: #fbf6ea; }
+    .story .kicker { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
+    .story h3 { font-size: 22px; }
+    .story p { margin: 0; color: var(--muted); font-size: 15px; }
+    .story svg { width: 100%; height: auto; border-radius: 8px; display: block; background: #eef3f6; }
+    .story .go { font-weight: 700; color: var(--accent); font-size: 15px; }
+    .stamp { position: absolute; top: 26px; right: 24px; transform: rotate(-12deg); border: 3px solid var(--red); color: var(--red); font-weight: 900; font-family: var(--head); border-radius: 10px; padding: 4px 10px; background: rgba(255,253,247,.9); font-size: 18px; line-height: 1.2; text-align: center; }
+    .stamp small { display: block; font-size: 12px; font-family: var(--body); }
+    .wrap-box { margin-top: 20px; border: 2px dashed var(--c-wrap); border-radius: 12px; padding: 18px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .wrap-box h3 { color: var(--c-wrap); font-size: 20px; }
+    .wrap-box p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+    /* article */
+    .paper { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 24px 30px 32px; }
+    .paper .masthead .title { font-size: clamp(24px, 4vw, 34px); }
+    .back { margin-bottom: 12px; }
+    .art-kicker { margin-top: 18px; display: inline-block; background: var(--accent); color: var(--white); font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 4px; }
+    .art-head { font-size: clamp(27px, 4.4vw, 40px); font-weight: 900; margin-top: 10px; line-height: 1.25; }
+    .art-sub { font-family: var(--head); font-size: clamp(18px, 2.4vw, 21px); color: #4a443a; margin: 10px 0 0; padding-left: 12px; border-left: 4px solid var(--accent); }
+    .byline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+    .art-body { margin-top: 18px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: start; }
+    .art-text p { font-size: 19px; line-height: 1.85; margin: 0 0 14px; text-indent: 1em; border-radius: 6px; transition: background .4s; }
+    .art-text p.hint { background: #fff1a8; box-shadow: 0 0 0 6px #fff1a8; }
+    .art-text p .pn { display: inline-block; min-width: 1.5em; font-size: 13px; color: var(--muted); font-weight: 700; text-indent: 0; }
+    .figure svg { width: 100%; height: auto; border-radius: 8px; display: block; background: #eef3f6; }
+    .figure figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+    .solution { margin-top: 18px; background: var(--green-soft); border-radius: 10px; padding: 14px 16px; }
+    .solution h4 { margin: 0 0 6px; font-size: 17px; color: var(--green); }
+    .solution ul { margin: 0; padding-left: 20px; }
+    .solution li { margin: 4px 0; font-size: 16px; }
+    .words { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; background: var(--white); }
+    .words h4 { margin: 0 0 6px; font-size: 16px; }
+    .words dl { margin: 0; display: grid; gap: 6px; }
+    .words dt { font-weight: 700; display: inline; }
+    .words dd { margin: 0; font-size: 15px; color: #4a443a; }
+
+    /* questions */
+    .qsec { margin-top: 26px; }
+    .qsec-title { display: flex; align-items: center; gap: 10px; font-family: var(--head); font-size: 24px; font-weight: 700; padding-bottom: 8px; border-bottom: 3px solid var(--ink); }
+    .qsec-title .tag { font-family: var(--body); font-size: 13px; background: var(--ink); color: var(--white); padding: 2px 10px; border-radius: 999px; }
+    .q { margin-top: 16px; background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+    .q-text { font-size: 19px; font-weight: 700; display: flex; gap: 10px; }
+    .q-no { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--white); display: grid; place-items: center; font-size: 16px; }
+    .opts { margin-top: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .opt { text-align: left; border: 2px solid var(--line); background: var(--white); border-radius: 12px; padding: 12px 14px; font-size: 17px; display: flex; gap: 10px; align-items: flex-start; }
+    .opt:hover:not(:disabled) { border-color: var(--ink); }
+    .opt .mark { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+    .opt.wrong { border-color: var(--red); background: var(--red-soft); opacity: .8; }
+    .opt.wrong .mark { border-color: var(--red); color: var(--red); }
+    .opt.right { border-color: var(--green); background: var(--green-soft); opacity: 1; }
+    .opt.right .mark { border-color: var(--green); background: var(--green); color: var(--white); }
+    .opt:disabled { cursor: default; opacity: 1; }
+    .feedback { margin-top: 10px; border-radius: 10px; padding: 10px 14px; font-size: 16px; }
+    .feedback.ok { background: var(--green-soft); color: #1f4d36; }
+    .feedback.no { background: var(--amber-soft); color: #5e4209; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .think textarea { width: 100%; margin-top: 12px; min-height: 120px; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 18px; line-height: 1.7; background: var(--white); resize: vertical; }
+    .think textarea:focus { border-color: var(--ink); outline: none; }
+    .think .helper { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+    .think .starter { font-size: 15px; color: var(--muted); margin-top: 6px; }
+    .submit-bar { margin-top: 22px; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--sheet); border: 2px solid var(--ink); border-radius: 14px; padding: 16px 20px; }
+    .submit-bar p { margin: 0; font-size: 16px; }
+    .done-box { margin-top: 22px; text-align: center; background: var(--green-soft); border-radius: 14px; padding: 22px; }
+    .done-box h3 { font-size: 24px; color: var(--green); }
+    .done-box p { margin: 6px 0 14px; }
+    .answer-view { margin-top: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; white-space: pre-wrap; font-size: 17px; }
+    .choice-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .choice-grid .opt { flex-direction: column; align-items: center; text-align: center; }
+    .choice-grid .opt.sel { border-color: var(--c-wrap); background: #efe6f6; }
+
+    /* teacher */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab { border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 15px; }
+    .tab.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .sync-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #bbb; display: inline-block; }
+    .dot.ok { background: var(--green); }
+    .dot.off { background: var(--red); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .stat b { display: block; font-size: 30px; font-family: var(--head); line-height: 1.2; }
+    .stat span { font-size: 13px; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--sheet); }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { font-size: 13px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    td.cell { text-align: center; white-space: nowrap; }
+    .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 13px; }
+    .pill.g { background: var(--green-soft); color: var(--green); }
+    .pill.a { background: var(--amber-soft); color: var(--amber); }
+    .pill.r { background: var(--red-soft); color: var(--red); }
+    .pill.n { color: #b5ad9f; }
+    .linkbtn { background: none; border: 0; padding: 0; font-weight: 700; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+    .bar { height: 12px; background: #ece6da; border-radius: 6px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--green); border-radius: 6px; }
+    .qstat { display: grid; grid-template-columns: 1fr 180px 56px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .qstat .wrongs { grid-column: 1 / -1; font-size: 13px; color: var(--muted); margin-top: -4px; }
+    .answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+    .ans { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 15px; white-space: pre-wrap; }
+    .ans .who { font-weight: 700; font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; white-space: normal; }
+    .ans.big { font-size: 20px; }
+    .field { display: grid; gap: 6px; font-weight: 700; font-size: 15px; margin-top: 12px; }
+    .field input, .field select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--white); font-weight: 400; }
+    .code-box { width: 100%; height: 160px; font-family: Consolas, monospace; font-size: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #faf8f2; }
+    .steps-ol { margin: 8px 0 12px; padding-left: 22px; font-size: 15px; }
+    .steps-ol li { margin: 4px 0; }
+    .helper { font-size: 14px; color: var(--muted); }
+    .warn { color: var(--amber); font-weight: 700; }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .settings-grid .card + .card { margin-top: 0; }
+    .lock { max-width: 420px; margin: 30px auto; text-align: center; }
+    .pin-input { font-size: 28px !important; letter-spacing: .5em; text-align: center; max-width: 220px; margin: 16px auto 0; display: block; border: 2px solid var(--line); border-radius: 12px; padding: 10px; }
+    .detail-art { border-top: 1px solid var(--line); padding: 14px 0; }
+    .detail-art h4 { margin: 0 0 6px; font-size: 17px; }
+    .detail-art .mc-line { font-size: 14px; color: var(--muted); }
+    .detail-art .qa { margin-top: 8px; }
+    .detail-art .qa b { font-size: 14px; display: block; }
+    .detail-art .qa div { white-space: pre-wrap; background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-top: 4px; }
+
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 12px 20px; border-radius: 12px; font-weight: 700; z-index: 50; max-width: calc(100% - 32px); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+    .burst { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+    .burst span { position: absolute; top: -40px; font-size: 28px; animation: fall 2.2s ease-in forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .2; } }
+
+    @media (max-width: 760px) {
+      body { font-size: 16px; }
+      .front, .paper { padding: 18px 16px 24px; }
+      .stories { grid-template-columns: 1fr; }
+      .story:nth-child(odd) { border-right: 0; }
+      .art-body { grid-template-columns: 1fr; }
+      .figure { order: -1; }
+      .opts { grid-template-columns: 1fr; }
+      .choice-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .settings-grid { grid-template-columns: 1fr; }
+      .qstat { grid-template-columns: 1fr 90px 46px; }
+      .lead { grid-template-columns: 1fr; }
+      .art-text p { font-size: 18px; }
+    }
+    @media print {
+      .app-header, .tabs, .sync-bar, .no-print, .toast { display: none !important; }
+      body, html { background: #fff; }
+      main { width: 100%; padding: 0; }
+      .card, .paper, .front { border: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <button class="brand" data-act="home" aria-label="첫 화면으로">🗞️ <span class="bt">어린이 교통 신문</span></button>
+      <div class="header-right" id="headerRight"></div>
+    </div>
+  </header>
+  <main id="app"></main>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ───────────── 기사와 질문 ───────────── */
+  const ARTICLES = [
+    {
+      id: "jam", color: "var(--c-jam)", kicker: "문제점 ① 교통 체증", emoji: "🚗",
+      short: "교통 체증", teaser: "차가 너무 많아 길이 꽉 막혀요",
+      head: "꽉 막힌 도로, 자동차가 거북이처럼 기어가요",
+      sub: "자동차가 많아지면서 생긴 교통 체증… 뉴욕은 ‘혼잡 통행료’, 우리나라는 ‘버스 전용 차로’로 해결 나서",
+      caption: "출퇴근 시간, 도로 위에 자동차가 길게 줄지어 서 있어요.",
+      paras: [
+        "주말 아침, 할머니 댁에 가려고 집을 나선 민준이네 가족은 깜짝 놀랐습니다. 도로 위에 자동차가 끝도 없이 줄지어 서 있었기 때문입니다. 평소 두 시간이면 가던 길을 다섯 시간이 걸려서야 겨우 도착했습니다.",
+        "이렇게 한꺼번에 많은 자동차가 몰려 길이 막히는 것을 ‘교통 체증’이라고 합니다. 교통이 발달하면서 자동차를 가진 사람이 많아졌고, 먼 곳까지 쉽고 빠르게 갈 수 있게 되었습니다. 하지만 출퇴근 시간이나 명절처럼 많은 사람이 같은 시간에 같은 곳으로 움직이면 도로가 자동차로 가득 차게 됩니다.",
+        "교통 체증이 생기면 길에서 시간을 낭비하게 됩니다. 오래 서 있는 자동차들이 내뿜는 매연 때문에 공기도 나빠집니다. 구급차나 소방차처럼 급하게 가야 하는 차가 길이 막혀 늦게 도착하는 일도 생깁니다.",
+        "세계 여러 도시는 교통 체증을 줄이려고 노력하고 있습니다. 미국 뉴욕시는 차가 가장 붐비는 도심에 자동차를 타고 들어가면 ‘혼잡 통행료’라는 돈을 내도록 했습니다. 돈을 내야 하니 꼭 필요한 사람만 자동차를 타고, 다른 사람들은 지하철이나 버스를 타게 된 것입니다. 우리나라 서울의 남산 터널에서도 혼잡 통행료를 받고 있습니다.",
+        "우리나라의 큰 도로에는 버스만 달릴 수 있는 ‘버스 전용 차로’도 있습니다. 버스 한 대에는 자동차 여러 대에 나누어 탈 사람들이 한꺼번에 탈 수 있습니다. 버스가 막히지 않고 빨리 달리면 더 많은 사람이 자동차 대신 버스를 타게 됩니다. 교통 전문가들은 가까운 곳은 걷거나 자전거를 타고, 먼 곳은 버스나 지하철 같은 대중교통을 이용하면 도로가 훨씬 덜 막힌다고 이야기합니다."
+      ],
+      solution: { title: "🛠️ 교통 체증을 줄이려는 노력", items: ["혼잡 통행료: 붐비는 곳에 차를 타고 들어가면 돈을 내요 (뉴욕, 서울 남산 터널)", "버스 전용 차로: 버스만 다니는 길을 만들어 버스가 빨리 달려요", "대중교통 이용하기: 자동차 대신 버스·지하철을 타요"] },
+      words: [["교통 체증", "많은 자동차가 한꺼번에 몰려 길이 막히는 것"], ["혼잡 통행료", "붐비는 곳을 자동차로 지나갈 때 내는 돈"], ["대중교통", "버스, 지하철처럼 여러 사람이 함께 타는 교통수단"]],
+      mc: [
+        { q: "‘교통 체증’은 무엇인가요?", options: ["많은 자동차가 한꺼번에 몰려 길이 막히는 것", "자동차가 고장 나서 멈추는 것", "비가 와서 길이 미끄러운 것", "신호등이 꺼져서 길을 건너지 못하는 것"], answer: 0, para: 1, explain: "맞아요! 많은 자동차가 같은 시간에 몰리면 길이 막혀요." },
+        { q: "기사에서 말한 교통 체증 때문에 생기는 문제가 <u>아닌</u> 것은?", options: ["길에서 시간을 낭비한다", "매연 때문에 공기가 나빠진다", "구급차가 늦게 도착할 수 있다", "도로가 저절로 넓어진다"], answer: 3, para: 2, explain: "맞아요! 길이 막힌다고 도로가 넓어지지는 않아요." },
+        { q: "뉴욕시가 교통 체증을 줄이려고 쓴 방법은 무엇인가요?", options: ["도심에 차를 타고 들어가면 혼잡 통행료를 내게 했다", "지하철을 모두 없앴다", "자동차를 공짜로 나누어 주었다", "버스가 다니지 못하게 했다"], answer: 0, para: 3, explain: "맞아요! 돈을 내야 하니 꼭 필요한 사람만 차를 타게 돼요." }
+      ],
+      think: [
+        { q: "차가 막혀서 불편했던 경험이 있나요? 언제, 어디에서, 어떤 기분이었는지 써 보세요.", starter: "예) 추석에 할머니 댁에 갈 때 차가 막혀서 …" },
+        { q: "‘혼잡 통행료’처럼 돈을 내게 하는 방법은 좋은 방법일까요? 좋은 점과 걱정되는 점을 생각해서 내 의견을 써 보세요.", starter: "나는 좋은 방법이라고 / 좋지 않은 방법이라고 생각한다. 왜냐하면 …" }
+      ]
+    },
+    {
+      id: "acc", color: "var(--c-acc)", kicker: "문제점 ② 교통사고", emoji: "🛴",
+      short: "교통사고", teaser: "빠르고 편리하지만 사고가 나기도 해요",
+      head: "빠르고 편리한 전동 킥보드, 사고도 함께 늘었어요",
+      sub: "새로운 교통수단이 늘면서 교통사고도 늘어… 바닥 신호등과 어린이 보호 구역으로 안전 지킨다",
+      caption: "횡단보도 앞에 바닥 신호등이 빛나고 있어요.",
+      paras: [
+        "학교 앞 인도 위를 쌩쌩 달리는 전동 킥보드를 본 적이 있나요? 전동 킥보드는 전기의 힘으로 움직여서 힘들이지 않고 빠르게 이동할 수 있습니다. 가까운 곳을 갈 때 편리해서 타는 사람이 많아졌습니다.",
+        "그런데 타는 사람이 많아지면서 전동 킥보드 사고도 몇 년 사이에 몇 배나 늘었습니다. 안전모를 쓰지 않고 타거나, 두 사람이 한 대에 함께 타거나, 사람이 걷는 인도에서 빠르게 달리다가 부딪치는 일이 많기 때문입니다. 전동 킥보드는 운전면허가 있는 사람만 탈 수 있어서 어린이는 탈 수 없습니다.",
+        "교통수단이 빨라지고 많아지면서 자동차, 오토바이, 자전거 사고도 일어납니다. 길을 걸을 때 스마트폰을 보느라 고개를 숙이고 있으면 신호가 바뀐 것이나 다가오는 차를 보지 못해 위험합니다.",
+        "사고를 줄이기 위한 노력도 이어지고 있습니다. 횡단보도 앞 바닥에 신호등 불빛이 켜지는 ‘바닥 신호등’이 대표적입니다. 고개를 숙이고 걷는 사람도 발밑의 빨간불, 초록불을 보고 멈추거나 건널 수 있습니다. 학교 주변은 ‘어린이 보호 구역’으로 정해 자동차가 시속 30킬로미터 이하로 천천히 달리도록 하고, 속도를 재는 카메라도 설치했습니다.",
+        "교통안전 전문가들은 우리 스스로 안전 수칙을 지키는 것이 가장 중요하다고 말합니다. 횡단보도를 건널 때는 멈추고, 좌우를 살피고, 차가 멈춘 것을 확인한 뒤 건너야 합니다. 자전거를 탈 때는 안전모를 쓰고 정해진 도로에서 타야 합니다."
+      ],
+      solution: { title: "🛠️ 교통사고를 줄이려는 노력", items: ["바닥 신호등: 고개를 숙여도 발밑에서 신호가 보여요", "어린이 보호 구역: 학교 앞에서는 시속 30km 이하로 천천히", "안전 수칙 지키기: 멈추고, 살피고, 확인하고 건너요"] },
+      words: [["전동 킥보드", "전기의 힘으로 움직이는 킥보드"], ["어린이 보호 구역", "학교·유치원 주변에서 어린이를 지키려고 정한 구역 (스쿨존)"], ["안전 수칙", "안전을 위해 꼭 지켜야 하는 약속"]],
+      mc: [
+        { q: "기사에서 말한 전동 킥보드 사고의 원인이 <u>아닌</u> 것은?", options: ["안전모를 쓰지 않고 탄다", "두 사람이 함께 탄다", "인도에서 빠르게 달린다", "정해진 도로에서 천천히 달린다"], answer: 3, para: 1, explain: "맞아요! 정해진 도로에서 천천히 달리는 것은 안전한 습관이에요." },
+        { q: "‘바닥 신호등’은 왜 만들었을까요?", options: ["고개를 숙이고 걷는 사람도 신호를 볼 수 있게", "밤에 도로를 예쁘게 꾸미려고", "자동차가 더 빨리 달리게 하려고", "비 오는 날 도로를 말리려고"], answer: 0, para: 3, explain: "맞아요! 스마트폰을 보며 걷는 사람도 발밑에서 신호를 볼 수 있어요." },
+        { q: "어린이 보호 구역에서 자동차는 어떻게 달려야 하나요?", options: ["시속 30킬로미터 이하로 천천히 달린다", "빨리 지나가야 한다", "경적을 계속 울리며 달린다", "아무 곳에나 멈춰 서도 된다"], answer: 0, para: 3, explain: "맞아요! 학교 주변에서는 어린이를 위해 천천히 달려야 해요." }
+      ],
+      think: [
+        { q: "학교에 오는 길이나 동네에서 위험하다고 느꼈던 곳이나 순간이 있나요? 어떤 일이 있었는지 써 보세요.", starter: "예) 아파트 앞 길을 건널 때 차가 갑자기 나와서 …" },
+        { q: "교통사고를 막기 위해 내가 꼭 지킬 안전 수칙 한 가지를 고르고, 그 까닭을 써 보세요.", starter: "나는 ○○○을 꼭 지키겠다. 왜냐하면 …" }
+      ]
+    },
+    {
+      id: "air", color: "var(--c-air)", kicker: "문제점 ③ 대기 오염과 소음", emoji: "💨",
+      short: "대기 오염과 소음", teaser: "매연과 시끄러운 소리로 괴로워요",
+      head: "자동차 매연과 소음, 우리 동네 공기가 아파요",
+      sub: "다양한 교통수단이 내뿜는 매연과 소음… 전기 버스와 공유 전기 자전거로 맑은 공기 되찾는다",
+      caption: "자동차가 많은 큰길에서 매연이 나오고 경적 소리가 울려요.",
+      paras: [
+        "차가 많이 다니는 큰 도로 옆을 걸으면 매캐한 냄새가 나고, 빵빵거리는 소리 때문에 친구 목소리가 잘 들리지 않을 때가 있습니다. 교통이 발달해 다양한 교통수단을 이용할 수 있게 되었지만, 그만큼 공기가 더러워지고 시끄러워지는 문제도 생겼습니다.",
+        "자동차, 버스, 트럭은 대부분 기름을 태워서 움직입니다. 이때 나오는 배기가스, 곧 ‘매연’에는 몸에 해로운 물질이 섞여 있습니다. 매연은 미세 먼지를 만들어 공기를 뿌옇게 하고, 사람들의 목과 코를 아프게 하거나 기침을 하게 만듭니다.",
+        "교통수단이 내는 소리도 문제입니다. 자동차 경적과 엔진 소리, 기차와 비행기가 지나가는 소리 때문에 큰길이나 공항 근처에 사는 사람들은 잠을 설치거나 공부와 일에 집중하기 어렵다고 말합니다. 이렇게 사람에게 피해를 주는 시끄러운 소리를 ‘소음’이라고 합니다.",
+        "많은 도시가 공기를 깨끗하게 하려고 노력하고 있습니다. 기름 대신 전기나 수소로 달리는 버스는 매연이 거의 나오지 않고 소리도 조용합니다. 어떤 도시는 누구나 빌려 탈 수 있는 ‘공유 전기 자전거’를 곳곳에 두었습니다. 자동차 대신 자전거를 타는 사람이 늘면 미세 먼지가 줄고, 사람들의 건강과 여가 생활에도 도움이 됩니다.",
+        "소음을 줄이기 위해 큰 도로나 철도 옆에는 소리를 막아 주는 높은 벽인 ‘방음벽’을 세웁니다. 우리도 가까운 곳은 걸어가고, 버스나 지하철을 이용하고, 필요 없을 때 경적을 울리지 않는 것으로 맑고 조용한 동네를 만드는 데 힘을 보탤 수 있습니다."
+      ],
+      solution: { title: "🛠️ 대기 오염과 소음을 줄이려는 노력", items: ["전기·수소 버스: 매연이 거의 없고 조용해요", "공유 전기 자전거: 자동차 대신 자전거를 타서 미세 먼지를 줄여요", "방음벽: 큰 도로와 철도 옆에서 소리를 막아요"] },
+      words: [["매연", "자동차 등이 기름을 태울 때 나오는 해로운 연기"], ["미세 먼지", "눈에 보이지 않을 만큼 아주 작은 먼지. 숨 쉴 때 몸에 들어와 해로워요"], ["소음", "사람에게 피해를 주는 시끄러운 소리"]],
+      mc: [
+        { q: "자동차가 기름을 태울 때 나와서 공기를 더럽히는 것은 무엇인가요?", options: ["매연(배기가스)", "맑은 산소", "깨끗한 수증기", "따뜻한 햇빛"], answer: 0, para: 1, explain: "맞아요! 매연은 미세 먼지를 만들어 공기를 더럽혀요." },
+        { q: "기사에서 소음 때문에 생기는 불편으로 알맞은 것은?", options: ["잠을 설치거나 공부에 집중하기 어렵다", "길이 넓어진다", "자동차가 빨라진다", "공기가 깨끗해진다"], answer: 0, para: 2, explain: "맞아요! 시끄러운 소리는 잠과 공부를 방해해요." },
+        { q: "공유 전기 자전거를 두면 어떤 점이 좋아질 수 있나요?", options: ["미세 먼지가 줄고 사람들의 건강에 도움이 된다", "자동차가 더 많아진다", "도로가 더 시끄러워진다", "주차할 곳이 더 부족해진다"], answer: 0, para: 3, explain: "맞아요! 자동차 대신 자전거를 타면 공기도 맑아지고 몸도 튼튼해져요." }
+      ],
+      think: [
+        { q: "우리 동네에서 매연이나 시끄러운 교통 소음 때문에 불편했던 적이 있나요? 어떤 일이었는지 써 보세요.", starter: "예) 큰길 옆을 지나갈 때 버스 매연 냄새가 나서 …" },
+        { q: "맑은 공기를 위해 우리 가족이 할 수 있는 일은 무엇일까요? 한 가지 이상 생각해서 써 보세요.", starter: "우리 가족은 … 할 수 있다." }
+      ]
+    },
+    {
+      id: "park", color: "var(--c-park)", kicker: "문제점 ④ 주차 공간 부족", emoji: "🅿️",
+      short: "주차 공간 부족", teaser: "차를 세울 곳이 없어 골목이 꽉 찼어요",
+      head: "주차할 곳이 없어요! 골목길 자동차에 소방차도 멈칫",
+      sub: "자동차는 많은데 세울 곳은 부족… ‘주차장 함께 쓰기’와 불법 주차 단속으로 해결 나서",
+      caption: "골목 양쪽에 세워진 자동차 때문에 소방차가 지나가지 못해요.",
+      paras: [
+        "저녁이 되면 우리 동네 골목은 집으로 돌아온 자동차로 가득 찹니다. 주차할 곳을 찾지 못한 운전자들은 골목을 몇 바퀴씩 빙빙 돌기도 합니다. 자동차를 타고 가고 싶은 곳에 편하게 갈 수 있게 되었지만, 자동차를 세워 둘 곳이 부족해진 것입니다.",
+        "주차할 곳이 없으면 사람들은 골목길 양쪽이나 인도, 심지어 횡단보도 위에 차를 세우기도 합니다. 이렇게 세우면 안 되는 곳에 차를 세우는 것을 ‘불법 주차’라고 합니다. 인도에 차가 서 있으면 걷는 사람이 차도로 걸어야 해서 위험합니다. 또 세워 둔 차 사이에서 어린이가 갑자기 나오면 운전자가 어린이를 잘 보지 못해 사고가 날 수 있습니다.",
+        "더 큰 문제는 불이 났을 때입니다. 골목 양쪽에 차가 빽빽하게 서 있으면 커다란 소방차가 들어가지 못합니다. 불을 끄는 데에는 1분 1초가 소중한데, 소방관들이 차를 빼 달라고 부탁하느라 시간을 잃기도 합니다.",
+        "이 문제를 해결하려고 여러 지역에서 노력하고 있습니다. 시나 구에서 여러 사람이 함께 쓰는 ‘공영 주차장’을 짓고, 낮에 비어 있는 회사나 교회, 학교의 주차장을 이웃에게 빌려주는 ‘주차장 함께 쓰기’도 하고 있습니다. 스마트폰으로 비어 있는 주차 자리를 알려 주는 방법도 생겼습니다.",
+        "소화전 앞, 소방차가 다니는 길, 어린이 보호 구역처럼 꼭 비워 두어야 하는 곳에 차를 세우면 벌금을 내도록 단속도 하고 있습니다. 주차 문제를 해결하려면 모두가 주차 규칙을 지키고, 가까운 곳은 자동차 없이 다니려는 마음이 필요합니다."
+      ],
+      solution: { title: "🛠️ 주차 문제를 해결하려는 노력", items: ["공영 주차장: 여러 사람이 함께 쓰는 주차장을 지어요", "주차장 함께 쓰기: 비어 있는 주차장을 이웃에게 빌려줘요", "불법 주차 단속: 소화전 앞, 어린이 보호 구역 주차는 벌금!"] },
+      words: [["불법 주차", "차를 세우면 안 되는 곳에 차를 세우는 것"], ["공영 주차장", "시나 구에서 만들어 여러 사람이 함께 쓰는 주차장"], ["소화전", "불을 끌 때 소방차가 물을 끌어 쓰는 장치"]],
+      mc: [
+        { q: "주차할 곳이 부족해서 생기는 일이 <u>아닌</u> 것은?", options: ["골목에 차가 서 있어 길이 좁아진다", "소방차가 골목에 들어가기 어렵다", "걷는 사람이 차도로 걸어야 한다", "공기가 깨끗해진다"], answer: 3, para: 1, explain: "맞아요! 주차 문제와 공기가 깨끗해지는 것은 관계가 없어요." },
+        { q: "세워 둔 차 사이에서 어린이가 갑자기 나오면 왜 위험한가요?", options: ["운전자가 어린이를 잘 보지 못하기 때문에", "차가 저절로 움직이기 때문에", "어린이가 차보다 빠르기 때문에", "신호등이 없어지기 때문에"], answer: 0, para: 1, explain: "맞아요! 세워 둔 차에 가려서 운전자가 어린이를 보기 어려워요." },
+        { q: "기사에 나온 주차 문제 해결 방법은 무엇인가요?", options: ["비어 있는 주차장을 이웃과 함께 쓴다", "인도에 차를 세우게 한다", "소화전 앞에 차를 세운다", "경적을 크게 울린다"], answer: 0, para: 3, explain: "맞아요! 낮에 비어 있는 주차장을 나누어 쓰면 주차 자리가 늘어나요." }
+      ],
+      think: [
+        { q: "세워 둔 자동차 때문에 길을 걷기 불편하거나 위험했던 적이 있나요? 어떤 일이었는지 써 보세요.", starter: "예) 학교 앞 인도에 차가 서 있어서 …" },
+        { q: "우리 학교나 동네의 주차 문제를 해결할 좋은 아이디어를 내 보세요.", starter: "내 아이디어는 … 이다. 그러면 …" }
+      ]
+    }
+  ];
+  const WRAP = {
+    id: "wrap", short: "오늘의 정리", color: "var(--c-wrap)",
+    choiceQ: "네 가지 문제 가운데 우리 동네에서 가장 먼저 해결해야 한다고 생각하는 문제는 무엇인가요?",
+    think: [
+      { q: "그 문제를 고른 까닭은 무엇인가요?", starter: "나는 ○○○ 문제를 골랐다. 왜냐하면 …" },
+      { q: "교통 문제를 줄이고 안전하게 다니기 위한 나의 다짐을 써 보세요.", starter: "나는 앞으로 … 하겠다." }
+    ]
+  };
+  const ALL_IDS = [...ARTICLES.map((a) => a.id), "wrap"];
+  const MIN_LEN = 10;
+
+  /* ───────────── 그림 ───────────── */
+  function car(x, y, c, s = 1) {
+    return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="0" y="10" width="46" height="16" rx="5" fill="${c}"/><path d="M9 10 L15 1 H31 L38 10 Z" fill="${c}"/><path d="M13 9 L17 3 H22 V9 Z M25 9 V3 H30 L35 9 Z" fill="#cfe6f5"/><circle cx="11" cy="27" r="5" fill="#2b2b2b"/><circle cx="35" cy="27" r="5" fill="#2b2b2b"/><circle cx="11" cy="27" r="2" fill="#bbb"/><circle cx="35" cy="27" r="2" fill="#bbb"/></g>`;
+  }
+  function svgWrap(inner) { return `<svg viewBox="0 0 320 180" role="img" aria-hidden="true">${inner}</svg>`; }
+  const ART = {
+    jam: () => svgWrap(`<rect width="320" height="180" fill="#dbeaf4"/><circle cx="276" cy="34" r="18" fill="#f6c94c"/><rect y="70" width="320" height="110" fill="#777b80"/><rect y="122" width="320" height="4" fill="#f2f2f2" stroke-dasharray="18 14" /><g>${[0,1,2,3,4,5,6].map(i => car(-8 + i * 48, 84, ["#e05a3a","#3a7bd5","#f2b134","#5aa469","#9b59b6","#e05a3a","#3a7bd5"][i])).join("")}${[0,1,2,3,4,5,6].map(i => car(8 + i * 48, 134, ["#5aa469","#f2b134","#e05a3a","#3a7bd5","#e05a3a","#9b59b6","#f2b134"][i])).join("")}</g><g font-family="sans-serif" font-weight="700" font-size="15" fill="#c0392b"><text x="20" y="40">빵빵!</text><text x="130" y="56">언제 가지…</text></g>`),
+    acc: () => svgWrap(`<rect width="320" height="180" fill="#dbeaf4"/><rect y="96" width="320" height="84" fill="#6f7378"/>${[0,1,2,3,4,5,6,7].map(i => `<rect x="${60 + i * 26}" y="104" width="14" height="70" fill="#f4f4f4"/>`).join("")}<rect y="84" width="320" height="12" fill="#c9c2b4"/><rect x="40" y="86" width="240" height="8" rx="4" fill="#3ee07a" opacity=".9"/><rect x="40" y="86" width="240" height="8" rx="4" fill="none" stroke="#1d9f4f"/><g transform="translate(250 20)"><rect width="26" height="62" rx="6" fill="#333"/><circle cx="13" cy="16" r="8" fill="#555"/><circle cx="13" cy="44" r="8" fill="#3ee07a"/></g><g transform="translate(24 30)"><path d="M28 0 L56 50 H0 Z" fill="#f6c94c" stroke="#c0392b" stroke-width="4" stroke-linejoin="round"/><text x="28" y="42" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#c0392b">!</text></g><g transform="translate(120 20)" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round" fill="none"><path d="M10 58 H52"/><path d="M48 58 L40 8"/><path d="M34 8 H48"/></g><circle cx="130" cy="80" r="6" fill="#2b2b2b"/><circle cx="172" cy="80" r="6" fill="#2b2b2b"/><g transform="translate(150 6)"><circle cx="10" cy="10" r="9" fill="#f1c7a0"/><path d="M0 8 Q10 -6 20 8" fill="#e74c3c"/><path d="M10 19 V44 M10 26 L-2 22 M10 44 L2 62 M10 44 L18 62" stroke="#2c5d8a" stroke-width="5" stroke-linecap="round"/></g><text x="200" y="64" font-family="sans-serif" font-weight="700" font-size="14" fill="#c0392b">쌩—</text>`),
+    air: () => svgWrap(`<rect width="320" height="180" fill="#d8d6cf"/><rect x="18" y="30" width="50" height="70" fill="#a9a59b"/><rect x="74" y="12" width="44" height="88" fill="#9c988e"/><rect x="236" y="22" width="60" height="78" fill="#a9a59b"/>${[0,1,2].map(r => [0,1].map(c => `<rect x="${26 + c * 20}" y="${40 + r * 18}" width="12" height="10" fill="#e8e4d6"/>`).join("")).join("")}<rect y="100" width="320" height="80" fill="#6f7378"/>${car(40, 122, "#e05a3a")}${car(150, 122, "#3a7bd5")}${car(250, 122, "#f2b134")}${[30, 140, 240].map(x => `<g fill="#55524c" opacity=".55"><circle cx="${x}" cy="140" r="9"/><circle cx="${x - 14}" cy="130" r="12"/><circle cx="${x - 28}" cy="116" r="15"/></g>`).join("")}<g fill="#4d4a44" opacity=".25"><circle cx="160" cy="40" r="30"/><circle cx="200" cy="50" r="26"/><circle cx="120" cy="56" r="22"/></g><g font-family="sans-serif" font-weight="900" font-size="16" fill="#c0392b"><text x="196" y="112">빵빵!</text><text x="96" y="114">부릉부릉</text></g><text x="132" y="34" font-family="sans-serif" font-size="13" font-weight="700" fill="#333">콜록콜록</text>`),
+    park: () => svgWrap(`<rect width="320" height="180" fill="#e8e2d3"/><rect x="0" y="0" width="320" height="40" fill="#c9b99a"/><rect x="0" y="140" width="320" height="40" fill="#c9b99a"/><rect y="40" width="320" height="100" fill="#8a8e93"/>${[0,1,2,3,4,5].map(i => car(8 + i * 52, 40, ["#3a7bd5","#9b59b6","#5aa469","#e05a3a","#f2b134","#3a7bd5"][i], .95)).join("")}${[0,1,2,3,4,5].map(i => car(20 + i * 52, 106, ["#f2b134","#e05a3a","#3a7bd5","#5aa469","#9b59b6","#e05a3a"][i], .95)).join("")}<g transform="translate(-30 72)"><rect x="0" y="4" width="92" height="28" rx="4" fill="#d63a2f"/><rect x="62" y="-6" width="30" height="20" rx="3" fill="#d63a2f"/><rect x="68" y="-2" width="18" height="10" fill="#cfe6f5"/><rect x="2" y="0" width="56" height="5" fill="#bbb"/><circle cx="20" cy="34" r="6" fill="#222"/><circle cx="74" cy="34" r="6" fill="#222"/><rect x="70" y="-12" width="10" height="6" fill="#3a7bd5"/></g><g transform="translate(272 6)"><rect width="34" height="30" rx="6" fill="#2f63a3"/><text x="17" y="24" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" fill="#fff">P</text></g><g transform="translate(232 10)"><rect width="28" height="22" rx="4" fill="#fff" stroke="#c0392b" stroke-width="3"/><text x="14" y="17" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="13" fill="#c0392b">만차</text></g><text x="72" y="98" font-family="sans-serif" font-weight="700" font-size="14" fill="#fff">지나갈 수 없어요!</text>`),
+    wrap: () => svgWrap(`<rect width="320" height="180" fill="#efe6f6"/>`)
+  };
+
+  /* ───────────── 저장 ───────────── */
+  const KEY = "trafficNews.v1";
+  const UNLOCK_KEY = "trafficNews.unlocked";
+  const memory = new Map();
+  const sget = (k) => { try { return localStorage.getItem(k); } catch { return memory.get(k) ?? null; } };
+  const sset = (k, v) => { try { localStorage.setItem(k, v); } catch { memory.set(k, v); } };
+  const ssget = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+  const ssset = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* 무시 */ } };
+  const randKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const DEFAULT = { className: "", pinHash: "", sheet: { url: "", key: "", lastSync: "" }, me: null, records: {}, drafts: {}, outbox: [] };
+  let state;
+  try { state = { ...structuredClone(DEFAULT), ...(JSON.parse(sget(KEY) || "null") || {}) }; } catch { state = structuredClone(DEFAULT); }
+  state.sheet = { ...DEFAULT.sheet, ...(state.sheet || {}) };
+  if (!state.sheet.key) state.sheet.key = randKey();
+  const save = () => sset(KEY, JSON.stringify(state));
+
+  const ui = { view: "home", article: null, tTab: "overview", tArticle: "jam", tStudent: "", unlocked: ssget(UNLOCK_KEY) === "1", syncing: false, sheetOk: null, speaking: false, editing: false, timer: null };
+
+  /* 학생용 링크로 들어온 경우 */
+  (function readJoin() {
+    const m = location.hash.match(/join=([^&]+)/);
+    if (!m) return;
+    try {
+      const url = decodeURIComponent(m[1]);
+      if (/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { state.sheet.url = url; save(); }
+    } catch { /* 무시 */ }
+    history.replaceState(null, "", location.pathname + location.search);
+  })();
+
+  /* ───────────── 도우미 ───────────── */
+  const $ = (s) => document.querySelector(s);
+  const app = $("#app");
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const art = (id) => ARTICLES.find((a) => a.id === id);
+  const shortOf = (id) => id === "wrap" ? WRAP.short : art(id)?.short || id;
+  function hashPin(pin) { let h = 2166136261; for (const ch of "trafficnews:" + pin) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
+  function toast(msg) {
+    document.querySelectorAll(".toast").forEach((t) => t.remove());
+    const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+  function burst() {
+    const b = document.createElement("div"); b.className = "burst";
+    const icons = ["🎉", "⭐", "🚌", "🚲", "🚦", "📰", "✨"];
+    for (let i = 0; i < 28; i++) { const s = document.createElement("span"); s.textContent = icons[i % icons.length]; s.style.left = Math.random() * 100 + "%"; s.style.animationDelay = Math.random() * .6 + "s"; b.appendChild(s); }
+    document.body.appendChild(b); setTimeout(() => b.remove(), 3200);
+  }
+  const todayStr = () => new Date().toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" });
+  const fmtTime = (iso) => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); };
+  const meKey = () => state.me ? `${state.me.num}_${state.me.name}` : "";
+  const recId = (aid) => `${meKey()}_${aid}`;
+  const myRec = (aid) => state.records[recId(aid)];
+  const myDoneCount = () => ARTICLES.filter((a) => myRec(a.id)).length;
+  const sheetReady = () => /^https:\/\/script\.google(usercontent)?\.com\//.test(state.sheet.url || "");
+
+  /* ───────────── 구글 시트 ───────────── */
+  async function sheetGet(params) {
+    const u = new URL(state.sheet.url);
+    Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+    u.searchParams.set("_", Date.now());
+    const r = await fetch(u.toString(), { redirect: "follow" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+  async function sheetPost(body) {
+    const r = await fetch(state.sheet.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), redirect: "follow" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+  async function flushOutbox() {
+    if (!sheetReady() || !state.outbox.length) return true;
+    const ids = [...new Set(state.outbox)];
+    let allOk = true;
+    for (const id of ids) {
+      const rec = state.records[id];
+      if (!rec) { state.outbox = state.outbox.filter((x) => x !== id); continue; }
+      try {
+        const res = await sheetPost({ action: "save", record: rec });
+        if (!res.ok) throw new Error(res.error || "실패");
+        state.outbox = state.outbox.filter((x) => x !== id);
+        rec.sent = true;
+      } catch { allOk = false; }
+    }
+    save();
+    return allOk;
+  }
+  async function syncFromSheet(silent) {
+    if (!sheetReady() || ui.syncing) return;
+    ui.syncing = true; renderHeader();
+    try {
+      const res = await sheetGet({ action: "all", key: state.sheet.key });
+      if (!res.ok) throw new Error(res.error || "실패");
+      let added = 0;
+      for (const r of res.records || []) {
+        if (!r || !r.id) continue;
+        const cur = state.records[r.id];
+        if (!cur || String(r.savedAt || "") >= String(cur.savedAt || "")) { if (!cur || String(r.savedAt) !== String(cur.savedAt)) added++; state.records[r.id] = { ...r, sent: true }; }
+      }
+      state.sheet.lastSync = new Date().toISOString(); ui.sheetOk = true; save();
+      if (!silent) toast(added ? `새 기록 ${added}개를 불러왔어요.` : "최신 상태예요.");
+    } catch (err) {
+      ui.sheetOk = false;
+      if (!silent) toast(err.message === "KEY" ? "교사 키가 맞지 않아요. 설정의 코드를 시트에 다시 붙여넣어 주세요." : "불러오기 실패: " + err.message);
+    } finally {
+      ui.syncing = false;
+      if (ui.view === "teacher") renderTeacher();
+    }
+  }
+
+  function appsScriptCode() {
+    return `// 어린이 교통 신문 · 학생 답 모으기 코드
+// 이 코드를 그대로 붙여넣고 [배포 → 새 배포 → 웹 앱]으로 배포하세요.
+var TEACHER_KEY = '${state.sheet.key}';
+var ARTICLES = ${JSON.stringify(ALL_IDS)};
+var NAMES = ${JSON.stringify(Object.fromEntries(ALL_IDS.map((id) => [id, shortOf(id)])))};
+var HEAD = ['id','제출 시각','번호','이름','기사','첫 시도 정답 수','확인 1','확인 2','확인 3','고른 문제','생각 질문 1','생각 답 1','생각 질문 2','생각 답 2','data'];
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  try {
+    if (p.action === 'ping') return out_({ ok: true, teacher: p.key === TEACHER_KEY, version: 1 });
+    if (p.action === 'all') {
+      if (p.key !== TEACHER_KEY) return out_({ ok: false, error: 'KEY' });
+      return out_({ ok: true, records: records_() });
+    }
+    return out_({ ok: false, error: 'ACTION' });
+  } catch (err) { return out_({ ok: false, error: String(err) }); }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var b = JSON.parse(e.postData.contents);
+    if (b.action === 'save') return out_(save_(b.record));
+    return out_({ ok: false, error: 'ACTION' });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('학생 기록');
+  if (!sh) { sh = ss.insertSheet('학생 기록'); sh.appendRow(HEAD); sh.setFrozenRows(1); }
+  return sh;
+}
+
+function records_() {
+  var sh = sheet_();
+  var n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, HEAD.length, n - 1, 1).getValues().map(function (r) {
+    try { return JSON.parse(r[0]); } catch (err) { return null; }
+  }).filter(function (x) { return x; });
+}
+
+function cut_(v, n) { return String(v == null ? '' : v).slice(0, n); }
+
+function save_(r) {
+  if (!r || ARTICLES.indexOf(r.article) < 0) return { ok: false, error: 'RECORD' };
+  var num = parseInt(r.num, 10);
+  var name = cut_(r.name, 12).replace(/\\s/g, '');
+  if (!(num >= 1 && num <= 60) || !name) return { ok: false, error: 'STUDENT' };
+  if (r.id !== num + '_' + name + '_' + r.article) return { ok: false, error: 'RECORD' };
+  var think = (r.think || []).slice(0, 2).map(function (t) { return cut_(t, 1500); });
+  var mc = (r.mc || []).slice(0, 3);
+  var clean = { id: r.id, num: num, name: name, article: r.article, mc: mc, choice: r.choice == null ? null : Number(r.choice),
+                first: Number(r.first) || 0, think: think, thinkQ: (r.thinkQ || []).slice(0, 2).map(function (t) { return cut_(t, 300); }),
+                choiceText: cut_(r.choiceText, 40), startedAt: cut_(r.startedAt, 40), savedAt: new Date().toISOString() };
+  var mcCell = function (i) { var m = mc[i]; if (!m) return ''; return (m.firstOk ? 'O' : 'X') + ' (' + cut_(m.firstText, 60) + ')'; };
+  var row = [clean.id, new Date(), num, name, NAMES[r.article], r.article === 'wrap' ? '' : clean.first + ' / 3',
+             mcCell(0), mcCell(1), mcCell(2), clean.choiceText,
+             clean.thinkQ[0] || '', think[0] || '', clean.thinkQ[1] || '', think[1] || '', JSON.stringify(clean)];
+  var sh = sheet_();
+  var n = sh.getLastRow();
+  var ids = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues() : [];
+  for (var i = 0; i < ids.length; i++) {
+    if (ids[i][0] === clean.id) { sh.getRange(i + 2, 1, 1, row.length).setValues([row]); return { ok: true, updated: true }; }
+  }
+  sh.appendRow(row);
+  return { ok: true };
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+`;
+  }
+  const joinLink = () => `${location.href.split("#")[0]}#join=${encodeURIComponent(state.sheet.url)}`;
+
+  /* ───────────── 머리글 ───────────── */
+  function renderHeader() {
+    const h = $("#headerRight");
+    const pend = state.outbox.length;
+    let html = "";
+    if (ui.view !== "teacher" && state.me) {
+      html += `<span class="chip">🙂 ${esc(state.me.num)}번 ${esc(state.me.name)}</span>`;
+      if (pend && sheetReady()) html += `<button class="chip btn" data-act="resend" title="아직 선생님께 가지 않은 기록이 있어요">📮 보내기 ${pend}개</button>`;
+      html += `<button class="chip btn" data-act="logout">친구 바꾸기</button>`;
+    }
+    html += ui.view === "teacher"
+      ? `<button class="chip btn dark" data-act="home">📰 학생 화면</button>`
+      : `<button class="chip btn" data-act="teacher">${state.pinHash && !ui.unlocked ? "🔒 " : "👩‍🏫 "}선생님</button>`;
+    h.innerHTML = html;
+  }
+
+  function render() {
+    stopSpeak();
+    renderHeader();
+    clearInterval(ui.timer); ui.timer = null;
+    if (ui.view === "teacher") return renderTeacher();
+    if (!state.me) return renderLogin();
+    if (ui.view === "article" && ui.article) return renderArticle(ui.article);
+    if (ui.view === "wrap") return renderWrap();
+    return renderHome();
+  }
+
+  /* ───────────── 학생: 이름 ───────────── */
+  function renderLogin() {
+    app.innerHTML = `<section class="card login">
+      <div style="font-size:54px">🗞️</div>
+      <h1>어린이 교통 신문</h1>
+      <p class="muted">교통이 변화하면서 생긴 문제점과 해결 노력을 신문 기사로 알아봐요.</p>
+      <form data-form="login">
+        <label>내 번호<select id="lgNum" required><option value="">번호를 골라요</option>${Array.from({ length: 40 }, (_, i) => `<option value="${i + 1}">${i + 1}번</option>`).join("")}</select></label>
+        <label>내 이름<input id="lgName" maxlength="8" autocomplete="off" placeholder="예: 김민준" required></label>
+        <button class="button primary big" type="submit">신문 펼치기 📰</button>
+      </form>
+      ${sheetReady() ? `<p class="small muted" style="margin-top:14px">✅ 내가 쓴 답은 선생님께 자동으로 전달돼요.</p>` : ""}
+    </section>`;
+    setTimeout(() => $("#lgNum")?.focus(), 30);
+  }
+
+  /* ───────────── 학생: 1면 ───────────── */
+  function renderHome() {
+    const done = myDoneCount();
+    const wrapDone = !!myRec("wrap");
+    app.innerHTML = `<section class="front">
+      <div class="masthead">
+        <div class="title">어린이 교통 신문</div>
+        <div class="meta"><span>${esc(todayStr())}</span><span>사회 3학년 · 교과서 111~113쪽</span><span>${state.className ? esc(state.className) + " · " : ""}수업용 기사</span></div>
+      </div>
+      <div class="lead">
+        <div><h2>교통이 변화하면서 생긴 문제점과 해결 노력을 알아볼까요?</h2><p>궁금한 문제점을 눌러 기사를 읽고, 질문에 답해 보세요. 네 기사를 모두 읽으면 ‘오늘의 정리’가 열려요.</p></div>
+        <span class="progress-pill">읽은 기사 ${done} / ${ARTICLES.length}</span>
+      </div>
+      <div class="stories">${ARTICLES.map((a) => {
+        const r = myRec(a.id);
+        return `<button class="story" style="--accent:${a.color}" data-act="open" data-id="${a.id}">
+          ${r ? `<span class="stamp">읽음 ✓<small>확인 ${r.first}/3</small></span>` : ""}
+          <span class="kicker">${esc(a.kicker)}</span>
+          ${ART[a.id]()}
+          <h3>${esc(a.head)}</h3>
+          <p>${esc(a.teaser)}</p>
+          <span class="go">${r ? "다시 보기 · 고쳐 쓰기 →" : "기사 읽기 →"}</span>
+        </button>`;
+      }).join("")}</div>
+      <div class="wrap-box">
+        <div><h3>📝 오늘의 정리</h3><p>${done < ARTICLES.length ? `기사 ${ARTICLES.length - done}개를 더 읽으면 열려요.` : wrapDone ? "정리를 마쳤어요! 다시 보고 고칠 수 있어요." : "가장 먼저 해결할 문제와 나의 다짐을 써 봐요."}</p></div>
+        <button class="button ${done >= ARTICLES.length && !wrapDone ? "primary" : ""}" data-act="wrap" ${done < ARTICLES.length ? "disabled" : ""}>${wrapDone ? "정리 다시 보기" : "정리하러 가기 →"}</button>
+      </div>
+    </section>`;
+  }
+
+  /* ───────────── 학생: 기사 ───────────── */
+  function draftFor(aid) {
+    const k = recId(aid);
+    if (!state.drafts[k]) {
+      const r = state.records[k];
+      state.drafts[k] = r
+        ? { mc: (r.mc || []).map((m) => ({ ...m, wrong: m.wrong || [], ok: true })), think: [...(r.think || ["", ""])], choice: r.choice ?? null, startedAt: r.startedAt || new Date().toISOString() }
+        : { mc: [], think: ["", ""], choice: null, startedAt: new Date().toISOString() };
+    }
+    return state.drafts[k];
+  }
+
+  function renderArticle(aid) {
+    const a = art(aid);
+    const rec = myRec(aid);
+    const d = draftFor(aid);
+    const locked = !!rec && !ui.editing;
+    app.innerHTML = `<div class="back no-print"><button class="button sm" data-act="home">← 1면으로</button></div>
+    <article class="paper" style="--accent:${a.color}">
+      <div class="masthead"><div class="title">어린이 교통 신문</div><div class="meta"><span>${esc(todayStr())}</span><span>${esc(a.kicker)}</span></div></div>
+      <span class="art-kicker">${esc(a.kicker)}</span>
+      <h1 class="art-head">${esc(a.head)}</h1>
+      <p class="art-sub">${esc(a.sub)}</p>
+      <div class="byline"><span>어린이 교통 신문 기자단 · 수업용으로 쓴 기사</span><button class="button sm no-print" data-act="speak" id="speakBtn">🔊 읽어 주기</button></div>
+      <div class="art-body">
+        <div class="art-text">${a.paras.map((p, i) => `<p id="para-${i}"><span class="pn">${i + 1}</span>${esc(p)}</p>`).join("")}</div>
+        <aside>
+          <figure class="figure" style="margin:0">${ART[a.id]()}<figcaption>▲ ${esc(a.caption)}</figcaption></figure>
+          <div class="solution"><h4>${esc(a.solution.title)}</h4><ul>${a.solution.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          <div class="words"><h4>📖 낱말 풀이</h4><dl>${a.words.map(([w, m]) => `<div><dt>${esc(w)}</dt><dd>${esc(m)}</dd></div>`).join("")}</dl></div>
+        </aside>
+      </div>
+    </article>
+
+    <section class="qsec" style="--accent:${a.color}">
+      <div class="qsec-title">🔍 내용 확인 질문 <span class="tag">기사에서 답을 찾아요</span></div>
+      ${a.mc.map((q, qi) => mcHtml(a, q, qi, d.mc[qi], locked)).join("")}
+    </section>
+
+    <section class="qsec" style="--accent:${a.color}">
+      <div class="qsec-title">💭 스스로 생각해 보기 <span class="tag">정답은 없어요</span></div>
+      ${a.think.map((t, ti) => thinkHtml(t, ti, d.think[ti], locked)).join("")}
+    </section>
+    ${submitHtml(a, rec, locked)}`;
+    updateSubmitState(a);
+  }
+
+  function mcHtml(a, q, qi, m, locked) {
+    const ok = m?.ok;
+    const wrong = m?.wrong || [];
+    const fb = ok ? `<div class="feedback ok">⭕ ${esc(q.explain)}${m.firstOk ? "" : " <b>(두 번째 이상 만에 찾았어요)</b>"}</div>`
+      : wrong.length ? `<div class="feedback no"><span>🤔 다시 생각해 봐요. 기사 <b>${q.para + 1}번째 문단</b>에 답이 있어요.</span><button class="button sm" data-act="hint" data-p="${q.para}">문단 보러 가기</button></div>` : "";
+    return `<div class="q" id="mc-${qi}">
+      <div class="q-text"><span class="q-no">${qi + 1}</span><span>${q.q}</span></div>
+      <div class="opts">${q.options.map((o, oi) => {
+        const cls = ok && oi === q.answer ? "right" : wrong.includes(oi) ? "wrong" : "";
+        return `<button class="opt ${cls}" data-act="pick" data-q="${qi}" data-o="${oi}" ${ok || wrong.includes(oi) || locked ? "disabled" : ""}><span class="mark">${cls === "right" ? "✓" : cls === "wrong" ? "✕" : "①②③④"[oi]}</span><span>${esc(o)}</span></button>`;
+      }).join("")}</div>
+      ${fb}
+    </div>`;
+  }
+
+  function thinkHtml(t, ti, val, locked) {
+    return `<div class="q think">
+      <div class="q-text"><span class="q-no" style="background:var(--ink)">${ti + 1}</span><span>${esc(t.q)}</span></div>
+      ${locked ? `<div class="answer-view">${esc(val)}</div>` : `<p class="starter">✏️ 이렇게 시작해도 좋아요: ${esc(t.starter)}</p>
+      <textarea data-think="${ti}" maxlength="800" placeholder="여기에 내 생각을 써요.">${esc(val)}</textarea>
+      <div class="helper"><span>${MIN_LEN}자 넘게 써 주세요.</span><span data-count="${ti}">${(val || "").length}자</span></div>`}
+    </div>`;
+  }
+
+  function submitHtml(a, rec, locked) {
+    if (locked) {
+      return `<div class="done-box"><h3>🎉 다 했어요!</h3><p>${rec.sent || !sheetReady() ? (sheetReady() ? "선생님께 잘 전달되었어요." : "이 기기에 저장되었어요.") : "저장했어요. 인터넷이 연결되면 선생님께 보낼게요."} <span class="muted small">(${esc(fmtTime(rec.savedAt))})</span></p>
+        <div class="row" style="justify-content:center"><button class="button" data-act="edit">✏️ 생각 고쳐 쓰기</button>${nextBtn(a.id)}</div></div>`;
+    }
+    return `<div class="submit-bar"><p id="submitMsg"></p><div class="row">${ui.editing ? `<button class="button" data-act="cancelEdit">취소</button>` : ""}<button class="button primary big" id="submitBtn" data-act="submit">선생님께 보내기 📮</button></div></div>`;
+  }
+
+  function nextBtn(aid) {
+    const next = ARTICLES.find((x) => x.id !== aid && !myRec(x.id));
+    if (next) return `<button class="button primary" data-act="open" data-id="${next.id}">다음 기사: ${esc(next.short)} →</button>`;
+    if (!myRec("wrap")) return `<button class="button primary" data-act="wrap">오늘의 정리 하러 가기 →</button>`;
+    return `<button class="button primary" data-act="home">1면으로</button>`;
+  }
+
+  function updateSubmitState(a) {
+    const btn = $("#submitBtn"); const msg = $("#submitMsg");
+    if (!btn) return;
+    const d = draftFor(a.id);
+    const missing = [];
+    if (a.mc) { const left = a.mc.filter((_, i) => !d.mc[i]?.ok).length; if (left) missing.push(`확인 질문 ${left}개`); }
+    if (a.id === "wrap" && d.choice == null) missing.push("문제 고르기");
+    const shortThink = d.think.filter((t) => (t || "").trim().length < MIN_LEN).length;
+    if (shortThink) missing.push(`생각 쓰기 ${shortThink}개`);
+    btn.disabled = missing.length > 0;
+    msg.innerHTML = missing.length ? `아직 남았어요: <b>${missing.join(", ")}</b>` : "✅ 모두 마쳤어요! 보내기를 눌러요.";
+  }
+
+  function pick(qi, oi) {
+    const a = art(ui.article); const d = draftFor(a.id); const q = a.mc[qi];
+    const m = d.mc[qi] || (d.mc[qi] = { wrong: [], ok: false });
+    if (m.ok) return;
+    if (m.firstPick == null) { m.firstPick = oi; m.firstOk = oi === q.answer; m.firstText = q.options[oi]; }
+    if (oi === q.answer) { m.ok = true; m.tries = (m.wrong.length || 0) + 1; }
+    else if (!m.wrong.includes(oi)) m.wrong.push(oi);
+    save();
+    const box = $("#mc-" + qi);
+    box.outerHTML = mcHtml(a, q, qi, m, false);
+    updateSubmitState(a);
+  }
+
+  function submit(aid) {
+    const isWrap = aid === "wrap";
+    const a = isWrap ? WRAP : art(aid);
+    const d = draftFor(aid);
+    const think = d.think.map((t) => (t || "").trim());
+    const rec = {
+      id: recId(aid), num: state.me.num, name: state.me.name, article: aid,
+      mc: isWrap ? [] : a.mc.map((q, i) => ({ firstPick: d.mc[i].firstPick, firstOk: !!d.mc[i].firstOk, firstText: d.mc[i].firstText, wrong: d.mc[i].wrong, tries: d.mc[i].tries })),
+      first: isWrap ? 0 : a.mc.filter((_, i) => d.mc[i].firstOk).length,
+      choice: isWrap ? d.choice : null,
+      choiceText: isWrap && d.choice != null ? ARTICLES[d.choice].short : "",
+      think, thinkQ: a.think.map((t) => t.q),
+      startedAt: d.startedAt, savedAt: new Date().toISOString(), sent: false
+    };
+    state.records[rec.id] = rec;
+    delete state.drafts[rec.id];
+    if (sheetReady()) state.outbox.push(rec.id);
+    ui.editing = false;
+    save();
+    burst();
+    render();
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    if (sheetReady()) flushOutbox().then((ok) => { toast(ok ? "선생님께 보냈어요! 📮" : "인터넷이 불안정해요. 기록은 저장됐고 나중에 다시 보낼게요."); if (ok && (ui.view === "article" || ui.view === "wrap") && !ui.editing) render(); else renderHeader(); });
+    else toast("잘 저장했어요! ⭐");
+  }
+
+  /* ───────────── 학생: 정리 ───────────── */
+  function renderWrap() {
+    const rec = myRec("wrap");
+    const d = draftFor("wrap");
+    const locked = !!rec && !ui.editing;
+    app.innerHTML = `<div class="back no-print"><button class="button sm" data-act="home">← 1면으로</button></div>
+    <section class="paper" style="--accent:var(--c-wrap)">
+      <div class="masthead"><div class="title">어린이 교통 신문</div><div class="meta"><span>${esc(todayStr())}</span><span>오늘의 정리</span></div></div>
+      <span class="art-kicker">📝 오늘의 정리</span>
+      <h1 class="art-head">교통이 좋아졌다고 좋은 점만 있는 건 아니네요</h1>
+      <p class="art-sub">교통이 변화하면서 우리 생활은 편리해졌지만 교통 체증, 교통사고, 대기 오염과 소음, 주차 공간 부족 같은 문제도 생겼어요. 사람들은 이 문제를 해결하려고 여러 가지 노력을 하고 있어요.</p>
+    </section>
+    <section class="qsec" style="--accent:var(--c-wrap)">
+      <div class="qsec-title">🗳️ 골라 보기</div>
+      <div class="q"><div class="q-text"><span class="q-no">1</span><span>${esc(WRAP.choiceQ)}</span></div>
+        <div class="choice-grid">${ARTICLES.map((x, i) => `<button class="opt ${d.choice === i ? "sel" : ""}" data-act="choose" data-i="${i}" ${locked ? "disabled" : ""}><span style="font-size:30px">${x.emoji}</span><span>${esc(x.short)}</span></button>`).join("")}</div>
+      </div>
+    </section>
+    <section class="qsec" style="--accent:var(--c-wrap)">
+      <div class="qsec-title">💭 생각 쓰기 <span class="tag">정답은 없어요</span></div>
+      ${WRAP.think.map((t, ti) => thinkHtml(t, ti, d.think[ti], locked)).join("")}
+    </section>
+    ${locked ? `<div class="done-box"><h3>🏆 오늘 공부를 모두 마쳤어요!</h3><p>${rec.sent || !sheetReady() ? "멋진 생각을 들려줘서 고마워요." : "저장했어요. 인터넷이 연결되면 선생님께 보낼게요."}</p><div class="row" style="justify-content:center"><button class="button" data-act="edit">✏️ 고쳐 쓰기</button><button class="button primary" data-act="home">1면으로</button></div></div>`
+      : `<div class="submit-bar"><p id="submitMsg"></p><div class="row">${ui.editing ? `<button class="button" data-act="cancelEdit">취소</button>` : ""}<button class="button primary big" id="submitBtn" data-act="submit">선생님께 보내기 📮</button></div></div>`}`;
+    updateSubmitState({ id: "wrap" });
+  }
+
+  /* ───────────── 읽어 주기 ───────────── */
+  function stopSpeak() { try { speechSynthesis.cancel(); } catch { /* 무시 */ } ui.speaking = false; }
+  function speak() {
+    if (!("speechSynthesis" in window)) { toast("이 기기에서는 읽어 주기를 쓸 수 없어요."); return; }
+    const btn = $("#speakBtn");
+    if (ui.speaking) { stopSpeak(); if (btn) btn.textContent = "🔊 읽어 주기"; return; }
+    const a = art(ui.article);
+    const parts = [a.head, a.sub, ...a.paras];
+    ui.speaking = true; if (btn) btn.textContent = "⏹ 그만 읽기";
+    parts.forEach((t, i) => {
+      const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.rate = .95;
+      const pIdx = i - 2;
+      u.onstart = () => { document.querySelectorAll(".art-text p").forEach((p) => p.classList.remove("hint")); if (pIdx >= 0) $("#para-" + pIdx)?.classList.add("hint"); };
+      if (i === parts.length - 1) u.onend = () => { ui.speaking = false; document.querySelectorAll(".art-text p").forEach((p) => p.classList.remove("hint")); const b = $("#speakBtn"); if (b) b.textContent = "🔊 읽어 주기"; };
+      speechSynthesis.speak(u);
+    });
+  }
+
+  /* ───────────── 교사 ───────────── */
+  function students() {
+    const map = new Map();
+    Object.values(state.records).forEach((r) => { const k = `${r.num}_${r.name}`; if (!map.has(k)) map.set(k, { key: k, num: Number(r.num), name: r.name }); });
+    return [...map.values()].sort((a, b) => a.num - b.num || a.name.localeCompare(b.name, "ko"));
+  }
+  const recOf = (skey, aid) => state.records[`${skey}_${aid}`];
+  const scorePill = (r) => !r ? `<span class="pill n">—</span>` : r.article === "wrap" ? `<span class="pill g">✓</span>` : `<span class="pill ${r.first === 3 ? "g" : r.first === 2 ? "a" : "r"}">✓ ${r.first}/3</span>`;
+
+  function renderTeacher() {
+    renderHeader();
+    if (!state.pinHash) {
+      app.innerHTML = `<section class="card lock"><h2>선생님 PIN 만들기</h2><p class="muted">학생이 선생님 화면을 열지 못하도록 숫자 4자리 PIN을 정해 주세요.</p>
+        <form data-form="setPin"><input id="pinNew" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="새 PIN"><p><button class="button primary" type="submit">PIN 저장</button></p></form></section>`;
+      setTimeout(() => $("#pinNew")?.focus(), 30); return;
+    }
+    if (!ui.unlocked) {
+      app.innerHTML = `<section class="card lock"><h2>🔒 선생님 PIN</h2><p class="muted">선생님 화면은 PIN을 넣어야 열려요.</p>
+        <form data-form="unlock"><input id="pinIn" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><p><button class="button primary" type="submit">열기</button></p></form>
+        <details style="text-align:left;margin-top:10px"><summary class="small muted">PIN을 잊었어요</summary><p class="small muted">PIN은 찾을 수 없어요. 이 기기의 모든 기록과 설정을 지우고 새로 시작해야 해요. (구글 시트에 모인 기록은 남아 있어요.)</p><button class="button sm danger" data-act="wipe">이 기기 데이터 모두 지우기</button></details></section>`;
+      setTimeout(() => $("#pinIn")?.focus(), 30); return;
+    }
+    const tabs = [["overview", "📊 전체 현황"], ["byArticle", "📰 기사별 답 모아보기"], ["byStudent", "🙂 학생별 기록"], ["settings", "⚙️ 설정·내보내기"]];
+    const sync = sheetReady()
+      ? `<span class="dot ${ui.sheetOk === false ? "off" : "ok"}"></span>구글 시트 연결됨 · ${state.sheet.lastSync ? "마지막 불러오기 " + fmtTime(state.sheet.lastSync) : "아직 불러오지 않음"} · 30초마다 자동 새로고침 <button class="button sm" data-act="sync" ${ui.syncing ? "disabled" : ""}>${ui.syncing ? "불러오는 중…" : "↻ 지금 불러오기"}</button>`
+      : `<span class="dot"></span>이 기기에 저장된 기록만 보여요. 학생마다 다른 기기를 쓴다면 <button class="linkbtn" data-act="tTab" data-t="settings">구글 시트를 연결</button>해 주세요.`;
+    app.innerHTML = `<div class="tabs">${tabs.map(([k, t]) => `<button class="tab ${ui.tTab === k ? "on" : ""}" data-act="tTab" data-t="${k}">${t}</button>`).join("")}<button class="tab" data-act="lock" style="margin-left:auto">🔒 잠그기</button></div>
+      <div class="sync-bar">${sync}</div>
+      <div id="tBody"></div>`;
+    const body = $("#tBody");
+    if (ui.tTab === "overview") body.innerHTML = tOverview();
+    else if (ui.tTab === "byArticle") body.innerHTML = tByArticle();
+    else if (ui.tTab === "byStudent") body.innerHTML = tByStudent();
+    else body.innerHTML = tSettings();
+    if (sheetReady() && !ui.timer) ui.timer = setInterval(() => { if (ui.view === "teacher" && ui.unlocked && ui.tTab !== "settings") syncFromSheet(true); }, 30000);
+  }
+
+  function tOverview() {
+    const st = students();
+    const recs = Object.values(state.records);
+    const artRecs = recs.filter((r) => r.article !== "wrap");
+    const firstAvg = artRecs.length ? Math.round(artRecs.reduce((s, r) => s + (r.first || 0), 0) / (artRecs.length * 3) * 100) : 0;
+    const allDone = st.filter((s) => ALL_IDS.every((id) => recOf(s.key, id))).length;
+    if (!st.length) return `<div class="card"><h2>아직 기록이 없어요</h2><p class="muted">학생들이 기사를 읽고 ‘선생님께 보내기’를 누르면 여기에 나타나요.${sheetReady() ? " 학생들에게 <b>설정·내보내기</b> 탭의 학생용 링크를 나누어 주세요." : ""}</p></div>`;
+    return `<div class="stats">
+      <div class="stat"><b>${st.length}</b><span>참여한 학생</span></div>
+      <div class="stat"><b>${artRecs.length}</b><span>제출한 기사 활동</span></div>
+      <div class="stat"><b>${firstAvg}%</b><span>내용 확인 첫 시도 정답률</span></div>
+      <div class="stat"><b>${allDone}</b><span>정리까지 모두 마친 학생</span></div>
+    </div>
+    <div class="card table-wrap"><table>
+      <thead><tr><th>번호</th><th>이름</th>${ALL_IDS.map((id) => `<th style="text-align:center">${esc(shortOf(id))}</th>`).join("")}<th>마지막 제출</th></tr></thead>
+      <tbody>${st.map((s) => {
+        const last = ALL_IDS.map((id) => recOf(s.key, id)?.savedAt || "").sort().pop();
+        return `<tr><td>${s.num}</td><td><button class="linkbtn" data-act="seeStudent" data-k="${esc(s.key)}">${esc(s.name)}</button></td>${ALL_IDS.map((id) => `<td class="cell">${scorePill(recOf(s.key, id))}</td>`).join("")}<td class="small muted">${esc(fmtTime(last))}</td></tr>`;
+      }).join("")}</tbody></table>
+      <p class="helper">✓ 3/3은 내용 확인 질문 세 개를 모두 첫 번째에 맞힌 것이에요. 이름을 누르면 학생의 답을 모두 볼 수 있어요.</p></div>`;
+  }
+
+  function tByArticle() {
+    const aid = ui.tArticle;
+    const sel = `<div class="row" style="margin-bottom:12px">${ALL_IDS.map((id) => `<button class="tab ${aid === id ? "on" : ""}" data-act="tArt" data-id="${id}">${esc(shortOf(id))}</button>`).join("")}</div>`;
+    const recs = Object.values(state.records).filter((r) => r.article === aid).sort((a, b) => a.num - b.num);
+    if (!recs.length) return sel + `<div class="card"><p class="muted">아직 이 활동을 제출한 학생이 없어요.</p></div>`;
+    const big = ui.bigText ? "big" : "";
+    let statHtml = "";
+    if (aid === "wrap") {
+      const counts = ARTICLES.map((_, i) => recs.filter((r) => r.choice === i).length);
+      const max = Math.max(1, ...counts);
+      statHtml = `<div class="card"><h3>🗳️ 가장 먼저 해결해야 할 문제 (${recs.length}명)</h3>${ARTICLES.map((x, i) => `<div class="qstat"><span>${x.emoji} ${esc(x.short)}</span><div class="bar"><i style="width:${counts[i] / max * 100}%;background:var(--c-wrap)"></i></div><b>${counts[i]}명</b></div>`).join("")}</div>`;
+    } else {
+      const a = art(aid);
+      statHtml = `<div class="card"><h3>🔍 내용 확인 질문 · 첫 시도 정답률 (${recs.length}명)</h3>${a.mc.map((q, qi) => {
+        const ok = recs.filter((r) => r.mc?.[qi]?.firstOk).length;
+        const pct = Math.round(ok / recs.length * 100);
+        const wrongCounts = {};
+        recs.forEach((r) => { const m = r.mc?.[qi]; if (m && !m.firstOk && m.firstText) wrongCounts[m.firstText] = (wrongCounts[m.firstText] || 0) + 1; });
+        const wr = Object.entries(wrongCounts).sort((x, y) => y[1] - x[1]);
+        return `<div class="qstat"><span>${qi + 1}. ${q.q}</span><div class="bar"><i style="width:${pct}%;background:${pct >= 80 ? "var(--green)" : pct >= 50 ? "var(--amber)" : "var(--red)"}"></i></div><b>${pct}%</b>${wr.length ? `<div class="wrongs">처음에 고른 오답: ${wr.map(([t, n]) => `‘${esc(t)}’ ${n}명`).join(" · ")}</div>` : ""}</div>`;
+      }).join("")}</div>`;
+    }
+    const thinkQs = aid === "wrap" ? WRAP.think : art(aid).think;
+    const thinkHtml2 = thinkQs.map((t, ti) => `<div class="card"><div class="row" style="justify-content:space-between"><h3>💭 ${ti + 1}. ${esc(t.q)}</h3></div>
+      <div class="answers">${recs.map((r) => `<div class="ans ${big}"><span class="who">${r.num}번 ${esc(r.name)}${aid === "wrap" && ti === 0 && r.choiceText ? ` · 고른 문제: ${esc(r.choiceText)}` : ""}</span>${esc(r.think?.[ti] || "")}</div>`).join("")}</div></div>`).join("");
+    return sel + `<div class="row no-print" style="margin-bottom:10px"><button class="button sm" data-act="bigText">${ui.bigText ? "글자 작게" : "🔍 글자 크게 (발표·화면 띄우기용)"}</button><button class="button sm" data-act="print">🖨 인쇄</button></div>` + statHtml + thinkHtml2;
+  }
+
+  function tByStudent() {
+    const st = students();
+    if (!st.length) return `<div class="card"><p class="muted">아직 기록이 없어요.</p></div>`;
+    if (!ui.tStudent || !st.find((s) => s.key === ui.tStudent)) ui.tStudent = st[0].key;
+    const s = st.find((x) => x.key === ui.tStudent);
+    const sel = `<div class="row no-print" style="margin-bottom:12px"><label class="field" style="margin:0">학생 고르기<select data-act-change="pickStudent">${st.map((x) => `<option value="${esc(x.key)}" ${x.key === s.key ? "selected" : ""}>${x.num}번 ${esc(x.name)}</option>`).join("")}</select></label><button class="button sm" data-act="print" style="align-self:end">🖨 인쇄</button></div>`;
+    return sel + `<div class="card"><h2>${s.num}번 ${esc(s.name)}의 기록</h2>${ALL_IDS.map((id) => {
+      const r = recOf(s.key, id);
+      if (!r) return `<div class="detail-art"><h4>${esc(shortOf(id))} <span class="pill n">아직 안 함</span></h4></div>`;
+      const a = art(id);
+      const mcLine = a ? a.mc.map((q, i) => { const m = r.mc?.[i]; return `${i + 1}번 ${m?.firstOk ? "⭕" : `❌ (처음 고른 답: ${esc(m?.firstText || "")})`}`; }).join(" · ") : `고른 문제: <b>${esc(r.choiceText)}</b>`;
+      return `<div class="detail-art"><h4>${esc(shortOf(id))} ${scorePill(r)} <span class="small muted">${esc(fmtTime(r.savedAt))}</span></h4>
+        <div class="mc-line">${mcLine}</div>
+        ${(r.think || []).map((t, i) => `<div class="qa"><b>💭 ${esc(r.thinkQ?.[i] || "")}</b><div>${esc(t)}</div></div>`).join("")}</div>`;
+    }).join("")}</div>`;
+  }
+
+  function tSettings() {
+    const fileWarn = location.protocol === "file:" ? `<p class="warn small">지금은 내 컴퓨터 파일로 열려 있어서 학생 기기에서는 이 링크가 열리지 않아요. GitHub Pages 같은 웹 주소로 이 페이지를 연 뒤 링크를 복사하세요.</p>` : "";
+    return `<div class="settings-grid">
+      <section class="card"><h2>학급 정보</h2>
+        <form data-form="classSave">
+          <label class="field">학급 이름 (신문 1면에 보여요)<input id="cfClass" maxlength="20" value="${esc(state.className)}" placeholder="예: 3학년 2반"></label>
+          <label class="field">PIN 바꾸기 · 숫자 4자리<input id="cfPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="바꿀 때만 입력"></label>
+          <p style="margin-top:14px"><button class="button primary" type="submit">저장</button></p>
+        </form>
+      </section>
+      <section class="card"><h2>기록 내보내기</h2>
+        <p class="helper">모든 학생의 답을 Excel에서 열 수 있는 CSV 파일로 저장해요.</p>
+        <div class="row"><button class="button primary" data-act="csv">⬇ CSV 파일 받기</button><button class="button" data-act="backup">⬇ 전체 백업(JSON)</button></div>
+        <label class="field">백업 파일 불러오기<input type="file" accept=".json" id="restoreFile"></label>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <p class="helper">이 기기에 저장된 학생 기록 ${Object.keys(state.records).length}개 · 보내지 못한 기록 ${state.outbox.length}개</p>
+        <button class="button sm danger" data-act="clearRecs">이 기기의 학생 기록 지우기</button>
+      </section>
+      <section class="card" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><h2>구글 시트 연결 (학생 답 모으기)</h2><span class="pill ${sheetReady() ? "g" : "a"}">${sheetReady() ? "연결됨" : "연결 안 됨"}</span></div>
+        <p class="helper">학생들이 각자 태블릿·크롬북으로 활동한다면 구글 시트를 연결하세요. 학생이 보낸 답이 선생님 구글 시트의 ‘학생 기록’ 탭에 한 줄씩 쌓이고, 이 화면에서도 모아 볼 수 있어요.</p>
+        <ol class="steps-ol">
+          <li>새 <a href="https://sheets.new" target="_blank" rel="noopener">구글 시트</a>를 만들고 <b>확장 프로그램 → Apps Script</b>를 열어요.</li>
+          <li>아래 코드를 <b>복사</b>해서 원래 있던 내용을 지우고 붙여넣은 뒤 저장해요.</li>
+          <li><b>배포 → 새 배포 → 유형: 웹 앱</b>, 실행: <b>나</b>, 액세스 권한: <b>모든 사용자</b>로 배포해요. (처음엔 권한 허용 창이 떠요.)</li>
+          <li>나온 <b>웹 앱 URL</b>을 아래에 붙여넣고 <b>연결</b>을 눌러요.</li>
+          <li><b>학생용 링크</b>를 복사해 학생들에게 나누어 줘요. 학생은 이 링크로 들어오면 자동으로 연결돼요.</li>
+        </ol>
+        <textarea class="code-box" readonly>${esc(appsScriptCode())}</textarea>
+        <div class="row" style="margin-top:8px"><button class="button sm" data-act="copyCode">코드 복사</button><span class="helper">코드 안의 교사 키는 기록을 읽을 때 쓰는 비밀 열쇠예요. 다른 사람에게 보여 주지 마세요.</span></div>
+        <form data-form="sheetSave" style="margin-top:12px">
+          <label class="field">웹 앱 URL<input id="cfUrl" value="${esc(state.sheet.url)}" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"></label>
+          <div class="row" style="margin-top:10px"><button class="button primary" type="submit">연결</button>${sheetReady() ? `<button class="button" type="button" data-act="copyJoin">📋 학생용 링크 복사</button><button class="button sm danger" type="button" data-act="sheetOff">연결 끊기</button>` : ""}</div>
+        </form>
+        ${sheetReady() ? `<p class="helper" style="word-break:break-all;margin-top:10px">학생용 링크: ${esc(joinLink())}</p>${fileWarn}` : ""}
+        <details style="margin-top:12px"><summary class="small"><b>다른 기기(교실 컴퓨터·집 노트북)에서도 선생님 화면 보기</b></summary>
+          <p class="helper">다른 기기에서 이 페이지를 열고 선생님 화면 → 설정에서 같은 웹 앱 URL과 아래 교사 키를 넣으세요.</p>
+          <form data-form="keySave"><label class="field">교사 키<input id="cfKey" value="${esc(state.sheet.key)}" spellcheck="false" style="font-family:Consolas,monospace"></label><p><button class="button sm" type="submit">교사 키 저장</button></p></form>
+          <p class="helper">교사 키를 바꾸면 Apps Script 코드도 다시 복사해서 붙여넣고 ‘새 버전’으로 배포해야 해요.</p>
+        </details>
+      </section>
+    </div>`;
+  }
+
+  function csvExport() {
+    const rows = [["번호", "이름", "활동", "첫 시도 정답 수", "확인1", "확인2", "확인3", "고른 문제", "생각 질문 1", "생각 답 1", "생각 질문 2", "생각 답 2", "제출 시각"]];
+    const recs = Object.values(state.records).sort((a, b) => a.num - b.num || ALL_IDS.indexOf(a.article) - ALL_IDS.indexOf(b.article));
+    recs.forEach((r) => {
+      const mc = [0, 1, 2].map((i) => { const m = r.mc?.[i]; return m ? (m.firstOk ? "O" : `X (${m.firstText || ""})`) : ""; });
+      rows.push([r.num, r.name, shortOf(r.article), r.article === "wrap" ? "" : `${r.first}/3`, ...mc, r.choiceText || "", r.thinkQ?.[0] || "", r.think?.[0] || "", r.thinkQ?.[1] || "", r.think?.[1] || "", fmtTime(r.savedAt)]);
+    });
+    const csv = rows.map((row) => row.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    download("﻿" + csv, `교통문제신문_기록_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
+  }
+  function download(text, name, type) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch { /* 무시 */ } ta.remove(); return ok; } }
+
+  /* ───────────── 이벤트 ───────────── */
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-act]");
+    if (!t || t.tagName === "SELECT") return;
+    const act = t.dataset.act;
+    switch (act) {
+      case "home": ui.view = "home"; ui.editing = false; render(); window.scrollTo({ top: 0 }); break;
+      case "open": ui.view = "article"; ui.article = t.dataset.id; ui.editing = false; render(); window.scrollTo({ top: 0 }); break;
+      case "wrap": ui.view = "wrap"; ui.editing = false; render(); window.scrollTo({ top: 0 }); break;
+      case "logout": if (confirm("다른 친구로 바꿀까요? 지금까지 쓴 기록은 그대로 남아요.")) { state.me = null; save(); ui.view = "home"; render(); } break;
+      case "resend": { const ok = await flushOutbox(); toast(ok ? "모두 보냈어요! 📮" : "아직 보내지 못했어요. 인터넷 연결을 확인해 주세요."); renderHeader(); break; }
+      case "pick": pick(Number(t.dataset.q), Number(t.dataset.o)); break;
+      case "hint": { const p = $("#para-" + t.dataset.p); if (p) { p.scrollIntoView({ behavior: "smooth", block: "center" }); p.classList.add("hint"); setTimeout(() => p.classList.remove("hint"), 3500); } break; }
+      case "speak": speak(); break;
+      case "submit": submit(ui.view === "wrap" ? "wrap" : ui.article); break;
+      case "edit": ui.editing = true; delete state.drafts[recId(ui.view === "wrap" ? "wrap" : ui.article)]; render(); break;
+      case "cancelEdit": ui.editing = false; delete state.drafts[recId(ui.view === "wrap" ? "wrap" : ui.article)]; save(); render(); break;
+      case "choose": { const d = draftFor("wrap"); d.choice = Number(t.dataset.i); save(); document.querySelectorAll("[data-act=choose]").forEach((b) => b.classList.toggle("sel", Number(b.dataset.i) === d.choice)); updateSubmitState({ id: "wrap" }); break; }
+      case "teacher": ui.view = "teacher"; render(); window.scrollTo({ top: 0 }); if (ui.unlocked && sheetReady()) syncFromSheet(true); break;
+      case "lock": ui.unlocked = false; ssset(UNLOCK_KEY, ""); render(); break;
+      case "tTab": ui.tTab = t.dataset.t; renderTeacher(); break;
+      case "tArt": ui.tArticle = t.dataset.id; renderTeacher(); break;
+      case "seeStudent": ui.tStudent = t.dataset.k; ui.tTab = "byStudent"; renderTeacher(); window.scrollTo({ top: 0 }); break;
+      case "bigText": ui.bigText = !ui.bigText; renderTeacher(); break;
+      case "print": window.print(); break;
+      case "sync": syncFromSheet(false); break;
+      case "csv": csvExport(); break;
+      case "backup": download(JSON.stringify({ app: "trafficNews", version: 1, records: state.records }, null, 2), `교통문제신문_백업_${new Date().toISOString().slice(0, 10)}.json`, "application/json"); break;
+      case "clearRecs": if (confirm("이 기기에 저장된 학생 기록을 모두 지울까요? 되돌릴 수 없어요. (구글 시트에 모인 기록은 남아요.)")) { state.records = {}; state.drafts = {}; state.outbox = []; save(); renderTeacher(); toast("이 기기의 기록을 지웠어요."); } break;
+      case "copyCode": toast((await copyText(appsScriptCode())) ? "Apps Script 코드를 복사했어요." : "복사하지 못했어요."); break;
+      case "copyJoin": toast((await copyText(joinLink())) ? "학생용 링크를 복사했어요." : "복사하지 못했어요."); break;
+      case "sheetOff": if (confirm("구글 시트 연결을 끊을까요? 시트에 모인 기록은 지워지지 않아요.")) { state.sheet.url = ""; state.sheet.lastSync = ""; ui.sheetOk = null; save(); renderTeacher(); } break;
+      case "wipe": if (confirm("이 기기의 모든 기록과 설정을 지울까요? 되돌릴 수 없어요.")) { try { localStorage.removeItem(KEY); } catch { /* 무시 */ } location.reload(); } break;
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    const ta = e.target.closest("textarea[data-think]");
+    if (!ta) return;
+    const aid = ui.view === "wrap" ? "wrap" : ui.article;
+    const d = draftFor(aid); const i = Number(ta.dataset.think);
+    d.think[i] = ta.value; save();
+    const c = document.querySelector(`[data-count="${i}"]`); if (c) c.textContent = ta.value.length + "자";
+    updateSubmitState(aid === "wrap" ? { id: "wrap" } : art(aid));
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-act-change=pickStudent]")) { ui.tStudent = e.target.value; renderTeacher(); }
+    if (e.target.id === "restoreFile" && e.target.files[0]) {
+      const fr = new FileReader();
+      fr.onload = () => {
+        try {
+          const data = JSON.parse(fr.result);
+          if (data.app !== "trafficNews" || !data.records) throw new Error();
+          let n = 0;
+          Object.values(data.records).forEach((r) => { const cur = state.records[r.id]; if (!cur || String(r.savedAt) > String(cur.savedAt)) { state.records[r.id] = r; n++; } });
+          save(); renderTeacher(); toast(`기록 ${n}개를 불러왔어요.`);
+        } catch { toast("이 앱의 백업 파일이 아니에요."); }
+      };
+      fr.readAsText(e.target.files[0]);
+    }
+  });
+
+  document.addEventListener("submit", async (e) => {
+    const f = e.target.closest("[data-form]");
+    if (!f) return;
+    e.preventDefault();
+    const kind = f.dataset.form;
+    if (kind === "login") {
+      const num = Number($("#lgNum").value);
+      const name = $("#lgName").value.replace(/\s/g, "").slice(0, 8);
+      if (!num) { toast("번호를 골라 주세요."); return; }
+      if (name.length < 2) { toast("이름을 정확하게 써 주세요."); return; }
+      state.me = { num, name }; save(); ui.view = "home"; render();
+      toast(`${name} 기자님, 반가워요! 📰`);
+      flushOutbox().then(renderHeader);
+    }
+    if (kind === "setPin") {
+      const v = $("#pinNew").value;
+      if (!/^\d{4}$/.test(v)) { toast("숫자 4자리로 정해 주세요."); return; }
+      state.pinHash = hashPin(v); ui.unlocked = true; ssset(UNLOCK_KEY, "1"); save(); render(); toast("PIN을 저장했어요. 잊지 마세요!");
+    }
+    if (kind === "unlock") {
+      if (hashPin($("#pinIn").value) === state.pinHash) { ui.unlocked = true; ssset(UNLOCK_KEY, "1"); render(); if (sheetReady()) syncFromSheet(true); }
+      else { toast("PIN이 맞지 않아요."); $("#pinIn").value = ""; }
+    }
+    if (kind === "classSave") {
+      state.className = $("#cfClass").value.trim();
+      const p = $("#cfPin").value;
+      if (p) { if (!/^\d{4}$/.test(p)) { toast("PIN은 숫자 4자리예요."); return; } state.pinHash = hashPin(p); }
+      save(); renderTeacher(); toast("저장했어요.");
+    }
+    if (kind === "keySave") {
+      const k = $("#cfKey").value.trim();
+      if (k.length < 8) { toast("교사 키가 너무 짧아요."); return; }
+      state.sheet.key = k; save(); renderTeacher(); toast("교사 키를 저장했어요.");
+    }
+    if (kind === "sheetSave") {
+      const url = $("#cfUrl").value.trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(url)) { toast("…/exec 로 끝나는 Apps Script 웹 앱 URL을 붙여넣어 주세요."); return; }
+      state.sheet.url = url; save();
+      try {
+        const res = await sheetGet({ action: "ping", key: state.sheet.key });
+        if (!res.ok) throw new Error(res.error || "응답 없음");
+        if (!res.teacher) { toast("연결은 됐지만 교사 키가 달라요. 지금 화면의 코드를 다시 붙여넣고 ‘새 버전’으로 배포해 주세요."); ui.sheetOk = false; }
+        else { ui.sheetOk = true; toast("구글 시트와 연결했어요! 이제 학생용 링크를 나누어 주세요."); }
+      } catch (err) { ui.sheetOk = false; toast("연결 확인 실패: " + err.message + " · 배포 액세스 권한이 ‘모든 사용자’인지 확인해 주세요."); }
+      renderTeacher();
+      flushOutbox();
+    }
+  });
+
+  window.addEventListener("online", () => flushOutbox().then(renderHeader));
+  render();
+  if (state.me) flushOutbox().then(renderHeader);
+})();
+</script>
+</body>
+</html>
