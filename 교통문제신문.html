@@ -360,6 +360,7 @@
   };
   const ALL_IDS = [...ARTICLES.map((a) => a.id), "wrap"];
   const MIN_LEN = 10;
+  const CLASS_SIZE = 28; // 우리 반 학생 수 (번호 고르기에 1번~28번까지 보여요)
 
   /* ───────────── 그림 ───────────── */
   function car(x, y, c, s = 1) {
@@ -601,7 +602,7 @@ function out_(o) {
       <h1>어린이 교통 신문</h1>
       <p class="muted">교통이 변화하면서 생긴 문제점과 해결 노력을 신문 기사로 알아봐요.</p>
       <form data-form="login">
-        <label>내 번호<select id="lgNum" required><option value="">번호를 골라요</option>${Array.from({ length: 40 }, (_, i) => `<option value="${i + 1}">${i + 1}번</option>`).join("")}</select></label>
+        <label>내 번호<select id="lgNum" required><option value="">번호를 골라요</option>${Array.from({ length: CLASS_SIZE },(_, i) => `<option value="${i + 1}">${i + 1}번</option>`).join("")}</select></label>
         <label>내 이름<input id="lgName" maxlength="8" autocomplete="off" placeholder="예: 김민준" required></label>
         <button class="button primary big" type="submit">신문 펼치기 📰</button>
       </form>
