@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20년 후의 나에게서 온 엽서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17324d; --dim:#4d6579; --bg:#dcebf2; --paper:#fff; --line:#b9d0dc;
+    --blue:#1f6fb2; --red:#d93f35; --sun:#ffd257; --pick:#fff3cc;
+    --head:'Jua','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+    --body:'Gowun Dodum','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scrollbar-gutter:stable;} html,body{height:100%;}
+  body{margin:0; font-family:var(--body); font-size:18px; line-height:1.55; color:var(--ink); background:var(--bg); word-break:keep-all; overflow-wrap:break-word; -webkit-text-size-adjust:100%;}
+  button,input,textarea{font:inherit; color:inherit;}
+  button{cursor:pointer; touch-action:manipulation;}
+  :focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+  h1,h2,h3{font-family:var(--head); font-weight:400; margin:0; line-height:1.3;}
+  p{margin:0;}
+  .stripe{height:10px; background:repeating-linear-gradient(-55deg,var(--red) 0 22px,#fff 22px 36px,var(--blue) 36px 58px,#fff 58px 72px);}
+  .app{min-height:100%; display:flex; flex-direction:column;}
+
+  header{display:flex; align-items:center; gap:10px 20px; flex-wrap:wrap; padding:10px 20px; background:var(--paper); border-bottom:1px solid var(--line);}
+  header h1{font-size:23px; margin-right:auto;}
+  .steps{display:flex; gap:4px; list-style:none; margin:0; padding:0;}
+  .steps button{border:0; background:none; border-radius:10px; padding:8px 12px; min-height:44px; font-family:var(--head); font-size:17px; color:var(--dim); white-space:nowrap;}
+  .steps button[aria-current]{background:var(--ink); color:#fff;}
+  .steps button:disabled{opacity:.5; cursor:default;}
+  .link{border:0; background:none; min-height:44px; padding:8px; color:var(--dim); text-decoration:underline; text-underline-offset:4px; font-size:16px; white-space:nowrap;}
+
+  main{flex:1; width:100%; max-width:1180px; margin:0 auto; padding:20px 20px 24px;}
+  .lead{color:var(--dim); margin-top:4px;}
+  .panel{background:var(--paper); border-radius:16px; padding:20px;}
+  .nav{display:flex; justify-content:space-between; gap:12px; margin-top:18px;}
+  .btn{border:2px solid var(--ink); background:var(--paper); border-radius:12px; min-height:52px; padding:8px 22px; font-family:var(--head); font-size:20px;}
+  .btn.go{background:var(--red); border-color:var(--red); color:#fff;}
+  .btn:disabled{background:#c9d5dc; border-color:#c9d5dc; color:#50626f; cursor:default;}
+  .btn:active:not(:disabled){transform:translateY(2px);}
+  .nav .go{margin-left:auto;}
+  .field{border:2px solid var(--line); border-radius:12px; padding:10px 14px; background:#fff; min-height:52px; width:100%;}
+  .field:focus{border-color:var(--blue); outline:none;}
+  ::placeholder{color:#6d8291; opacity:1;}
+
+  /* 1. 꿈 정하기 */
+  .dream{display:grid; gap:18px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .row2 label{font-family:var(--head); font-size:19px; display:grid; gap:6px;}
+  .row2 .field{font-family:var(--body); font-size:20px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{border:2px solid var(--line); background:#fff; border-radius:12px; padding:8px 14px; min-height:46px; text-align:left; line-height:1.35;}
+  .chip[aria-pressed=true]{border-color:var(--ink); background:var(--ink); color:#fff;}
+  .jobs{display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:10px; margin-top:12px;}
+  .tile{border:3px solid transparent; background:#eef5f8; border-radius:14px; padding:6px; display:grid; justify-items:center; align-content:start; gap:2px; font-size:16px; line-height:1.3; min-width:0;}
+  .tile svg{display:block; width:100%; height:78px;}
+  .tile[aria-pressed=true]{border-color:var(--red); background:var(--pick);}
+
+  /* 2. 꾸미기 */
+  .studio{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:20px; align-items:start;}
+  .stage{position:sticky; top:12px;}
+  .stage .scene{border:8px solid #fff; border-radius:8px; overflow:hidden; box-shadow:0 3px 14px rgba(23,50,77,.16); background:#fff;}
+  .scene svg{display:block; width:100%; height:auto;}
+  .stage .chips{margin-top:12px;}
+  .sexes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;} .sexes .chip{text-align:center; font-family:var(--head); font-size:19px;}
+  .tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+  .tabs button{flex:1 1 auto; border:0; border-radius:10px; background:#e6f0f5; min-height:46px; padding:6px 12px; font-family:var(--head); font-size:18px;}
+  .tabs button[aria-selected=true]{background:var(--ink); color:#fff;}
+  .opts h3{font-size:18px; margin:14px 0 8px;}
+  .opts h3:first-child{margin-top:0;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px;}
+  .swatches{display:flex; flex-wrap:wrap; gap:10px;}
+  .sw{width:46px; height:46px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px var(--line);}
+  .sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--red);}
+
+  /* 3. 글쓰기 */
+  .write{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:20px; align-items:start;}
+  .qnum{color:var(--dim); font-size:16px;}
+  .write h2{font-size:26px;}
+  .think{margin:8px 0 14px; padding-left:22px; color:var(--dim);}
+  textarea.field.answer{min-height:124px; margin-top:0;}
+  .word{background:#eef5f8; border-style:dashed;}
+  .field.need{border-color:var(--red); background:#fff4f2;}
+  .stick{position:sticky; bottom:0; z-index:3; align-items:center; margin:0; padding:12px 0; background:var(--bg);}
+  .stick .status{margin:0 0 0 auto; color:#b3261c; font-size:20px;} .stick .go{margin-left:0;}
+  .photo{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:14px;} .photo .btn{font-size:18px;} .photo p{flex:1 1 220px; font-size:16px; margin:0;}
+  .tile img{display:block; width:100%; height:78px; object-fit:cover; border-radius:6px;}
+  .hint{margin-top:12px;}
+  .hint h3{font-size:17px; color:var(--dim); margin-bottom:6px;}
+  .sofar{padding:18px 20px; background:var(--paper); border-radius:16px;}
+  .sofar h3{font-size:18px; margin-bottom:6px;}
+  .sofar p{white-space:pre-wrap;}
+  .sofar .none{color:var(--dim);}
+  textarea.field{min-height:230px; font-size:20px; line-height:1.75; resize:vertical; margin-top:12px; display:block;}
+  .note{background:var(--pick); border-radius:12px; padding:12px 14px; margin-top:12px;}
+  .note .btn{margin-top:8px; font-size:18px;}
+  .count{text-align:right; color:var(--dim); font-size:15px;}
+
+  /* 4. 완성 */
+  .done{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start;}
+  .card img{display:block; width:100%; max-width:520px; margin:0 auto; box-shadow:0 4px 18px rgba(23,50,77,.22); -webkit-touch-callout:default;}
+  .done h2{font-size:30px;}
+  .done .btn.go{width:100%; min-height:66px; font-size:25px; margin-top:18px;}
+  .done .btn.sub{width:100%; margin-top:10px;}
+  .status{margin-top:12px; min-height:28px;}
+  .how{margin:18px 0 0; padding:18px 20px 18px 42px; background:var(--paper); border-radius:16px;}
+  .how li+li{margin-top:6px;}
+  .warn{background:var(--sun); padding:10px 20px;}
+
+  @media (max-width:760px){
+    .studio,.write,.done,.row2{grid-template-columns:minmax(0,1fr);}
+    .stage{z-index:2; top:0; background:var(--bg); padding-bottom:8px;}
+    .stage .scene{max-width:400px; margin:0 auto;}
+    .steps{width:100%; order:3; justify-content:space-between;}
+    .steps button{padding:6px; font-size:15px;}
+    main{padding:14px;}
+  }
+  @media (max-width:420px){header h1{font-size:19px;} .stage .scene{max-width:270px;} .btn{padding:8px 14px; font-size:18px;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stripe" aria-hidden="true"></div>
+  <div id="warn"></div>
+  <header>
+    <h1>20년 후의 나에게서 온 엽서</h1>
+    <ol class="steps" id="steps"></ol>
+    <button class="link" data-act="reset">처음부터</button>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+'use strict';
+const YEAR = new Date().getFullYear() + 20;
+const KEY = 'future-me-20-v2', BGKEY = KEY+'-photo';
+let bgPhoto = ''; try{ bgPhoto = localStorage.getItem(BGKEY)||''; }catch{}
+const TEXT_MAX = 400;
+
+/* ================= 그림: 색 ================= */
+const SKIN = '#fbd0b0'; // 모든 캐릭터의 피부색
+const HAIRS = ['#2b2320','#5b3a28','#96603a','#d9a441','#c4502f','#8d93a0','#e97fa6','#4a7fd0','#7d5bbe'];
+const COLORS = ['#e2493f','#f28c38','#f6c343','#4fa963','#2f9c9c','#3f7fd1','#2c4470','#8159c2','#ec86ab','#8b6547','#59636e','#f4f4f0'];
+const shade = (hex, k) => '#' + [1,3,5].map(i => {
+  const v = parseInt(hex.substr(i,2),16);
+  return Math.round(k < 0 ? v*(1+k) : v+(255-v)*k).toString(16).padStart(2,'0');
+}).join('');
+
+/* 물건마다 쥐는 방법: grip 움켜쥐기 / palm 손바닥에 올리기 / side 엄지로 잡기 / hang 손잡이 들기
+   두 번째 값은 물건에서 손에 닿는 높이, 세 번째 값은 좌우 위치 */
+const HOLD = {
+  none:['grip',0,0], pan:['grip',0,0], icecream:['grip',0,0], flower:['grip',6,0], pencil:['grip',0,0], dryer:['grip',2,0], mic:['grip',6,0], racket:['grip',12,0], dumbbell:['grip',0,0], magnifier:['grip',4,0], hammer:['grip',10,0], wrench:['grip',8,0], plane:['grip',2,0], flag:['grip',4,0], megaphone:['grip',2,0], balloon:['grip',4,0],
+  gavel:['grip',8,0], toothbrush:['grip',8,0], telescope:['grip',0,0], wand:['grip',4,0], bat:['grip',12,0],
+  gamepad:['palm',-6,0], whale:['palm',2,-4],
+  baduk:['side',2,31], clapper:['side',2,30],
+  bag:['hang',-20,0],
+  bread:['palm',9,0], cake:['palm',8,0], puppy:['palm',22,-2], cat:['palm',22,0], plant:['palm',13,0], globe:['palm',9,0], violin:['palm',17,6], guitar:['palm',19,0], camera:['palm',4,0], ball:['palm',-1,0], basket:['palm',-1,0], trophy:['palm',6,0], laptop:['palm',5,0], flask:['palm',5,0], robot:['palm',12,0], drone:['palm',6,0], rocket:['palm',16,0], ext:['palm',21,0], car:['palm',5,0], gift:['palm',4,0], star:['palm',0,0], heart:['palm',-2,0],
+  book:['side',5,14], coffee:['side',18,14], palette:['side',4,20], tablet:['side',0,30], scissors:['side',14,13], phone:['side',8,18], whistle:['side',10,24], radio:['side',16,18], plan:['side',5,32]
+};
+const FIST='M298 177Q293 161 303 155Q317 149 325 159Q330 174 316 187Z';
+const PALM='M298 177Q294 170 300 167Q318 171 341 163Q347 163 345 168Q339 176 330 180Q324 187 316 188Z';
+const BACK='M298 177Q294 162 304 156Q318 151 325 160Q329 176 316 187Z';
+const THUMB='M301 181Q299 169 306 160Q311 154 315 159Q318 166 313 175Q314 183 311 187Z';
+function holding(prop,skin){
+  const [how,y,x]=HOLD[prop], art=(cx,cy)=>`<g transform="translate(${cx} ${cy}) scale(.72) translate(${x} ${-y})">${propArt(prop)}</g>`, hand=d=>limb(d,skin);
+  if(how==='palm') return hand('M303 181Q297 166 301 160Q305 156 308 162L314 176Z')+art(322,169)+hand(PALM)+crease('M330 171Q337 170 342 167M326 176Q333 175 338 172',1.2);
+  if(how==='side') return hand(BACK)+art(312,175)+hand(THUMB)+crease('M307 162Q310 159 313 162',1.1);
+  const fist=hand(FIST)+crease('M309 160Q317 158 325 162M308 166Q317 164 327 168M308 172Q316 171 325 175',1.3)+hand('M299 172Q300 163 308 163Q315 164 313 169Q308 171 306 178Z');
+  return art(313,170)+fist;
+}
+
+/* ================= 그림: 입체감 도우미 ================= */
+// 모든 그림에 똑같이 들어가는 음영. 색 위에 겹쳐서 둥근 느낌을 냅니다.
+const DEFS = `<defs><linearGradient id="vol"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b1626" stop-opacity=".3"/></linearGradient><linearGradient id="top" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b1626" stop-opacity=".22"/></linearGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f7f8"/><stop offset=".22" stop-color="#bfc8d0"/><stop offset=".48" stop-color="#eef1f3"/><stop offset=".76" stop-color="#8f9aa5"/><stop offset="1" stop-color="#dfe4e8"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#f2d09a"/><stop offset=".45" stop-color="#c99050"/><stop offset="1" stop-color="#8a5f3c"/></linearGradient><radialGradient id="lens" cx=".32" cy=".28" r=".8"><stop stop-color="#b6e3f4"/><stop offset=".38" stop-color="#367ca8"/><stop offset=".72" stop-color="#17283c"/><stop offset="1" stop-color="#0c1420"/></radialGradient><radialGradient id="portraitGlow" cx=".5" cy=".5" r=".5"><stop stop-color="#fff8e9" stop-opacity=".72"/><stop offset=".62" stop-color="#fff8e9" stop-opacity=".24"/><stop offset="1" stop-color="#fff8e9" stop-opacity="0"/></radialGradient><radialGradient id="face" cx=".46" cy=".42" r=".66"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#7a3418" stop-opacity=".2"/></radialGradient><radialGradient id="sph" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b1626" stop-opacity=".36"/></radialGradient><radialGradient id="rosy"><stop offset="0" stop-color="#e8604f" stop-opacity=".38"/><stop offset="1" stop-color="#e8604f" stop-opacity="0"/></radialGradient><filter id="propShadow" x="-35%" y="-35%" width="180%" height="190%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.1" flood-color="#263746" flood-opacity=".25"/></filter></defs>`;
+const V = (d,c,g='vol') => `<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#${g})"/>`;
+const flip = s => `<g transform="translate(400 0) scale(-1 1)">${s}</g>`;
+const both = s => s+flip(s);
+const stroke = (d,c,w,cap='round') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+const crease = (d,w=1.6) => `<path d="${d}" fill="none" stroke="#0b1626" stroke-opacity=".22" stroke-width="${w}" stroke-linecap="round"/>`;
+const btn = (x,y,c,r=2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const propArt = key => {
+  const art = PROPS[key]?.[1] || '';
+  return art ? `<g filter="url(#propShadow)">${art}</g>` : '';
+};
+
+/* ================= 그림: 손에 든 것 (0,0 = 손, 위쪽이 -) ================= */
+const O=(x,y,r,c,g='sph')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${g})"/>`;
+const E=(x,y,rx,ry,c,g='sph')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${g})"/>`;
+const B=(x,y,w,h,r,c,g='vol')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#${g})"/>`;
+const hi=(d,w=3,o=.55)=>`<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"/>`;
+const bloom=(x,y,r,c,m='#f7c948')=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-r*.62}" rx="${r*.46}" ry="${r*.6}" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('')+O(x,y,r*.34,m);
+const mug=(x,y,c,ear)=>ear+E(x,y,25,22,c)+[-9,9].map(d=>`<circle cx="${x+d}" cy="${y-3}" r="4.200" fill="#1f1512"/><circle cx="${x+d+1.4}" cy="${y-4.600}" r="1.500" fill="#fff"/>`).join('');
+const PROPS = {
+  none:['없음',''],
+  pan:['프라이팬',stroke('M0 32V-28','#2c211b',12)+hi('M-3 26V-22',2.4,.3)+B(-7,-40,14,14,3,'#98a2ab')+O(0,-68,37,'#454d55')+O(0,-68,30.500,'#23282d','top')+'<path d="M-19-70q-2-15 13-17 9-7 19 1 13 4 10 16 1 13-13 14-7 7-17 2-14-2-12-16Z" fill="#fffdf7"/><path d="M-17-62q4 9 13 8 9 5 16-1 10-1 11-9" fill="none" stroke="#e2d3b5" stroke-width="3"/>'+O(1,-71,9.500,'#f8a51f')+hi('M-27-86Q-18-97-4-99',3,.35)],
+  bread:['빵 바구니',V('M-12-26L-30-84Q-40-92-46-82Q-48-76-44-68L-30-24Z','#cf8a45')+V('M14-26L26-86Q36-96 43-86Q46-80 42-72L32-24Z','#c47f3c')+stroke('M-43-74L-31-80M-38-60L-26-66M-33-46L-21-52M27-76L41-72M23-62L37-58M20-48L34-44','#f6dcae',4)+E(-2,-34,25,20,'#dd9f54')+stroke('M-14-44Q-8-50 0-50M-4-36Q4-44 12-42','#f3cf96',3.4)+V('M-46-32H46L36 8Q0 14-36 8Z','#a8713c')+stroke('M-43-22H43M-41-10H41M-38 1H38','#7d5128',2.6)+stroke('M-30-31L-25 9M-15-31L-13 11M0-31V11M15-31L13 11M30-31L25 9','#c99559',2.6)+V('M-48-37H48V-29H-48Z','#8c5c30','top')+V('M-20-37H22L16-14L4-22L-6-12Z','#f4efe6')+stroke('M-14-33L-6-16M2-36L4-24M16-35L10-20','#d0564b',2)],
+  cake:['케이크',E(0,2,48,7,'#e8edf0','top')+V('M-38-30H38V-2Q0 8-38-2Z','#f7dfe0')+V('M-38-30Q0-40 38-30V-22Q34-10 29-20Q24-8 18-18Q12-4 5-16Q-2-6-9-17Q-15-6-21-18Q-27-10-31-20Q-35-14-38-22Z','#e9758c')+V('M-24-58H24V-32Q0-25-24-32Z','#fbf1e2')+V('M-24-58Q0-66 24-58V-52Q19-42 14-50Q8-40 2-49Q-4-40-10-49Q-16-42-24-51Z','#fff8f0')+[-16,0,16].map(x=>V(`M${x-7}-66Q${x}-73 ${x+7}-66Q${x+4}-54 ${x}-53Q${x-4}-54 ${x-7}-66Z`,'#d8322f')+stroke(`M${x-4} -68L${x} -65L${x+4} -68`,'#4c9b4c',2.4)).join('')+B(-2.5,-86,5,20,1,'#6fb1e0')+'<path d="M0-100q7 8 0 14q-7-6 0-14Z" fill="#ffb52e"/>'+[-30,-10,12,30].map(x=>O(x,-6,2.8,'#f4c542')).join('')],
+  coffee:['커피',stroke('M-7-72q-7-8 0-15t0-13M8-72q-7-8 0-15t0-13','#ffffff',3.4).replace('stroke=','stroke-opacity=".75" stroke=')+V('M-22-52H22L16 18Q0 23-16 18Z','#fbf8f2')+V('M-20.500-34H20.500L17.500 2Q0 6-17.500 2Z','#a8713f')+stroke('M-7-18q7-8 14 0t-7 13q-14-5-7-13Z','#6b4223',2.4)+V('M-25-60H25L23-50H-23Z','#5b3a26')+V('M-20-67H20L22-60H-22Z','#6d4730')],
+  icecream:['아이스크림',V('M-19-32H19L3 34Q0 38-3 34Z','#dba052')+stroke('M-14-20L8 8M-8-32L12-6M6-32L-13-8M16-26L-8 10','#a86f2c',1.8)+O(-1,-42,21,'#fbeecb')+O(2,-68,18,'#f08fa6')+V('M-16-72Q-14-90 3-90Q20-88 20-70Q14-60 10-68Q5-58-1-67Q-8-58-16-72Z','#6b3f28')+O(3,-94,6,'#d8322f')+stroke('M4-99q3-5 8-5','#4a6b2e',2)+stroke('M-6-80l4 2M8-78l4-3M1-73l1 4','#f7d34a',2.6)+hi('M-15-48Q-14-54-9-57',3)],
+  bag:['왕진 가방',stroke('M-15-2v-14q0-8 8-8h14q8 0 8 8v14','#5a2d1a',7)+hi('M-10-21H9',1.6,.4)+V('M-34-2Q-40 0-41 12L-43 40Q-42 48-34 48H34Q42 48 43 40L41 12Q40 0 34-2Z','#8d4a2b')+V('M-40 6Q0 22 40 6L41 14Q0 32-41 14Z','#a65a35')+stroke('M-38 42H38','#d99a6b',1.6).replace('/>',' stroke-dasharray="4 4"/>')+O(0,30,14,'#fff','top')+'<path d="M0 22v16M-8 30h16" stroke="#3f9e63" stroke-width="5.500"/>'+B(-8,-6,16,9,2,'#d8b04c')],
+  puppy:['강아지',stroke('M24 2Q42-4 38-22','#c98a4b',9)+E(2,-4,25,25,'#d9995a')+E(2,3,14,17,'#fbefdc','top')+E(-11,17,9,7,'#fbefdc','top')+E(15,17,9,7,'#fbefdc','top')+mug(2,-50,'#e2a765',V('M-16-68Q-38-70-36-44Q-34-28-24-30Q-14-40-14-58Z','#8f5a31')+V('M20-68Q42-70 40-44Q38-28 28-30Q18-40 18-58Z','#8f5a31'))+E(2,-41,13,10,'#fcf2e2','top')+'<path d="M-4-47q6-4 12 0-1 6-6 6t-6-6Z" fill="#2b1d18"/>'+stroke('M2-41v4q-4 5-8 2M2-37q4 5 8 2','#5a3a28',1.8)+'<path d="M-1-34h7q0 9-3.500 9t-3.500-9Z" fill="#ec7f86"/>'+stroke('M-15-27Q2-16 19-27','#c9403a',5)+O(2,-20,4.500,'#f0c448')],
+  cat:['고양이',stroke('M22 10Q44 8 38-14Q34-24 42-32','#8c939b',8)+E(0,-3,22,24,'#a7aeb6')+E(0,4,12,16,'#f7f8f9','top')+E(-10,18,8,6,'#f7f8f9','top')+E(10,18,8,6,'#f7f8f9','top')+mug(0,-48,'#b1b8c0',V('M-24-54L-24-82L-4-68Z','#a7aeb6')+V('M24-54L24-82L4-68Z','#a7aeb6')+'<path d="M-20-62L-20-75L-10-67ZM20-62L20-75L10-67Z" fill="#f0b3b5"/>')+stroke('M0-70V-60M-7-68L-5-60M7-68L5-60','#7d858e',2.6)+E(0,-40,11,8,'#fbfbfb','top')+'<path d="M-3.500-45h7L0-41Z" fill="#e58a8f"/>'+stroke('M0-41q-3 5-7 3M0-41q3 5 7 3','#5b6168',1.6)+stroke('M-14-40L-30-43M-14-37L-29-34M14-40L30-43M14-37L29-34','#e9ecef',1.4)+stroke('M-14-28Q0-20 14-28','#3f7fd1',4.500)+O(0,-22,4,'#f0c448')],
+  plant:['화분',stroke('M0-26Q-2-50-14-66M0-26Q2-56 14-78M0-26Q8-44 28-50M0-26Q-10-40-28-42','#3c7a48',3.4)+V('M-14-64Q-40-66-40-94Q-14-92-14-64Z','#4aa25c')+V('M13-76Q0-96 16-104Q36-92 13-76Z','#5bb56c')+V('M26-49Q36-72 56-64Q54-44 26-49Z','#3f9552')+V('M-26-41Q-42-56-54-40Q-44-28-26-41Z','#5bb56c')+V('M1-44Q-14-62 0-78Q14-62 1-44Z','#6cc47c')+stroke('M-17-68L-33-86M15-80L19-96M31-51L48-60M-30-41L-46-41M1-48V-68','#2f7a42',1.4)+V('M-25-22H25L19 12Q0 17-19 12Z','#cf7343')+V('M-29-32H29V-20H-29Z','#e08a58','top')+hi('M-19-14L-15 6',3,.35)],
+  flower:['꽃다발',stroke('M-6 24L-12 40M0 24V42M6 24L12 40','#4d8b4a',4)+V('M-40-44Q0-24 40-44L10 28H-10Z','#f3e3d2')+V('M-24-36L0-26L8 28H-10L-40-44Z','#e8cfb6')+[[-28,-58],[28,-58],[-10,-46],[14,-44]].map(([x,y])=>V(`M${x} ${y}q-14 2-18 14 14 4 18-14Z`,'#5aa764')).join('')+bloom(-24,-60,17,'#f08fa6')+bloom(24,-60,17,'#f3b13e','#8a4b1f')+bloom(0,-80,18,'#fdfdfb')+bloom(-1,-52,18,'#d9465a')+bloom(-22,-86,10,'#a88be0')+bloom(23,-86,10,'#7fb4ea')+V('M-14 2Q0 10 14 2V12Q0 18-14 12Z','#d9465a')],
+  book:['책',V('M0-50Q-22-64-50-56V-4Q-22-12 0 4Q22-12 50-4V-56Q22-64 0-50Z','#2c5f96')+V('M0-52Q-20-64-46-58V-9Q-20-16 0-2Z','#fffdf6')+`<path d="M0-52Q20-64 46-58V-9Q20-16 0-2Z" fill="#f8f3e6"/><path d="M0-52Q8-58 16-59V-13Q8-10 0-2Z" fill="#0b1626" opacity=".1"/>`+B(-38,-48,20,16,2,'#8fc7a0','top')+stroke('M-12-46Q-9-45-6-43M-12-38Q-9-37-6-35M-38-25Q-20-27-7-18M-38-17Q-20-19-7-10M8-43Q20-50 38-49M8-34Q20-41 38-40M8-25Q20-32 38-31M8-16Q20-23 38-22','#a9b3ba',2)+V('M24-60L31-61V-36L27.500-41L24-37Z','#d9465a')],
+  pencil:['큰 연필','<g transform="rotate(24)">'+V('M-9 34H9V-62H-9Z','#f2b92f')+'<path d="M-3.500 34V-62H3.500V34Z" fill="#fff" opacity=".28"/>'+V('M-9-62L0-88L9-62Q5-66 0-62Q-5-66-9-62Z','#f0d3a8')+'<path d="M-3.200-79L0-89L3.200-79Q0-77-3.200-79Z" fill="#2b3036"/>'+B(-9.500,34,19,8,1,'#b9c3cb')+V('M-9 42H9V48Q9 54 0 54Q-9 54-9 48Z','#ea8397')+'</g>'],
+  globe:['지구본',E(0,4,24,6,'#8a5730','top')+B(-4,-12,8,16,2,'#a36a3c')+O(0,-50,33,'#4c9bd6')+'<path d="M-24-66q8-13 24-14 8 5 2 11-9 2-11 11-9 4-15-8ZM-19-46q12-6 19 3-1 14-10 21-9-8-9-24ZM8-60q10-12 20-6 5 9 3 17-9 4-13 0-10 2-10-11ZM14-38q9-3 12 3-5 9-12 9-4-6 0-12Z" fill="#5fae62"/>'+`<circle cy="-50" r="33" fill="url(#sph)"/>`+stroke('M10-88A38 38 0 1 1-20-18','#c9983f',4.500)+O(10,-88,4,'#e6bf4e')+hi('M-23-62Q-19-72-10-77',4,.5)],
+  palette:['팔레트',stroke('M8-34L38-92M20-30L54-80','#a8713c',4.500)+V('M35-86l5-16 6 19Z','#3f7fd1')+V('M50-75l10-13-1 17Z','#d9465a')+V('M-40-28Q-38-62 2-64Q42-62 44-32Q44-12 26-14Q12-16 12-4Q12 8-4 8Q-40 6-40-28ZM-26-8a8 7 0 1 0 16 0a8 7 0 1 0-16 0Z','#dcae78').replaceAll('<path','<path fill-rule="evenodd"')+[[-25,-34,'#d93f35'],[-12,-49,'#f2b92f'],[7,-53,'#4aa25c'],[24,-46,'#3f7fd1'],[32,-29,'#8159c2']].map(([x,y,c])=>E(x,y,7.5,6.5,c)+hi(`M${x-3} ${y-3}h2`,2.4,.7)).join('')],
+  tablet:['그림 태블릿',B(-42,-64,84,62,7,'#2d343b')+'<rect x="-36" y="-58" width="72" height="50" rx="2" fill="#cfe9f5"/><path d="M-36-22L-14-42L4-24L16-34L36-18V-8H-36Z" fill="#69b37a"/><path d="M-36-16Q0-28 36-14V-8H-36Z" fill="#4c9b62"/>'+O(20,-47,6.5,'#ffc93d')+'<path d="M-36-58H-4L-36-20Z" fill="#fff" opacity=".22"/>'+stroke('M24-14L52-60','#f4f6f7',5)+stroke('M24-14L27-19','#2b3036',4)],
+  scissors:['가위',V('M-4-16L10-86Q17-80 14-66L6-12Z','#c3ccd3')+V('M4-16L-10-86Q-17-80-14-66L-6-12Z','#dfe5e9')+O(0,-24,4,'#7e8a94')+[-13,13].map(x=>`<ellipse cx="${x}" cy="3" rx="11" ry="14" fill="none" stroke="#c23a33" stroke-width="7"/><path d="M${x-9} -4Q${x-6} -10 ${x} -10" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.400" stroke-linecap="round"/>`).join('')],
+  dryer:['헤어드라이어',stroke('M2 34q2 12-14 14','#2d343b',3.5)+V('M-10-36H12L8 34H-6Z','#e4748d')+B(-4,-14,8,14,3,'#fbe9ed','top')+V('M-30-72Q-6-86 18-74L46-68V-42L18-36Q-6-26-30-40Q-38-56-30-72Z','#ee8ba1')+B(44,-71,11,32,3,'#3a434c')+O(-16,-56,13,'#3a434c')+stroke('M-23-60H-9M-25-55H-7M-23-50H-9','#8e99a3',2)+hi('M-20-75Q0-80 18-71',3)],
+  mic:['마이크',V('M-7-34H11L5 38Q0 42-5 38Z','#2b3138')+B(-2,-18,6,11,3,'#d9465a','top')+B(-9,-40,22,9,3,'#aab4bd')+O(2,-58,21,'#aab4bd')+stroke('M-15-68Q2-62 19-68M-19-58Q2-51 23-58M-16-47Q2-41 20-47M2-79V-37M-9-76Q-14-58-9-40M13-76Q18-58 13-40','#5f6b76',1.7)+hi('M-11-66Q-8-73-1-75',4,.7)],
+  violin:['바이올린',stroke('M38 8L48-98','#7d5128',4)+stroke('M42 6L52-96','#f0e8da',1.8)+B(-10,-86,8,48,2,'#2d1d15')+V('M-13-88Q-14-102-5-102Q3-102 2-94Q-2-90-1-86H-12Z','#7a3d1c')+stroke('M-16-94H-10M-2-90H5M-16-88H-10','#2d1d15',3)+V('M-6-50Q-28-50-24-31Q-20-22-27-13Q-36 17-6 18Q24 17 15-13Q8-22 12-31Q16-50-6-50Z','#b55a26')+stroke('M-6-46Q-24-46-20-31Q-16-22-23-12Q-30 13-6 14Q18 13 11-12Q4-22 8-31Q12-46-6-46Z','#7a3513',1.4)+stroke('M-17-22q-4 6 0 12M5-22q4 6 0 12','#2d1408',2.4)+B(-10,-46,8,34,1,'#2d1d15')+B(-13,-8,14,4,1,'#e3c08a')+V('M-9 2H-3L-1 14H-11Z','#2d1d15')+stroke('M-8-84V2M-4-84V2','#e9ecef',.8)+hi('M-20-40Q-18-45-12-46',3,.4)],
+  guitar:['기타',B(-5,-90,10,52,2,'#5b3a26')+V('M-8-104H8L6-86H-6Z','#3a2418')+stroke('M-12-100H-8M-12-93H-7M8-100H12M7-93H12','#c3ccd3',3)+V('M0-46Q-24-48-23-31Q-22-22-30-12Q-38 18 0 20Q38 18 30-12Q22-22 23-31Q24-48 0-46Z','#e0a04e')+stroke('M0-43Q-21-44-20-31Q-19-21-27-11Q-34 15 0 17Q34 15 27-11Q19-21 20-31Q21-44 0-43Z','#8a4f1d',1.6)+'<circle cy="-18" r="9.500" fill="#2d1a10"/><circle cy="-18" r="11.500" fill="none" stroke="#8a4f1d" stroke-width="1.600"/>'+B(-11,3,22,5,1,'#4a2d1c')+stroke('M-2.500-98V5M0-98V5M2.500-98V5','#f4f6f7',.8)+stroke('M-5-78H5M-5-68H5M-5-59H5M-5-51H5','#c9a36a',1.2)+hi('M-20-34Q-20-41-13-42',3,.5)],
+  ball:['축구공',O(0,-34,34,'#fbfcfd')+'<path d="M0-48l13 9-5 15H-8l-5-15ZM-8-67q8-2 16 0l-8 7ZM30-49q5 8 4 17l-8-5ZM21-8q-6 6-13 8l3-10ZM-21-8q6 6 13 8l-3-10ZM-30-49q-5 8-4 17l8-5Z" fill="#2b3138"/>'+stroke('M0-48V-60M13-39L26-37M8-24L11-10M-8-24L-11-10M-13-39L-26-37','#6d7780',1.8)+'<circle cy="-34" r="34" fill="url(#sph)"/>'],
+  basket:['농구공',O(0,-34,34,'#e07a2e')+stroke('M0-68V0M-34-34H34M-24-58Q-4-34-24-10M24-58Q4-34 24-10','#33231a',2.6)+hi('M-20-54Q-14-61-6-63',4,.4)],
+  racket:['라켓',V('M-5 38H5V-6H-5Z','#2b3138')+stroke('M-5 32L5 27M-5 22L5 17M-5-0L5-5','#77828c',1.6)+stroke('M0-6L-13-32M0-6L13-32','#c23a33',5)+'<ellipse cy="-64" rx="25" ry="33" fill="#fff" opacity=".35"/>'+stroke('M-18-86V-42M-10-94V-34M-2-96V-32M6-96V-32M14-91V-38M-22-80H22M-25-71H25M-25-62H25M-24-53H24M-20-44H20','#f7f9fa',1.3)+'<ellipse cy="-64" rx="26" ry="34" fill="none" stroke="#c23a33" stroke-width="6"/>'+hi('M-22-78Q-17-92-7-96',2,.6)+O(38,-88,9,'#d4e44a')+stroke('M31-93q7 4 6 13','#fff',1.6)],
+  dumbbell:['아령',B(-30,-5,60,10,3,'#aab4bd','top')+[-1,1].map(d=>B(d<0?-40:28,-22,12,44,4,'#3a434c')+B(d<0?-50:40,-15,10,30,4,'#c23a33')).join('')],
+  trophy:['트로피',B(-20,-8,40,14,2,'#4a2d1c')+B(-12,-5,24,8,1,'#e6c25a','top')+V('M-10-8Q-4-14-4-26H4Q4-14 10-8Z','#dba52b')+'<path d="M-24-74Q-46-76-42-56Q-38-40-18-40M24-74Q46-76 42-56Q38-40 18-40" fill="none" stroke="#dba52b" stroke-width="6"/>'+V('M-27-82H27Q28-30 0-24Q-28-30-27-82Z','#f0bf3a')+E(0,-82,27,5,'#c68f1f','top')+'<path d="M0-70l5 10 11 1.500-8 8 2 11-10-5-10 5 2-11-8-8 11-1.500Z" fill="#fff6d2"/>'+hi('M-20-74Q-20-50-11-39',4,.55)],
+  whistle:['호루라기',stroke('M-20-26Q-46-44-24-72Q-10-88-2-74','#c23a33',4)+V('M-6-30H40Q43-30 43-27V-14Q43-11 40-11H16Q16 14-7 14Q-29 12-29-9Q-27-30-6-30Z','#d3a92f')+O(-7,-8,14,'#e9c65a')+O(-7,-8,7,'#5b4210','top')+B(16,-30,9,7,1,'#5b4210','top')+O(-23,-24,5,'#b9c3cb')+hi('M-2-25H12',2.6,.6)],
+  laptop:['노트북',B(-42,-62,84,56,5,'#aab4bd')+'<rect x="-38" y="-58" width="76" height="47" rx="2" fill="#15283a"/><rect x="-38" y="-58" width="76" height="7" fill="#2b4258"/><circle cx="-34" cy="-54.500" r="1.600" fill="#e0675d"/><circle cx="-29" cy="-54.500" r="1.600" fill="#f2c14a"/><circle cx="-24" cy="-54.500" r="1.600" fill="#63b96f"/>'+stroke('M-32-45H-20M-26-38H-2M-26-31H-10M-32-24H-16','#7fe0b0',2.6)+stroke('M-15-45H-2M-5-31H4','#f2b46a',2.6)+B(8,-46,25,28,2,'#3f7fd1','top')+'<path d="M14-24V-30M20-24V-38M26-24V-34" stroke="#fff" stroke-width="3.500"/>'+'<path d="M38-58L8-11H38Z" fill="#fff" opacity=".07"/>'+V('M-50-6H50L54 1Q52 5 46 5H-46Q-52 5-54 1Z','#c9d1d7','top')+stroke('M-9-3H9','#8e99a3',2.4)],
+  flask:['실험 플라스크','<path d="M-9-76V-48L-32-8Q-37 5-23 5H23Q37 5 32-8L9-48V-76Z" fill="#eaf6fb" opacity=".85"/>'+V('M-20-28Q-8-34 2-28Q12-23 20-28L31-8Q35 3 22 3H-22Q-35 3-31-8Z','#3fae8a')+E(0,-28,19,3.5,'#8fe0c4','top')+stroke('M-9-76V-48L-32-8Q-37 5-23 5H23Q37 5 32-8L9-48V-76','#8fb3c6',2.6)+B(-13,-81,26,7,3,'#cfe3ee')+[[-10,-12,5],[6,-17,3.6],[14,-7,4.4],[-2,-4,2.6],[0,-90,4.500],[7,-99,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#d4f7e9" fill-opacity=".85" stroke="#fff" stroke-width="1"/>`).join('')+hi('M-7-70V-46L-20-23',3,.8)+stroke('M14-34L18-34M17-28.500L22-28.500','#6f97ab',1.6)],
+  robot:['로봇',stroke('M0-80V-92','#7e8a94',3.5)+O(0,-95,5.5,'#e0463c')+stroke('M-20-32Q-36-32-36-18M20-32Q38-36 38-52','#7e8a94',7)+O(-36,-15,6,'#4a86b8')+O(38,-55,6,'#4a86b8')+B(-14,-8,10,16,3,'#7e8a94')+B(4,-8,10,16,3,'#7e8a94')+B(-20,5,18,8,4,'#2f5f8a','top')+B(2,5,18,8,4,'#2f5f8a','top')+B(-22,-42,44,38,9,'#5d9ccc')+B(-14,-33,28,18,4,'#17324d','top')+stroke('M-9-24H-4L-1-29L3-19L6-24H10','#7fe0b0',2)+B(-28,-82,56,38,13,'#e9f0f4')+B(-22,-76,44,26,10,'#17324d','top')+O(-9,-65,5,'#6fe0ff')+O(9,-65,5,'#6fe0ff')+stroke('M-5-56Q0-52 5-56','#6fe0ff',2.4)+B(-33,-70,6,14,3,'#d9465a')+B(27,-70,6,14,3,'#d9465a')+hi('M-20-78H2',2.4,.8)],
+  magnifier:['돋보기',V('M-6 38Q0 42 6 38L5-26H-5Z','#7a4a2a')+B(-6,-32,12,9,2,'#d3a92f')+'<circle cy="-62" r="29" fill="#cfeaf6" opacity=".65"/><path d="M-22-46L10-88A29 29 0 0 1 24-78L-8-35A29 29 0 0 1-22-46Z" fill="#fff" opacity=".45"/>'+stroke('M0-92A30 30 0 1 1-.1-92','#d3a92f',6)+hi('M-25-74Q-20-86-8-90',2.2,.7)],
+  drone:['드론',stroke('M-14-22L-40-34M14-22L40-34','#59646e',6)+stroke('M-14-10L-22 4M14-10L22 4M-30 5H-14M14 5H30','#59646e',4)+[-40,40].map(x=>B(x-4,-44,8,12,2,'#3a434c')+`<ellipse cx="${x}" cy="-46" rx="21" ry="4.500" fill="#9fb4c2" opacity=".55"/>`+stroke(`M${x-19} -46H${x+19}`,'#3a434c',2.2)).join('')+V('M-26-20Q-22-36 0-36Q22-36 26-20Q22-6 0-6Q-22-6-26-20Z','#f4f6f7')+O(0,-9,8,'#2b3138')+O(0,-9,4,'#3f7fd1')+O(-15,-22,2.8,'#4fcf6c')+O(15,-22,2.8,'#e0463c')+hi('M-16-29Q-6-33 6-32',2.6,.9)],
+  rocket:['로켓','<path d="M-9-6Q-14 6 0 20Q14 6 9-6Z" fill="#f28c38"/><path d="M-5-6Q-7 3 0 11Q7 3 5-6Z" fill="#ffe08a"/>'+V('M-15-38Q-36-24-34-2L-13-12Z','#c23a33')+V('M15-38Q36-24 34-2L13-12Z','#c23a33')+V('M0-102Q26-74 18-20Q16-8 11-6H-11Q-16-8-18-20Q-26-74 0-102Z','#f4f6f7')+V('M0-102Q13-88 18-70Q0-64-18-70Q-13-88 0-102Z','#d9465a')+O(0,-50,10.500,'#8e99a3')+O(0,-50,7.500,'#4c9bd6')+hi('M-3-54l3-1',2.4,.9)+B(-18,-26,36,5,1,'#3f7fd1')+V('M-3-26H3V0L0 4L-3 0Z','#c23a33')],
+  ext:['소화기','<path d="M14-68Q46-66 42-34L40-16" fill="none" stroke="#2b3138" stroke-width="5.500"/>'+V('M36-20H45L48-4H33Z','#2b3138')+B(-19,-54,38,76,13,'#d2332b')+B(-19,-32,38,30,0,'#f7f5ef')+'<path d="M0-29q10 9 6 17 0 6-6 6t-7-6q-1-5 3-8 0 4 3 3-1-6 1-12Z" fill="#e8702c"/>'+B(-7,-64,14,12,2,'#c9a13a')+stroke('M-15-76L15-69M-12-66H15','#2b3138',5)+O(-12,-60,6,'#f4f6f7')+stroke('M-12-60L-9-63','#c23a33',1.6)+hi('M-13-46V-36M-13 4V12',3.4,.5)],
+  radio:['무전기',B(8,-98,7,42,3,'#23282d')+B(-20,-60,40,78,7,'#38414a')+B(-14,-53,28,17,3,'#a9d08a','top')+'<text x="0" y="-41" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#1e3318">CH 3</text>'+stroke('M-12-28H12M-12-22H12M-12-16H12','#171b1f',2.8)+B(-14,-9,8,6,2,'#d9465a','top')+B(-4,-9,8,6,2,'#8e99a3','top')+B(6,-9,8,6,2,'#8e99a3','top')+B(-14,-68,11,9,2,'#23282d')+hi('M-16-54V-34',2,.35)],
+  plan:['설계도',V('M-46-60H46V0H-46Z','#2c67a6','top')+'<path d="M-46-45H46M-46-30H46M-46-15H46M-31-60V0M-16-60V0M0-60V0M16-60V0M31-60V0" stroke="#fff" stroke-opacity=".16"/>'+stroke('M-34-12V-34L-16-48L2-34V-12ZM-20-12V-24H-12V-12M-30-30H-24V-24H-30ZM12-12V-48H32V-12ZM12-36H32M12-24H32M22-48V-12M-34-6H2','#fff',1.9)+V('M-52-64H-42V5H-52Z','#eef3f7')+V('M42-64H52V5H42Z','#eef3f7')],
+  hammer:['망치',V('M-5 40Q0 43 5 40L4-60H-4Z','#c08a4e')+B(-6,8,12,32,4,'#c23a33')+V('M-8-82H22Q30-82 30-76V-60Q30-55 22-55H-8Z','#8e99a3')+V('M-8-80Q-30-84-42-62Q-28-66-8-58Z','#a5b0b9')+B(26,-84,10,31,3,'#6d7882')+hi('M-4-77H20',3,.55)],
+  wrench:['렌치',V('M-7 36Q0 44 7 36V-50H-7Z','#a5b0b9')+'<path d="M-2 28V-44H2V28Z" fill="#6d7882" opacity=".5"/>'+V('M-7-46Q-26-56-22-78Q-19-90-9-95V-74L0-67L9-74V-95Q19-90 22-78Q26-56 7-46Z','#b8c2ca')+hi('M-17-78Q-18-66-10-57',3,.6)],
+  camera:['카메라',B(-16,-62,32,18,5,'#3a434c')+B(-40,-50,80,54,8,'#2b3138')+B(-40,-38,80,28,0,'#4b3a31','top')+B(-34,-55,13,6,2,'#c23a33','top')+B(24,-55,11,6,2,'#8e99a3','top')+O(0,-23,24,'#8e99a3')+O(0,-23,20,'#23282d')+O(0,-23,14,'#2c5f96')+O(0,-23,7,'#12263a')+hi('M-9-30Q-6-35 0-36',3,.8)+B(-9,-59,18,8,2,'#f7f3df','top')+'<text x="27" y="-41" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="7" fill="#fff">PRO</text>'],
+  phone:['스마트폰',B(-20,-74,40,82,7,'#23282d')+'<rect x="-17" y="-70" width="34" height="74" rx="4" fill="#5f8fe0"/><path d="M-17-30Q0-44 17-26V0Q17 4 13 4H-13Q-17 4-17 0Z" fill="#8f6fd6"/>'+B(-6,-68,12,3.5,1.7,'#23282d','top')+[['#f2b92f',-11,-56],['#4fae62',0,-56],['#e0574c',11,-56],['#fff',-11,-45],['#ec86ab',0,-45],['#38b0c0',11,-45]].map(([c,x,y])=>B(x-4,y-4,8,8,2.4,c,'top')).join('')+hi('M-14-66L-14-30',1.6,.5)],
+  plane:['비행기',B(-3,-34,6,64,2,'#7e8a94')+V('M-52-62L-60-90H-47L-30-66Z','#c23a33')+V('M8-56L-6-84H4L28-58Z','#b9c3cb')+V('M-54-58Q-54-69-42-69H18Q44-68 54-52Q46-40 18-40H-32Q-52-42-54-58Z','#f7f9fa')+V('M-50-50Q-10-44 51-49Q42-40 18-40H-32Q-46-42-50-50Z','#c23a33')+V('M30-65Q44-62 49-55H32Z','#2c5f96')+[-34,-22,-10,2,14].map(x=>B(x,-62,6,8,2.500,'#4c86bd','top')).join('')+V('M6-52L-20-24H-6L26-50Z','#d5dce1')+B(-10,-37,14,7,3.500,'#6d7882')+hi('M-44-65H14',2,.9)],
+  car:['자동차',V('M-30-30Q-22-54-4-54H8Q24-54 32-30Z','#2e3a45')+'<path d="M-23-31Q-17-48-5-48H-1V-31ZM4-48H8Q18-48 25-31H4Z" fill="#a9d8ee"/>'+V('M-50-26Q-46-34-32-34H34Q50-32 52-20V-8Q52-3 46-3H-46Q-52-3-52-9Z','#2f8f9a')+B(-52,-20,8,8,2,'#d9465a','top')+B(45,-24,7,8,3,'#fff1b0','top')+stroke('M1-32V-6M7-24H13','#1f6a73',1.8)+[-29,29].map(x=>O(x,-5,11,'#23282d')+O(x,-5,5.5,'#c3ccd3')).join('')+hi('M-44-28H-8',2.4,.6)],
+  flag:['깃발',B(-3,-100,6,142,3,'#c3a15a')+O(0,-101,5.5,'#e6bf4e')+V('M3-94Q22-106 40-94T74-94V-50Q56-40 40-50T3-50Z','#2f6fc0')+'<path d="M24-97Q32-98 40-94T56-90V-46Q48-46 40-50T24-54Z" fill="#0b1626" opacity=".1"/><path d="M38-88l5 10 11 1.500-8 8 2 11-10-5-10 5 2-11-8-8 11-1.500Z" fill="#ffd65c"/>'],
+  megaphone:['확성기',V('M-14-40H-1L3 34H-9Z','#3a434c')+V('M-22-70H-8V-38H-22Q-30-40-30-54Q-30-68-22-70Z','#c23a33')+V('M-10-70L36-92V-16L-10-38Z','#f7f5ef')+E(37,-54,9,39,'#c23a33')+E(38,-54,5,30,'#7e211c','top')+stroke('M50-74L58-79M53-54H61M50-34L58-29','#f2b92f',3.4)+hi('M-4-66L28-81',3,.9)],
+  star:['별',V('M0-88L13-59L45-55L22-32L28 0L0-15L-28 0L-22-32L-45-55L-13-59Z','#f7c23a')+'<path d="M0-88V-38L13-59ZM45-55L0-38L22-32ZM28 0L0-38V-15ZM-28 0L0-38L-22-32ZM-45-55L0-38L-13-59Z" fill="#b87a10" opacity=".28"/>'+hi('M-32-51L-12-54L-3-73',3,.7)],
+  heart:['하트',V('M0-2Q-44-28-42-58Q-39-80-20-79Q-6-78 0-62Q6-78 20-79Q39-80 42-58Q44-28 0-2Z','#e2445c')+'<path d="M0-2Q44-28 42-58Q41-70 34-75Q38-36-8-7Z" fill="#7d1228" opacity=".22"/>'+hi('M-32-58Q-31-69-21-70',6,.75)+'<circle cx="-31" cy="-47" r="3" fill="#fff" opacity=".7"/>'],
+  balloon:['풍선',stroke('M-20-58Q-10-20 0 0M22-58Q10-20 0 0M0-66V0M0 0Q-5 18 2 36','#8e99a3',1.6)+E(-22,-74,17,21,'#3f8fd8')+E(24,-74,17,21,'#f2b92f')+E(0,-82,18,22,'#e2445c')+hi('M-8-90Q-6-97 0-98M-32-80Q-31-86-26-88M15-82Q17-88 21-89',3,.7)],
+  baduk:['바둑판',B(-42,-78,84,80,3,'#8f5f2e')+B(-40,-78,80,76,2,'#e2b267','top')+'<path d="M-33-71H33M-33-60H33M-33-49H33M-33-38H33M-33-27H33M-33-16H33M-33-5.500H33M-33-71V-5.500M-22-71V-5.500M-11-71V-5.500M0-71V-5.500M11-71V-5.500M22-71V-5.500M33-71V-5.500" stroke="#5d3b18" stroke-width="1.200"/>'+[[0,-38],[11,-49],[11,-38],[-11,-27],[22,-60],[-22,-60],[0,-16]].map(([x,y])=>O(x,y,5.2,'#23272c')).join('')+[[0,-49],[-11,-38],[22,-49],[-11,-49],[11,-27],[22,-16],[-22,-49]].map(([x,y])=>`<circle cx="${x+.7}" cy="${y+1}" r="5.200" fill="#5d3b18" opacity=".4"/>`+O(x,y,5.2,'#ffffff')).join('')],
+  gamepad:['게임 패드',V('M-30-40Q0-46 30-40Q46-38 51-10Q53 4 42 4Q34 4 25-9H-25Q-34 4-42 4Q-53 4-51-10Q-46-38-30-40Z','#3b4550')+B(-33,-30,17,6,1.5,'#dfe5e9','top')+B(-27.500,-35.500,6,17,1.5,'#dfe5e9','top')+O(24,-34,4,'#f2c14a')+O(24,-20,4,'#63b96f')+O(17,-27,4,'#4c9bd6')+O(31,-27,4,'#e0574c')+O(-10,-17,6.5,'#23282d')+O(10,-17,6.5,'#23282d')+B(-7,-33,14,5,2.5,'#7fe0b0','top')+hi('M-30-37Q0-42 28-37',2,.4)],
+  clapper:['슬레이트','<g transform="rotate(-14 -40 -54)">'+B(-40,-66,82,12,2,'#23282d')+'<path d="M-30-66h11l-8 12h-11ZM-8-66H3L-5-54H-16ZM14-66H25L17-54H6ZM36-66H42V-60L38-54H28Z" fill="#f7f9fa"/></g>'+B(-40,-52,82,54,3,'#2b3138')+'<path d="M-30-52h11l8 11h-11ZM-8-52H3L11-41H0ZM14-52H25L33-41H22Z" fill="#f7f9fa"/>'+stroke('M-34-26H36M-34-12H36M-6-38V-12','#dfe5e9',1.4)+'<text x="-30" y="-30" font-family="Arial,sans-serif" font-weight="700" font-size="9" fill="#fff">SCENE</text><text x="6" y="-29" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#ffd65c">TAKE 1</text>'+O(-36,-53,3,'#aab4bd')],
+  gavel:['판사봉',V('M-5 40Q0 43 5 40L3.500-52H-3.500Z','#8a5430')+B(-30,-80,60,28,5,'#a0673b')+B(-36,-83,10,34,3,'#7a4727')+B(26,-83,10,34,3,'#7a4727')+B(-9,-80,18,28,0,'#d8b04c')+hi('M-22-74H-12M12-74H22',2.6,.4)],
+  toothbrush:['칫솔',V('M-5.500 38Q0 44 5.500 38L4-30L5-78Q5-86 0-86Q-5-86-5-78L-4-30Z','#38a9b8')+'<path d="M-2 34L-1-26" stroke="#fff" stroke-opacity=".5" stroke-width="2.400" stroke-linecap="round"/>'+[-82,-75,-68,-61,-54].map((y,i)=>B(4,y,14,6,1.5,i%2?'#8fd6ea':'#ffffff')).join('')+V('M16-84q12-6 12 4 9 4 2 11 4 9-6 8-6 5-9-3Z','#f4fbfd')],
+  telescope:['망원경','<g transform="rotate(38)">'+B(-7,-6,14,36,3,'#2b3138')+B(-9,26,18,8,3,'#d3a92f')+B(-10,-44,20,40,3,'#2c5f96')+B(-12,-8,24,7,2,'#d3a92f')+B(-14,-90,28,48,3,'#356fae')+B(-16,-47,32,7,2,'#d3a92f')+B(-17,-96,34,10,3,'#d3a92f')+E(0,-96,15,4,'#bfe6f5','top')+hi('M-8-84V-54',3,.4)+'</g>'],
+  whale:['고래',V('M-44-24Q-46-60-8-62Q26-62 34-32Q36-26 42-28Q48-34 46-46Q34-46 34-58Q46-60 52-52Q60-62 66-52Q66-42 56-42Q60-8 26 2H-14Q-42 0-44-24Z','#4c93c8')+'<path d="M-43-18Q-20-10 8-14Q24-16 34-10Q28 0 24 2H-14Q-40 0-43-18Z" fill="#eaf4f9"/>'+stroke('M-30-8Q-28-4-24-1M-18-6Q-16-2-12 1M-5-6Q-4-2-1 1','#a9c6d6',1.6)+'<circle cx="-26" cy="-30" r="4" fill="#17283c"/><circle cx="-24.500" cy="-31.500" r="1.400" fill="#fff"/>'+stroke('M-40-20Q-32-15-26-19','#2a628f',2)+V('M2-14Q10-2 22-4Q20-16 12-20Z','#3c7fb3')+stroke('M-10-64V-76M-10-76Q-14-88-24-84M-10-76Q-6-88 4-84','#8fd0ee',4)+hi('M-30-48Q-22-56-10-57',3,.5)],
+  wand:['마술봉','<g transform="rotate(20)">'+B(-4,-74,8,112,3,'#23282d')+B(-4,-78,8,16,3,'#f7f9fa')+B(-4,26,8,14,3,'#f7f9fa')+'</g>'+[[26,-88,14,'#ffd65c'],[4,-92,6,'#f08fa6'],[48,-74,7,'#7fc7ea'],[44,-100,5,'#ffd65c'],[8,-70,5,'#a88be0']].map(([x,y,k,c])=>`<path d="M${x} ${y-k}l${k*.28} ${k*.72} ${k*.72} ${k*.28}-${k*.72} ${k*.28}-${k*.28} ${k*.72}-${k*.28}-${k*.72}-${k*.72}-${k*.28} ${k*.72}-${k*.28}Z" fill="${c}"/>`).join('')],
+  bat:['야구 방망이','<g transform="rotate(14)">'+V('M-4 34L-5-20Q-11-56-9-90Q-6-100 0-100Q6-100 9-90Q11-56 5-20L4 34Z','#d9a35c')+B(-4.500,0,9,34,2,'#2b3138')+B(-7,32,14,6,3,'#c08a4e')+stroke('M-3-84Q-4-60-1-34M3-88Q5-60 2-40','#a8713c',1.2)+hi('M-5-90Q-6-70-4-52',2.4,.5)+'</g>'+O(38,-62,11,'#fbfbf8')+stroke('M31-69q6 6 1 14M45-69q-6 6-1 14','#d0453c',1.5)],
+  gift:['선물 상자',B(-32,-42,64,46,3,'#3fa796')+B(-7,-42,14,46,0,'#f7d774')+B(-37,-54,74,15,3,'#4dbba8')+B(-8,-54,16,15,0,'#fbe08a')+V('M0-54Q-34-54-28-74Q-14-84 0-54Z','#f2c14a')+V('M0-54Q34-54 28-74Q14-84 0-54Z','#f2c14a')+'<path d="M-4-57Q-22-59-20-69Q-13-72-4-57ZM4-57Q22-59 20-69Q13-72 4-57Z" fill="#a8761a" opacity=".5"/>'+O(0,-56,6,'#e3a92f')+[[-20,-28],[20,-28],[-20,-10],[20,-10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".7"/>`).join('')]
+};
+const PROP_GROUPS = [
+  ['요리와 간식',['none','pan','bread','cake','coffee','icecream']],
+  ['동물과 식물',['puppy','cat','whale','plant','flower']],
+  ['책과 미술',['book','pencil','globe','palette','tablet','scissors','dryer']],
+  ['음악과 방송',['mic','violin','guitar','camera','megaphone','phone','clapper','wand']],
+  ['운동',['ball','basket','bat','racket','dumbbell','trophy','whistle']],
+  ['생각 놀이',['baduk','gamepad']],
+  ['과학과 컴퓨터',['laptop','flask','magnifier','telescope','robot','drone','rocket']],
+  ['안전과 만들기',['bag','toothbrush','ext','radio','gavel','hammer','wrench','plan']],
+  ['여행과 축하',['plane','car','flag','balloon','gift','star','heart']]
+];
+
+/* ================= 그림: 몸 (400x560, 턱 y=118, 어깨 y=150, 발 y=526) ================= */
+const TORSO='M184 139Q170 147 150 152Q143 172 152 202Q160 232 156 298H244Q240 232 248 202Q257 172 250 152Q230 147 216 139Q200 150 184 139Z';
+const ARML='M153 151Q134 153 130 176L121 230Q115 258 118 285L137 287Q143 258 148 232L159 192Q165 160 153 151Z';
+const UPR='M247 151Q266 153 270 176L288 218Q292 236 277 240Q264 240 257 226L241 192Q235 160 247 151Z';
+const FORE='M262 230Q257 216 268 206L298 170L317 185L290 226Q276 246 262 230Z';
+const LEGS='M156 290H244Q251 345 241 405L235 508H210L206 412Q205 352 200 322Q195 352 194 412L190 508H165L159 405Q149 345 156 290Z';
+const SHOE='M165 500H191V519Q191 527 183 527H157Q149 527 152 518Q157 507 165 500Z';
+const edge=(d,c)=>`<path d="${d}" fill="none" stroke="${shade(c,-.3)}" stroke-width="1.300" stroke-linejoin="round"/>`;
+const limb=(d,c)=>V(d,c)+edge(d,c);
+const torso=c=>limb(TORSO,c)+crease('M161 214Q172 222 180 221M239 214Q228 222 220 221M160 240Q168 246 176 244');
+const pants=c=>limb(LEGS,c)+crease('M200 298V322M162 400Q174 406 186 402M238 400Q226 406 214 402M166 494Q176 499 188 495M234 494Q224 499 212 495M170 300Q172 312 163 318M230 300Q228 312 237 318');
+const bareLegs=s=>limb(LEGS,s)+crease('M168 402Q176 409 185 402M232 402Q224 409 215 402');
+const shoes=(c,sole='#f1f1ee')=>both(limb(SHOE,c)+`<path d="M151 521H191V525Q190 528 184 528H157Q150 528 151 521Z" fill="${sole}"/>`);
+const sleeveL=c=>limb(ARML,c)+crease('M127 226Q136 232 146 229M125 236Q134 240 143 237M120 277Q128 280 138 278');
+const sleeveR=c=>limb(UPR,c)+limb(FORE,c)+crease('M262 222Q272 220 280 212M266 230Q276 226 284 218M294 176Q302 186 311 192');
+const arms=c=>sleeveL(c)+sleeveR(c);
+const SL='M153 151Q132 152 128 178L122 210Q136 217 150 214L159 190Q165 160 153 151Z', SR='M247 151Q268 152 272 176L286 204Q275 216 259 218L241 190Q235 160 247 151Z';
+const shortArms=(c,s)=>limb(ARML,s)+limb(UPR,s)+limb(FORE,s)+crease('M266 226Q274 224 280 217',1.2)+limb(SL,c)+limb(SR,c);
+const neckline=(s,d=164)=>`<path d="M183 137Q200 ${d*2-138} 217 137Z" fill="${s}"/><path d="M183 137Q200 ${d*2-138} 217 137Z" fill="#5a2310" opacity=".1"/>`;
+const vneck=(s,d=172)=>`<path d="M183 137L200 ${d}L217 137Z" fill="${s}"/><path d="M183 137L200 ${d}L217 137Z" fill="#5a2310" opacity=".1"/>`;
+const collar=(c)=>both(`<path d="M184 134L200 152L188 168L174 145Z" fill="${c}" stroke="${shade(c,-.22)}" stroke-width="1.200" stroke-linejoin="round"/>`);
+const tie=c=>V('M194 152H206L204 162L211 224L200 238L189 224L196 162Z',c)+crease('M195 162H205');
+const belt=(c,b='#d9b45a')=>`<path d="M156 288H244L245 300H155Z" fill="${c}"/><rect x="192" y="286" width="16" height="16" rx="2" fill="none" stroke="${b}" stroke-width="3"/>`;
+const shirt=(c)=>torso(c)+crease('M200 160V290')+[182,206,230,254,276].map(y=>btn(200,y,shade(c,-.3),1.8)).join('');
+const COATH='M184 137Q169 147 150 152Q143 172 152 202Q158 240 146 392H193L190 230L178 150Z';
+const openCoat=(coat,inner,skin,v=174)=>torso(inner)+vneck(skin,v)+both(limb(COATH,coat)+`<path d="M184 134L170 146L166 182L176 186L172 192L191 232L180 160Z" fill="${shade(coat,-.05)}" stroke="${shade(coat,-.25)}" stroke-width="1.200" stroke-linejoin="round"/>`+crease('M156 296H182V332H156M160 250Q164 300 158 380'));
+const JACKH='M184 137Q169 147 150 152Q143 172 152 202Q160 232 152 316Q172 322 199 316V240L180 150Z';
+const lapel=c=>`<path d="M184 134L170 145L163 180L175 185L169 192L199 244L182 160Z" fill="${shade(c,-.16)}" stroke="${shade(c,-.4)}" stroke-width="1" stroke-linejoin="round"/>`;
+
+const OUTFITS = {
+  tee:['티셔츠',(c,s)=>shoes('#e9ebec')+pants('#41587c')+torso(c)+neckline(s)+stroke('M183 139Q200 190 217 139',shade(c,-.18),3.5)+shortArms(c,s)],
+  hoodie:['후드티',(c,s)=>shoes('#e9ebec')+pants('#454f5c')+torso(c)+`<path d="M156 288H244L245 300H155Z" fill="${shade(c,-.2)}"/>`+V('M166 290L174 246H226L234 290Z',shade(c,-.08))+crease('M174 246L166 290M226 246L234 290')+neckline(s,158)+V('M180 122Q160 138 160 152Q176 176 200 180Q224 176 240 152Q240 138 220 122Q222 150 200 164Q178 150 180 122Z',shade(c,-.1))+stroke('M190 168V204M210 168V200','#f5f5f2',2.6)+arms(c)],
+  shirt:['셔츠와 넥타이',c=>shoes('#4a3324','#2b2320')+pants('#4a566a')+shirt('#f4f7fa')+belt('#4a3324')+tie(c)+collar('#f4f7fa')+arms('#f4f7fa')],
+  suit:['정장',c=>shoes('#2b2320','#161311')+pants(c)+shirt('#f7f9fb')+tie('#b5342d')+collar('#f7f9fb')+both(limb(JACKH,c)+lapel(c)+crease('M158 276H182'))+btn(196,262,shade(c,-.45),3)+btn(196,284,shade(c,-.45),3)+`<path d="M222 200l14-4 1 9-14 3Z" fill="#fff"/>`+arms(c)],
+  dress:['원피스',(c,s)=>bareLegs(s)+shoes(shade(c,-.35),shade(c,-.55))+limb('M160 238H240Q250 320 266 398Q200 414 134 398Q150 320 160 238Z',c)+crease('M180 262Q176 330 166 396M200 262V404M220 262Q224 330 234 396')+torso(c).replace(/298H244/,'262H241')+neckline(s,168)+`<path d="M158 234H242V246H158Z" fill="${shade(c,-.28)}"/>`+shortArms(c,s)],
+  coat:['실험 가운',(c,s)=>shoes('#59636e','#333b44')+pants('#4a566a')+openCoat('#f8fafb',c,s,164)+arms('#f8fafb')+`<path d="M222 206H240V224H222Z" fill="#fff" stroke="#c4cfd6" stroke-width="1.200"/><path d="M227 198v14M232 198v14" stroke="#1f6fb2" stroke-width="2.200"/>`],
+  doctor:['의사 가운',(c,s)=>shoes('#eef0f1')+pants(shade(c,-.1))+openCoat('#f8fafb',c,s)+stroke('M182 142Q172 196 190 212Q204 218 208 196M218 142Q226 166 214 186M194 214V236','#2f3841',3.4)+`<circle cx="194" cy="242" r="7" fill="#c3ccd4" stroke="#59636e" stroke-width="2"/>`+arms('#f8fafb')],
+  chef:['요리사 옷',c=>shoes('#2f3841','#161311')+pants('#4d5763')+torso('#fafbfc')+crease('M216 156Q222 220 216 296')+[186,212,238,264].map(y=>btn(184,y,c,3)+btn(212,y,c,3)).join('')+`<path d="M154 270H246L250 392Q200 402 150 392Z" fill="#fff" stroke="#cfd8de" stroke-width="1.300"/>`+stroke('M154 274H246','#dfe6ea',7)+crease('M172 288L168 388M228 288L232 388')+V('M178 138Q200 160 222 138L220 152Q200 172 180 152Z',c)+V('M196 158L186 184L200 176L212 186L205 158Z',shade(c,-.12))+arms('#fafbfc')],
+  apron:['앞치마',(c,s)=>shoes('#4a3324','#2b2320')+pants('#41587c')+shirt('#efe6d6')+collar('#efe6d6')+arms('#efe6d6')+stroke('M178 146L176 190M222 146L224 190',shade(c,-.25),5)+limb('M173 188H227L230 236L248 250L252 398Q200 408 148 398L152 250L170 236Z',c)+crease('M170 300H230V338Q200 346 170 338ZM200 300V342M162 350L158 396M238 350L242 396')],
+  uniform:['제복',c=>shoes('#22272d','#111417')+pants(shade(c,-.3))+shirt(c)+belt('#1c2229')+tie('#1c2530')+collar(shade(c,-.1))+both(`<path d="M164 192H186V212Q175 218 164 212Z" fill="${shade(c,-.12)}" stroke="${shade(c,-.35)}" stroke-width="1.200"/>`)+`<path d="M225 172l4 7 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1Z" fill="#e6bf4e" stroke="#a17c1f" stroke-width="1"/><rect x="165" y="182" width="20" height="6" fill="#e6bf4e"/>`+arms(c)+both(`<path d="M144 156L164 149L166 156L145 164Z" fill="#1c2530"/><path d="M150 155l3 6M156 153l3 6" stroke="#e6bf4e" stroke-width="2"/>`)],
+  fire:['소방복',c=>shoes('#22272d','#111417')+pants(c)+both(`<path d="M160 440H193L192 456H162Z" fill="#e3ea52"/><path d="M160 446H193V450H161Z" fill="#dfe5e8"/>`)+limb('M184 137Q168 146 148 152Q141 172 150 202Q156 240 150 326Q200 336 250 326Q244 240 250 202Q259 172 252 152Q232 146 216 137Q200 150 184 137Z',c)+`<path d="M154 250Q200 260 246 250V266Q200 276 154 266Z" fill="#e3ea52"/><path d="M154 256Q200 266 246 256V260Q200 270 154 260Z" fill="#dfe5e8"/>`+stroke('M200 156V330',shade(c,-.4),3)+both(`<path d="M160 284H188V312H160Z" fill="${shade(c,-.12)}" stroke="${shade(c,-.4)}" stroke-width="1.200"/>`)+V('M178 130Q200 154 222 130L224 152Q200 176 176 152Z',shade(c,-.35))+arms(c)+`<path d="M120 236L146 240L143 254L117 250Z" fill="#e3ea52"/><path d="M279 194L300 212L292 224L270 206Z" fill="#e3ea52"/>`],
+  jersey:['운동복',(c,s)=>{const w=c==='#f4f4f0'||c==='#f6c343'?'#22303f':'#fff';return bareLegs(s)+both(limb('M163 442H191L190 506H165Z','#f4f6f7')+`<path d="M163 450H191" stroke="${c}" stroke-width="4"/>`)+shoes('#22303f',c)+limb('M156 288H244L254 372H206L200 330L194 372H146Z',shade(c,-.35))+crease('M160 300Q160 340 154 368M240 300Q240 340 246 368')+torso(c)+vneck(s,164)+stroke('M182 138L200 166L218 138',w,3.5)+`<text x="200" y="244" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="50" fill="${w}">10</text>`+shortArms(c,s)+stroke('M124 205Q137 211 149 208M283 199Q273 210 259 212',w,3);}],
+  overalls:['멜빵바지',(c,s)=>shoes('#7d5a3c','#4a3324')+pants(c)+torso('#f3f1ea')+crease('')+[180,196,212,228].map(y=>stroke(`M${y<200?152:157} ${y}H${y<200?248:243}`,'#c96a5f',4,'butt')).join('')+neckline(s,160)+arms('#f3f1ea')+stroke('M172 150L176 206M228 150L224 206',shade(c,-.18),9,'butt')+limb('M170 202H230V250Q246 256 246 304H154Q154 256 170 250Z',c)+`<path d="M183 216H217V240Q200 248 183 240Z" fill="${shade(c,-.1)}" stroke="${shade(c,-.35)}" stroke-width="1.200"/>`+btn(176,208,'#e6bf4e',4)+btn(224,208,'#e6bf4e',4)],
+  vest:['안전 조끼',(c,s)=>shoes('#8a5f3c','#4a3324')+pants('#454f5c')+shirt('#d5dfe6')+collar('#d5dfe6')+both(limb('M182 141Q169 147 154 151Q152 172 156 202Q162 232 156 300H196V206Z',c)+`<path d="M166 148L176 146L172 298H161Q167 232 163 200Z" fill="#eef26a"/><path d="M160 250H196V262H159Z" fill="#dfe5e8"/>`)+arms('#d5dfe6')],
+  stage:['무대 의상',(c,s)=>shoes('#eceef0')+pants('#25203a')+torso('#25203a')+vneck(s,176)+both(limb('M184 137Q169 147 150 152Q143 172 152 202Q160 232 154 292Q172 296 184 290L182 200Z',c)+lapel(c).replace('L199 244L182 160Z','L184 226L182 160Z'))+arms(c)+[[158,184],[166,226],[162,262],[240,186],[234,232],[242,268],[136,196],[132,240],[270,200],[290,194]].map(([x,y])=>`<path d="M${x} ${y-6}l1.700 4.300 4.300 1.700-4.300 1.700-1.700 4.300-1.700-4.300-4.300-1.700 4.300-1.700Z" fill="#fff8d4"/>`).join('')],
+  dobok:['도복',(c,s)=>both(V('M165 500H190V518Q190 526 180 526H158Q150 526 153 517Z',s))+pants('#fbfcfc')+torso('#fbfcfc')+vneck(s,184)+limb('M184 139Q170 147 150 152Q143 172 152 202Q158 240 150 324Q200 334 250 324Q242 240 248 202Q257 172 250 152Q230 147 216 139L200 190Z','#fbfcfc')+stroke('M184 138L204 196L176 250M216 138L200 186','#2b3138',6)+V('M153 250H247V264H153Z',c)+V('M192 246H208V268H192Z',shade(c,.12))+V('M194 264L180 314L190 317L202 268ZM204 264L212 316L222 312L210 262Z',c)+crease('M164 270Q162 300 158 322M236 270Q238 300 242 322')+arms('#fbfcfc')],
+  space:['우주복',c=>`<rect x="140" y="140" width="120" height="130" rx="16" fill="#a9b5bf"/>`+`<g stroke="#f3f6f8" stroke-width="10" stroke-linejoin="round"><path d="${LEGS}" fill="#f3f6f8"/><path d="${ARML}" fill="#f3f6f8"/></g>`+shoes('#8e9aa6','#59636e')+pants('#f3f6f8')+both(`<path d="M155 426H198V436H156Z" fill="${c}"/>`)+limb('M184 137Q166 145 146 151Q140 172 149 202Q155 240 150 304H250Q245 240 251 202Q260 172 254 151Q234 145 216 137Z','#f7f9fa')+V('M170 214H230V256H170Z','#cfd8df')+btn(182,226,'#d93f35',4)+btn(200,226,'#e6bf4e',4)+btn(218,226,'#4fa963',4)+stroke('M180 243H220','#59636e',4)+stroke('M230 236Q246 250 244 280','#8e9aa6',5)+`<path d="M150 288H250V302H150Z" fill="${shade(c,-.1)}"/>`+arms('#f3f6f8')+`<path d="M120 238L146 242L144 252L117 248Z" fill="${c}"/><path d="M281 194L300 210L294 218L274 202Z" fill="${c}"/><rect x="160" y="176" width="22" height="14" fill="#fff" stroke="#b9c4cc"/><circle cx="171" cy="183" r="4" fill="#d93f35"/>`+V('M172 134Q200 158 228 134L230 150Q200 176 170 150Z','#aeb9c3')]
+};
+
+/* ================= 그림: 머리카락 [이름, 뒤, 앞] (머리 좌표: 턱 y=240, 정수리 y=60) ================= */
+const FRINGE='M112 164Q98 50 200 48Q302 50 288 164Q287 142 276 124Q268 112 256 106Q258 114 254 121Q242 110 226 107Q228 115 222 122Q206 108 186 106Q188 115 182 122Q170 110 156 107Q156 116 148 123Q144 114 142 110Q128 118 122 134Q114 146 112 164Z';
+const PART='M112 164Q98 48 200 46Q302 48 288 164Q287 136 272 118Q258 104 240 102Q200 106 168 82Q160 106 134 118Q116 134 112 164Z';
+const LINES=stroke('M178 56Q142 70 124 118M192 54Q168 62 152 92M216 54Q246 66 262 100M232 58Q266 74 280 124','#0b1626',2.4).replace('stroke=','stroke-opacity=".28" stroke=')+stroke('M140 88Q160 66 188 62','#fff',7).replace('stroke=','stroke-opacity=".2" stroke=');
+const hairFront=(d,c)=>V(d,c)+LINES;
+const circ=(list,c)=>list.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+const curls=(list,c)=>list.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><path d="M${x-r*.55} ${y+r*.1}a${r*.55} ${r*.55} 0 1 1 ${r*.8} ${r*.42}" fill="none" stroke="#0b1626" stroke-opacity=".26" stroke-width="2.600" stroke-linecap="round"/>`).join('');
+const none=()=>'';
+const LOCK='M116 128Q98 200 102 290Q102 350 108 396Q124 410 144 392Q138 330 142 270Q134 210 130 128Z';
+const WAVE='M116 128Q88 176 106 214Q82 250 102 292Q84 330 104 366Q100 392 122 400Q154 392 146 354Q160 320 142 288Q156 254 138 220Q132 170 130 128Z';
+const HAIR={
+  short:['짧은 머리',none,c=>hairFront(FRINGE,c)],
+  part:['가르마 머리',none,c=>hairFront(PART,c)],
+  spiky:['세운 머리',none,c=>hairFront('M112 162Q102 104 118 76L112 60L136 62L142 38L164 50L180 26L198 44L220 24L234 46L260 38L262 62L286 62L280 82Q298 110 288 162Q286 130 270 112Q252 96 200 98Q148 96 130 112Q114 130 112 162Z',c)],
+  curly:['곱슬머리',c=>curls([[112,132,26],[288,132,26],[108,164,20],[292,164,20]],c),c=>curls([[126,100,28],[150,72,30],[200,58,34],[250,72,30],[274,100,28],[166,92,22],[200,86,24],[234,92,22]],c)],
+  bob:['단발머리',c=>V('M106 150Q92 44 200 44Q308 44 294 150L304 238Q296 254 270 250H130Q104 254 96 238Z',shade(c,-.2),'top'),c=>both(V('M114 130Q98 190 98 240Q112 256 138 246Q130 200 128 130Z',c,'top')+crease('M116 160Q106 200 110 244M124 160Q118 200 124 246',2.4))+hairFront(FRINGE,c)],
+  long:['긴 생머리',c=>V('M106 150Q92 44 200 44Q308 44 294 150L306 330H94Z',shade(c,-.28),'top'),c=>both(V(LOCK,c,'top')+crease('M116 170Q108 260 116 392M126 170Q122 260 132 392',2.4))+hairFront(PART,c)],
+  wavy:['긴 곱슬머리',c=>V('M106 150Q92 44 200 44Q308 44 294 150L310 330H90Z',shade(c,-.28),'top'),c=>both(V(WAVE,c,'top')+crease('M118 160Q102 190 120 220Q104 252 120 290Q104 330 122 380M128 180Q124 200 132 224Q124 252 134 286Q126 320 134 356',2.4))+hairFront(PART,c)],
+  pony:['묶은 머리',c=>V('M140 78Q84 48 66 118Q50 190 60 262Q66 300 84 316Q104 270 106 212Q112 150 140 100Z',c)+crease('M116 82Q80 110 78 190Q76 250 84 300M124 92Q96 130 94 210',2.6)+`<ellipse cx="124" cy="92" rx="11" ry="15" fill="#c9403a"/>`,c=>hairFront(PART,c)],
+  braid:['땋은 머리',none,c=>both([222,250,278,306,334,360].map((y,i)=>`<ellipse cx="${116+(i%2?4:-2)}" cy="${y}" rx="${18-i}" ry="18" fill="${i%2?shade(c,.1):c}"/>`+crease(`M${104+i} ${y-6}Q118 ${y+8} ${130-i} ${y-4}`,2.4)).join('')+`<rect x="106" y="372" width="22" height="9" rx="4" fill="#c9403a"/>`+V('M112 392Q106 408 112 420Q124 424 126 410L122 380H112Z',c)+V('M116 130Q104 180 102 224H134Q130 180 128 130Z',c,'top'))+hairFront(PART,c)],
+  buns:['양갈래 올림머리',c=>both(`<circle cx="128" cy="58" r="31" fill="${c}"/>`+crease('M108 58a20 20 0 1 1 30 16M118 60a10 10 0 1 1 14 8',2.6)),c=>hairFront(FRINGE,c)],
+  bun:['올림머리',c=>`<circle cx="200" cy="30" r="33" fill="${c}"/>`+crease('M178 34a22 22 0 1 1 34 16M190 34a10 10 0 1 1 14 8',2.6),c=>hairFront(PART,c)],
+  bald:['민머리',none,none]
+};
+
+/* ================= 그림: 얼굴 ================= */
+const D='#2b2320';
+const soft=(d,w,o)=>`<path d="${d}" fill="none" stroke="#3a160a" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"/>`;
+// 눈: 흰자를 조금만 보이게 하고, 빛은 두 눈 모두 같은 쪽에서 비치게 합니다.
+const eyeBase='<path d="M154 161Q160 153 170 152.500Q181 153 187 161Q181 168 170 168.500Q159 168 154 161Z" fill="#fbf8f4"/><circle cx="170.500" cy="160.500" r="8.200" fill="#4b2f1e"/><path d="M164 163.500a7.200 7.200 0 0 0 13 0q-6.500 3-13 0Z" fill="#87593a"/><circle cx="170.500" cy="160" r="4" fill="#150e0a"/><path d="M151 164Q156 151 170 149.500Q182 150 188.500 161Q181 154.500 170 154Q159 154.500 151 164Z" fill="#2b2320"/>'+soft('M159 167Q170 171 181 166.500',1.1,.3)+soft('M157 149Q169 143 183 148.500',1.2,.28);
+const shine='<circle cx="3" cy="-4" r="2.400" fill="#fff"/><circle cx="-3.500" cy="3.500" r="1.200" fill="#fff" opacity=".6"/>';
+const eyeL=(k,ky=1,extra='')=>`<g transform="translate(170 161) scale(${k} ${k*ky}) translate(-170 -161)">${eyeBase}${extra}</g>`;
+const glint=(x,k)=>`<g transform="translate(${x} 160.500) scale(${k})">${shine}</g>`;
+const eyes=(k,ky=1,extra='')=>both(eyeL(k,ky,extra))+glint(170.5,k*ky)+glint(229.5,k*ky);
+const closed='<path d="M152 164Q158 151 170 150.500Q182 151 188 163Q180 155 170 154.500Q160 155 152 164Z" fill="#2b2320"/>'+soft('M160 169Q170 172 180 168.500',1.2,.22);
+const LASH='<path d="M152 163l-6-4 8 0ZM155.500 157l-6-6 9 3Z" fill="#2b2320"/>';
+const EYES={
+  round:['또렷한 눈',eyes(.94)], big:['큰 눈',eyes(1.1)], smile:['웃는 눈',both(closed)],
+  wink:['윙크',eyeL(.94)+glint(170.5,.94)+flip(closed)], lash:['속눈썹 눈',eyes(1,1,LASH)],
+  cool:['차분한 눈',eyes(.96,.8)]
+};
+const LINE='#96483d';
+const MOUTHS={
+  smile:['미소','<path d="M181 208.500Q192 205.500 200 207.500Q208 205.500 219 208.500Q210 220 200 220Q190 220 181 208.500Z" fill="#c9675b" opacity=".7"/>'+stroke('M179 207Q189 213.500 200 213.500Q211 213.500 221 207',LINE,2.4)+soft('M192 225Q200 227.500 208 225',2.4,.12)],
+  open:['활짝',`<path d="M177 205Q200 210 223 205Q219 227 200 227Q181 227 177 205Z" fill="#7c2f29"/><path d="M180 206.500Q200 211 220 206.500L218 212.500Q200 217 182 212.500Z" fill="#fff"/><path d="M187 222.500Q200 214.500 213 222.500Q208 227 200 227Q192 227 187 222.500Z" fill="#d98279"/>`+stroke('M177 205Q200 210 223 205Q219 227 200 227Q181 227 177 205Z','#b8655a',2)],
+  grin:['이 보이는 웃음','<path d="M178 205.500Q200 210.500 222 205.500Q216 221.500 200 221.500Q184 221.500 178 205.500Z" fill="#fdfcfa"/>'+stroke('M178 205.500Q200 210.500 222 205.500Q216 221.500 200 221.500Q184 221.500 178 205.500Z','#b8655a',2.4)],
+  small:['다문 입','<path d="M187 210Q195 206 200 208Q205 206 213 210Q207 217 200 217Q193 217 187 210Z" fill="#c9675b" opacity=".7"/>'+stroke('M186 210.500Q200 213 214 210.500',LINE,2.2)],
+  cat:['자신만만','<path d="M184 211Q196 208 204 209Q212 207 219 205Q212 218 202 219Q191 219 184 211Z" fill="#c9675b" opacity=".6"/>'+stroke('M182 210.500Q204 216 222 204',LINE,2.4)]
+};
+const DECOS={
+  none:['없음',none], blush:['발그레',()=>'<circle cx="160" cy="188" r="19" fill="url(#rosy)"/><circle cx="240" cy="188" r="19" fill="url(#rosy)"/>'],
+  freckle:['주근깨',()=>both(circ([[148,184,2],[156,190,2],[164,184,2],[154,179,1.6],[172,189,1.6]],'#96552c'))],
+  mole:['점',()=>circ([[228,196,2.8]],D)],
+  mustache:['콧수염',h=>V('M200 194Q186 188 168 206Q186 206 200 201Q214 206 232 206Q214 188 200 194Z',h)],
+  beard:['턱수염',h=>V('M127 150Q128 206 152 222Q176 246 200 246Q224 246 248 222Q272 206 273 150Q264 190 240 196Q220 190 200 194Q180 190 160 196Q136 190 127 150Z',h)]
+};
+const GLASSES={
+  none:['없음',''],
+  round:['동그란 안경','<g fill="#fff" fill-opacity=".16" stroke="#39332f" stroke-width="4"><circle cx="169" cy="162" r="25"/><circle cx="231" cy="162" r="25"/><path d="M194 159q6-5 12 0M144 158l-18-4M256 158l18-4" fill="none"/></g>'],
+  square:['네모 안경','<g fill="#fff" fill-opacity=".16" stroke="#22272d" stroke-width="5"><rect x="143" y="145" width="50" height="36" rx="8"/><rect x="207" y="145" width="50" height="36" rx="8"/><path d="M193 158h14M143 156l-17-3M257 156l17-3"/></g>'],
+  goggles:['보안경','<path d="M126 150L112 146M274 150L288 146" stroke="#2f3841" stroke-width="8"/><path d="M136 144Q200 132 264 144Q270 162 260 180Q234 190 214 182Q200 170 186 182Q166 190 140 180Q130 162 136 144Z" fill="#bfe6f5" fill-opacity=".38" stroke="#2f3841" stroke-width="5" stroke-linejoin="round"/>'+hi('M146 154Q160 148 176 147',4,.8)],
+  sun:['선글라스',V('M141 146H195V160Q194 184 168 184T141 160ZM205 146H259V160Q258 184 232 184T205 160Z','#262c33')+'<path d="M126 152L141 148H259L274 152" stroke="#22272d" stroke-width="5" fill="none"/><path d="M150 154L164 152M214 154L228 152" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>']
+};
+
+/* ================= 그림: 모자 ================= */
+const HATS={
+  none:['없음',none],
+  chef:['요리사 모자',()=>V('M124 84Q80 54 106 14Q124-14 158-2Q200-40 242-2Q276-14 294 14Q320 54 276 84Z','#fbfcfd')+crease('M150 78Q138 50 142 26M182 76Q176 40 180 14M218 76Q224 40 220 14M250 78Q262 50 258 26',2.6)+V('M118 74Q200 60 282 74V114Q200 98 118 114Z','#f2f5f7')],
+  cap:['제모',c=>V('M104 70Q112 26 200 16Q288 26 296 70Q286 90 274 92H126Q114 90 104 70Z',c)+V('M120 84Q200 72 280 84V108Q200 94 120 108Z','#1c2530')+V('M118 106Q200 88 282 106Q262 132 200 128Q138 132 118 106Z','#14181c')+'<path d="M200 36l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#e6bf4e" stroke="#a17c1f" stroke-width="2"/>'],
+  fire:['소방 헬멧',()=>V('M110 106Q106 22 200 18Q294 22 290 106Z','#c73a30')+crease('M150 30Q134 60 134 100M250 30Q266 60 266 100',3)+V('M190 14H210V98H190Z','#a32c24')+V('M92 110Q200 78 308 110Q304 128 200 114Q96 128 92 110Z','#a32c24')+V('M176 50H224V78Q200 102 176 78Z','#e6bf4e')],
+  hard:['안전모',()=>V('M112 104Q110 24 200 20Q290 24 288 104Z','#f0bd35')+V('M188 16H212V100H188Z','#dba522')+crease('M150 32Q138 60 138 98M250 32Q262 60 262 98',3)+V('M102 102Q200 84 298 102V114Q200 100 102 114Z','#dba522')],
+  beret:['베레모',c=>V('M108 98Q80 40 178 26Q304 14 302 74Q298 98 276 104Q196 84 124 108Z',c)+stroke('M196 27l5-15',shade(c,-.3),6)+V('M120 100Q200 80 280 98V110Q200 92 120 114Z',shade(c,-.3))],
+  straw:['밀짚모자',()=>V('M58 100Q200 64 342 100Q300 128 200 116Q100 128 58 100Z','#dcb05a')+V('M130 92Q130 20 200 16Q270 20 270 92Q200 104 130 92Z','#ecc777')+crease('M136 50Q200 62 264 50M142 34Q200 44 258 34',2)+V('M130 72Q200 88 270 72V92Q200 106 130 92Z','#b5342d')],
+  base:['야구 모자',c=>V('M112 104Q108 26 200 22Q292 26 288 104Q200 84 112 104Z',c)+crease('M200 24V86M160 32Q146 60 146 94M240 32Q254 60 254 94',2.6)+V('M124 102Q200 78 276 102Q276 132 200 122Q124 132 124 102Z',shade(c,-.25))+`<circle cx="200" cy="23" r="6" fill="${shade(c,-.25)}"/>`],
+  dome:['우주 헬멧',()=>`<ellipse cx="200" cy="152" rx="122" ry="122" fill="#cfe9f7" fill-opacity=".2" stroke="#e9eef1" stroke-width="13"/><ellipse cx="200" cy="152" rx="129" ry="129" fill="none" stroke="#a9b5bf" stroke-width="2"/><path d="M108 122Q120 72 162 54" stroke="#fff" stroke-opacity=".8" stroke-width="10" fill="none" stroke-linecap="round"/>`+both(V('M66 130H86V184H66Z','#8e9aa6'))],
+  headset:['헤드셋',()=>`<path d="M114 154Q102 30 200 30Q298 30 286 154" fill="none" stroke="#2f3841" stroke-width="11"/>`+both(V('M100 136Q100 128 110 128H122Q130 128 130 136V182Q130 190 122 190H110Q100 190 100 182Z','#3a444e'))+`<path d="M112 188q4 34 50 30" fill="none" stroke="#2f3841" stroke-width="5"/><circle cx="164" cy="218" r="7" fill="#2f3841"/>`],
+  beanie:['비니',c=>V('M108 112Q104 24 200 20Q296 24 292 112Z',c)+crease('M150 34Q134 60 134 90M184 24Q176 54 176 84M216 24Q224 54 224 84M250 34Q266 60 266 90',3)+V('M104 84Q200 68 296 84V118Q200 100 104 118Z',shade(c,-.14))+crease('M124 84V112M148 80V108M174 78V105M200 77V104M226 78V105M252 80V108M276 84V112',3)+O(200,14,18,shade(c,.35))],
+  cowboy:['카우보이모자',()=>V('M46 88Q84 116 200 102Q316 116 354 88Q336 136 200 124Q64 136 46 88Z','#8f5f35')+V('M126 104Q120 28 160 20Q184 18 200 36Q216 18 240 20Q280 28 274 104Q200 116 126 104Z','#aa7443')+crease('M200 38V70M164 30Q160 54 170 74M236 30Q240 54 230 74',3)+V('M125 88Q200 102 275 88V104Q200 118 125 104Z','#4a2d1c')+O(200,103,7,'#e6bf4e')],
+  wreath:['꽃 화관',()=>[[112,122],[124,100],[142,82],[166,70],[200,65],[234,70],[258,82],[276,100],[288,122]].map(([x,y],i)=>V(`M${x} ${y}q-16-6-20-20 18-2 20 20ZM${x} ${y}q14-8 20-20-20-4-20 20Z`,'#5aa764')+bloom(x,y,i%2?13:17,['#f08fa6','#fdfdfb','#f3b13e','#a88be0'][i%4])).join('')],
+  crown:['왕관',()=>V('M132 94L122 32L160 58L200 16L240 58L278 32L268 94Q200 78 132 94Z','#f0c448')+circ([[200,66,8],[160,74,6],[240,74,6]],'#b5342d')],
+  grad:['학사모',()=>V('M128 64H272V108Q200 90 128 108Z','#1c2530')+V('M200 10L326 54L200 98L74 54Z','#2b3a4c')+'<path d="M200 54L298 64V106" fill="none" stroke="#e6bf4e" stroke-width="5"/><path d="M291 102h14l4 28h-22Z" fill="#e6bf4e"/>']
+};
+const COVERS=['chef','cap','fire','hard','beret','straw','base','grad','beanie','cowboy'];
+
+/* ================= 그림: 배경 (800x600) ================= */
+const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const cloud=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle r="26"/><circle cx="32" cy="-14" r="32"/><circle cx="68" r="25"/><rect x="-14" y="0" width="94" height="26" rx="13"/></g>`;
+const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="-50" width="18" height="60" fill="#8a5f3c"/><circle cy="-96" r="52" fill="#4c9b5c"/><circle cx="-30" cy="-68" r="34" fill="#4c9b5c"/><circle cx="30" cy="-68" r="34" fill="#418a51"/></g>`;
+const windows=(x,y,cols,rows,f)=>{let s='';for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)s+=R(x+i*32,y+j*40,18,24,f,2);return s;};
+const BGS = {
+  future:['미래 도시',()=>R(0,0,800,600,'#bfe3f2')+`<circle cx="650" cy="110" r="46" fill="#ffd257"/>`+R(30,210,90,320,'#7fb3cf',44)+R(140,130,80,400,'#5f9abf',40)+R(600,190,84,340,'#5f9abf',42)+R(700,120,80,410,'#7fb3cf',40)+windows(52,260,2,6,'#e6f6fc')+windows(158,190,2,7,'#e6f6fc')+windows(618,250,2,6,'#e6f6fc')+windows(716,180,2,7,'#e6f6fc')+`<path d="M0 420Q400 330 800 420v18Q400 348 0 438Z" fill="#f6f9fb"/><g><path d="M54 122q6-26 34-26t38 26Z" fill="#e6f6fc"/>${R(30,118,120,26,'#d93f35',13)}<path d="M52 150h20M106 150h20" stroke="#ffd257" stroke-width="7" stroke-linecap="round"/></g><g transform="translate(520 -8)"><path d="M54 62q6-22 30-22t32 22Z" fill="#e6f6fc"/>${R(34,58,104,22,'#1f6fb2',11)}</g>`+R(0,500,800,100,'#8bbf9a')+`<ellipse cx="400" cy="562" rx="300" ry="26" fill="#a5d1b1"/>`],
+  city:['공사장과 도시',()=>R(0,0,800,600,'#cfe6f2')+cloud(70,90,.9)+R(20,250,110,270,'#93a9b8')+R(140,180,90,340,'#7b94a6')+R(580,300,90,220,'#93a9b8')+windows(38,280,3,5,'#f3e7ae')+windows(158,210,2,7,'#f3e7ae')+windows(598,320,2,4,'#f3e7ae')+`<path d="M700 520V80M640 100h150M700 80l-56 20M700 80l80 20M660 100v90" stroke="#f28c38" stroke-width="10" fill="none"/>`+R(642,190,38,28,'#8b6547')+R(0,510,800,90,'#a3a9ad')+`<path d="M0 556h800" stroke="#fff" stroke-width="7" stroke-dasharray="54 36"/>`],
+  class:['교실',()=>R(0,0,800,600,'#f1ead6')+R(60,70,680,270,'#a87547',8)+R(74,84,652,242,'#2f6b55',4)+`<path d="M120 140h110M120 176h80M120 212h100" stroke="#e8f3ec" stroke-width="6" stroke-linecap="round"/><path d="M590 230l50-86 50 86Z" fill="none" stroke="#e8f3ec" stroke-width="6"/><circle cx="608" cy="272" r="22" fill="none" stroke="#ffd257" stroke-width="6"/>`+R(0,470,800,130,'#d3a873')+`<path d="M0 512h800M0 556h800" stroke="#bd915c" stroke-width="4"/>`+R(30,420,170,16,'#a87547',4)+R(44,436,12,110,'#8a5f3c')+R(174,436,12,110,'#8a5f3c')+R(62,392,70,14,'#d93f35',3)+R(68,406,74,14,'#3f7fd1',3)],
+  hospital:['병원',()=>R(0,0,800,600,'#dcf0ee')+R(60,90,190,180,'#fff',8)+R(72,102,166,156,'#a8d8ec')+`<path d="M155 102v156M72 180h166" stroke="#fff" stroke-width="9"/>`+`<circle cx="690" cy="262" r="50" fill="#fff"/><path d="M690 230v64M658 262h64" stroke="#3f9e63" stroke-width="22"/>`+R(0,480,800,120,'#b7d9d6')+R(550,400,230,30,'#fff',10)+R(550,430,230,44,'#7fbfd1',6)+R(560,374,66,34,'#fff',12)+R(564,474,12,60,'#8e9aa6')+R(756,474,12,60,'#8e9aa6')+R(52,410,130,110,'#fff',8)+`<path d="M52 446h130M52 482h130" stroke="#b7d9d6" stroke-width="5"/>`],
+  kitchen:['주방',()=>{let t='';for(let i=0;i<10;i++)for(let j=0;j<4;j++)t+=R(i*82+2,j*82+82,76,76,(i+j)%2?'#fdf1dc':'#f8e5c4',4);return R(0,0,800,600,'#f1d9b1')+t+R(0,58,800,16,'#a87040')+[80,150,650,720].map((x,i)=>R(x-18,20,36,38,['#d93f35','#4fa963','#3f7fd1','#f28c38'][i],6)).join('')+R(0,390,250,190,'#5d8a94')+R(550,390,250,190,'#5d8a94')+R(0,376,256,20,'#f7f9fb')+R(544,376,256,20,'#f7f9fb')+R(600,404,150,120,'#333b44',8)+R(616,430,118,70,'#f3a64a',6)+R(622,322,100,54,'#aeb8c2',8)+R(610,316,124,10,'#8e9aa6',5)+`<path d="M650 300q-12-16 0-32M690 300q-12-16 0-32" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>`+`<circle cx="70" cy="356" r="21" fill="#d93f35"/><circle cx="112" cy="358" r="19" fill="#f28c38"/><path d="M150 376q0-46 26-46t26 46Z" fill="#4fa963"/>`+R(0,560,800,40,'#b98753');}],
+  stage:['무대',()=>R(0,0,800,600,'#2a2150')+`<path d="M150 0L20 520H330ZM650 0L470 520H780Z" fill="#ffe89a" opacity=".22"/><path d="M400 0L230 540H570Z" fill="#fff" opacity=".2"/>`+`<path d="M0 0h110Q90 260 0 480ZM800 0H690Q710 260 800 480Z" fill="#b32c3c"/>`+[[180,120],[240,220],[560,90],[620,230],[330,60],[500,180],[150,300],[660,340]].map(([x,y])=>`<path d="M${x} ${y-13}l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#ffd257"/>`).join('')+R(0,490,800,110,'#5b3f8f')+`<ellipse cx="400" cy="556" rx="230" ry="30" fill="#8a6cc2"/>`+[40,130,220,580,670,760].map(x=>`<circle cx="${x}" cy="596" r="32" fill="#191334"/>`).join('')],
+  stadium:['운동장',()=>R(0,0,800,600,'#a9daf0')+cloud(90,70,.8)+cloud(600,60,.9)+R(0,190,800,150,'#7b8fa5')+(()=>{let s='';const c=['#d93f35','#ffd257','#fff','#3f7fd1','#f28c38'];for(let j=0;j<4;j++)for(let i=0;i<27;i++)s+=`<circle cx="${i*30+(j%2)*15}" cy="${212+j*32}" r="10" fill="${c[(i*3+j*2)%5]}"/>`;return s;})()+R(0,330,800,28,'#1f6fb2')+R(0,356,800,244,'#5bb065')+[0,2,4,6].map(i=>R(i*114,356,114,244,'#52a35c')).join('')+`<ellipse cx="400" cy="556" rx="260" ry="34" fill="none" stroke="#fff" stroke-width="6"/><path d="M40 430V300h180v130" fill="none" stroke="#fff" stroke-width="9"/><path d="M70 302v128M100 302v128M130 302v128M160 302v128M190 302v128M42 334h176M42 366h176M42 398h176" stroke="#fff" stroke-width="2"/>`],
+  gym:['체육관',()=>R(0,0,800,600,'#dfe8ec')+[60,230,400,570].map(x=>R(x,40,120,80,'#bfe0ef',4)+R(x+57,40,6,80,'#fff')).join('')+R(0,300,800,130,'#4f86b5')+R(0,300,800,12,'#fff')+R(40,170,150,100,'#fff',4)+R(82,205,66,48,'none')+'<path d="M84 206h62v44h-62Z" fill="none" stroke="#d93f35" stroke-width="6"/><ellipse cx="115" cy="262" rx="32" ry="7" fill="none" stroke="#e0672f" stroke-width="7"/><path d="M85 266L97 318M100 268L107 318M115 269V318M130 268L123 318M145 266L133 318M90 284H140M94 302H136" stroke="#fff" stroke-width="3"/>'+R(0,430,800,170,'#d9a566')+'<path d="M0 470H800M0 516H800M0 566H800" stroke="#c18c4c" stroke-width="3"/><ellipse cx="400" cy="556" rx="270" ry="34" fill="none" stroke="#fff" stroke-width="6"/>'+[600,680].map((x,i)=>R(x,392-i*0,70,60,i?'#d93f35':'#3f9e63',6)).join('')],
+  space:['우주',()=>R(0,0,800,600,'#14213f')+Array.from({length:46},(_,i)=>`<circle cx="${(i*173)%800}" cy="${(i*97)%440}" r="${1.5+i%3}" fill="#fff"/>`).join('')+`<circle cx="150" cy="150" r="74" fill="#3f7fd1"/><path d="M96 110q30-34 66-20 6 30-26 34-8 26-34 18ZM150 168q40-14 62 8-14 36-46 44-22-20-16-52Z" fill="#5fb873"/><circle cx="650" cy="130" r="50" fill="#f0a95c"/><ellipse cx="650" cy="134" rx="88" ry="16" fill="none" stroke="#f6d59f" stroke-width="10" transform="rotate(-16 650 134)"/><g transform="translate(690 330) rotate(18)"><path d="M-24 60V0Q-20-52 0-70Q20-52 24 0V60Z" fill="#f4f7f9"/><path d="M-24 20l-24 44h24ZM24 20l24 44H24Z" fill="#d93f35"/><circle cy="-10" r="13" fill="#3f7fd1"/><path d="M-14 62h28L0 104Z" fill="#f6c343"/></g>`+`<path d="M0 500Q400 440 800 500V600H0Z" fill="#aeb4c0"/><ellipse cx="130" cy="548" rx="54" ry="13" fill="#939aa8"/><ellipse cx="660" cy="562" rx="70" ry="15" fill="#939aa8"/>`],
+  airport:['하늘과 공항',()=>R(0,0,800,600,'#93cdf0')+cloud(60,110,1.1)+cloud(580,250,.8)+cloud(250,60,.6)+`<g transform="translate(640 110) scale(1.3) rotate(-10)"><path d="M-80-6q0-16 20-14l90 2q40 4 46 18-8 14-46 14h-84q-24 0-26-20Z" fill="#fff"/><path d="M-78-16l-12-32h20l22 30ZM-6 4l-34 44h22L34 4Z" fill="#1f6fb2"/><path d="M-40-6h70" stroke="#1f6fb2" stroke-width="6" stroke-dasharray="8 8"/></g>`+R(60,300,40,190,'#e6edf1')+`<path d="M36 250h88l-12 54H48Z" fill="#2a5f86"/><path d="M30 240h100v14H30Z" fill="#d93f35"/>`+R(0,470,800,130,'#7d8890')+R(0,452,800,24,'#6fb27a')+`<path d="M0 548h800" stroke="#fff" stroke-width="9" stroke-dasharray="70 44"/>`],
+  lab:['연구실',()=>R(0,0,800,600,'#dfe9f3')+R(40,70,200,14,'#8fa5b8')+R(40,190,200,14,'#8fa5b8')+[[60,'#d93f35'],[106,'#4fa963'],[152,'#3f7fd1'],[198,'#f6c343']].map(([x,c])=>R(x,26,28,44,c,6)+R(x+6,14,16,14,'#fff',3)).join('')+R(58,140,62,50,'#fff',5)+R(140,120,34,70,'#8159c2',5)+R(184,130,34,60,'#2f9c9c',5)+R(560,70,200,150,'#17324d',10)+`<path d="M584 180l34-44 30 24 38-60 48 34" fill="none" stroke="#7fe0b0" stroke-width="7" stroke-linejoin="round"/>`+R(0,410,240,24,'#f7f9fb')+R(0,434,230,150,'#7f98ad')+R(560,410,240,24,'#f7f9fb')+R(570,434,230,150,'#7f98ad')+`<path d="M640 410v-22h70v22M664 388l-10-60 22-6 14 62M646 326l36-10" fill="#333b44" stroke="#333b44" stroke-width="8" stroke-linejoin="round"/><path d="M66 340v30L40 410h72L86 370v-30Z" fill="#a9e0c4"/>`+R(140,350,20,60,'#f0a3b8',8)+R(172,350,20,60,'#a8c8f0',8)+R(0,560,800,40,'#b9c7d3')],
+  baduk:['바둑 대회장',()=>R(0,0,800,600,'#f0e4cd')+[40,560].map(x=>R(x,70,200,250,'#8a5f3c',4)+R(x+10,80,180,230,'#fdf8ea')+[1,2,3,4].map(i=>R(x+10+i*36-2,80,4,230,'#a87547')).join('')+[1,2,3,4,5].map(i=>R(x+10,80+i*38,180,4,'#a87547')).join('')).join('')+R(0,470,800,130,'#c99a63')+'<path d="M0 508H800M0 552H800" stroke="#b0824c" stroke-width="4"/>'+[60,570].map(x=>R(x,430,170,22,'#dca75a',3)+R(x,450,170,16,'#b97f3c',2)+R(x+14,466,18,50,'#8a5f3c')+R(x+138,466,18,50,'#8a5f3c')+R(x+22,412,34,20,'#6b4226',9)+R(x+114,412,34,20,'#6b4226',9)+[70,84,98].map((d,i)=>`<ellipse cx="${x+d}" cy="428" rx="7" ry="4" fill="${i%2?'#fff':'#23272c'}"/>`).join('')).join('')],
+  sea:['바닷속',()=>R(0,0,800,600,'#3f9fd0')+R(0,0,800,150,'#6fc0e2')+'<path d="M120 0L20 420H150L220 0ZM420 0L400 460H540L510 0ZM700 0L720 400H800V0Z" fill="#fff" opacity=".12"/>'+R(0,150,800,230,'#4aa9d8')+[[110,170,'#f2b92f'],[200,250,'#ee7f5b'],[640,150,'#f08fa6'],[700,270,'#f2b92f'],[90,330,'#c9e8f5']].map(([x,y,c])=>`<path d="M${x-26} ${y}Q${x} ${y-22} ${x+22} ${y}L${x+38} ${y-13}V${y+13}L${x+22} ${y}Q${x} ${y+22} ${x-26} ${y}Z" fill="${c}"/><circle cx="${x-13}" cy="${y-3}" r="3" fill="#17283c"/>`).join('')+[[260,120,8],[276,90,5],[560,200,8],[580,166,5],[150,420,7]].map(([x,y,k])=>`<circle cx="${x}" cy="${y}" r="${k}" fill="#fff" fill-opacity=".45"/>`).join('')+'<path d="M0 500Q200 460 400 494T800 480V600H0Z" fill="#ecd59b"/>'+[50,90,710,760].map((x,i)=>`<path d="M${x} 520Q${x-22} 470 ${x} 430T${x} 350Q${x+22} 400 ${x+8} 440T${x+12} 520Z" fill="${i%2?'#3f9a6a':'#2f8560'}"/>`).join('')+'<path d="M600 520V450M600 486L574 456M600 476L628 440M600 500L636 478" stroke="#e8697a" stroke-width="13" stroke-linecap="round" fill="none"/>'],
+  farm:['농장',()=>R(0,0,800,600,'#b5e0f0')+`<circle cx="120" cy="100" r="46" fill="#ffd257"/>`+cloud(540,90,.9)+`<path d="M0 340Q200 260 420 340T800 320V600H0Z" fill="#8cc673"/>`+`<path d="M580 400V280l70-56 70 56v120Z" fill="#c9463c"/><path d="M566 288l84-68 84 68" fill="none" stroke="#fff" stroke-width="11"/>`+R(620,320,60,80,'#fff')+`<path d="M620 320l60 80M680 320l-60 80" stroke="#c9463c" stroke-width="6"/>`+tree(80,420,.9)+R(0,420,800,180,'#74b45e')+[450,500,556].map(y=>R(0,y,800,16,'#9a6b43',8)+[40,110,180,250,550,620,690,760].map(x=>`<path d="M${x} ${y+6}q-16-6-14-24 16 2 14 20 0-20 16-24 2 20-16 28Z" fill="#2f8044"/>`).join('')).join('')],
+  forest:['숲과 동물',()=>R(0,0,800,600,'#cdeccf')+tree(60,430,1.5)+tree(200,400,1.1)+tree(620,400,1.2)+tree(750,440,1.6)+R(0,420,800,180,'#7fbe71')+`<path d="M0 440Q400 390 800 440V600H0Z" fill="#92cc80"/><g transform="translate(150 500)"><ellipse rx="44" ry="28" fill="#fff"/><circle cx="42" cy="-22" r="22" fill="#fff"/><path d="M34-40q-10-40 2-46 12 8 6 44ZM48-42q2-40 14-40 8 10-4 44Z" fill="#fff"/><circle cx="50" cy="-24" r="3.500" fill="#2b2320"/><circle cx="-44" cy="-4" r="10" fill="#fff"/></g><g transform="translate(660 500)"><ellipse rx="46" ry="34" fill="#e08a3c"/><circle cx="-38" cy="-34" r="27" fill="#e08a3c"/><path d="M-60-52l-4-26 22 12ZM-34-60l14-20 6 28Z" fill="#e08a3c"/><circle cx="-46" cy="-38" r="3.500" fill="#2b2320"/><circle cx="-30" cy="-38" r="3.500" fill="#2b2320"/><circle cx="-38" cy="-28" r="4" fill="#2b2320"/><path d="M40-6q46-10 36-54-32 2-44 38Z" fill="#fbeeda"/></g>`],
+  studio:['나만의 작업실',()=>R(0,0,800,600,'#f3d9cf')+R(50,60,180,210,'#fff',6)+R(62,72,156,186,'#a8d8ec')+cloud(100,170,.7)+`<path d="M140 72v186" stroke="#fff" stroke-width="8"/>`+R(570,70,90,110,'#fff',4)+R(580,80,70,90,'#f6c343')+`<circle cx="615" cy="125" r="22" fill="#d93f35"/>`+R(680,100,80,80,'#fff',4)+`<path d="M690 170l22-40 18 24 10-12 14 28Z" fill="#4fa963"/>`+R(560,360,240,18,'#8a5f3c')+R(576,378,14,170,'#734d2f')+R(776,378,14,170,'#734d2f')+R(620,250,130,86,'#333b44',7)+R(630,260,110,66,'#8fd0ee')+R(676,336,18,24,'#59636e')+R(30,330,190,14,'#8a5f3c')+[40,66,92,118,150].map((x,i)=>R(x,276+(i%2)*8,22,54-(i%2)*8,['#d93f35','#2f9c9c','#f28c38','#8159c2','#1f6fb2'][i],2)).join('')+R(0,500,800,100,'#c98f6b')+`<ellipse cx="400" cy="556" rx="250" ry="32" fill="#f7efe4"/>`],
+  shop:['우리 가게',()=>R(0,0,800,600,'#cfe8dc')+R(40,120,720,390,'#f8ecd8',6)+Array.from({length:12},(_,i)=>`<path d="M${40+i*60} 90h60v64a30 26 0 0 1-60 0Z" fill="${i%2?'#fff':'#d93f35'}"/>`).join('')+R(40,70,720,30,'#8d2a24',5)+R(76,220,190,170,'#a8d8ec',5)+R(560,220,170,290,'#7a4f33',5)+R(580,242,130,150,'#a8d8ec',4)+`<circle cx="584" cy="420" r="8" fill="#ffd257"/>`+R(76,340,190,10,'#a87040')+`<circle cx="110" cy="322" r="18" fill="#e0a35b"/><circle cx="160" cy="322" r="18" fill="#ec86ab"/><circle cx="212" cy="322" r="18" fill="#c98644"/>`+R(0,504,800,96,'#b9c2c7')+R(90,450,60,58,'#c96a3d',5)+`<circle cx="120" cy="426" r="36" fill="#4fa963"/>`]
+};
+
+/* ================= 캐릭터 조립 ================= */
+// 남성·여성: 얼굴선, 눈썹, 어깨너비, 허리선이 달라집니다. 머리, 옷, 소품은 누구나 똑같이 고를 수 있어요.
+const SEX = {
+  m:{name:'남성', hair:['short','part','spiky'], wide:1.06, brow:3.2, lip:.32, lash:false, face:'M126 136Q124 68 200 66Q276 68 274 136Q274 182 259 209Q238 239 212 242H188Q162 239 141 209Q126 182 126 136Z'},
+  f:{name:'여성', hair:['bob','long','wavy','pony'], wide:.92, brow:0, lip:.8, lash:true, face:'M128 136Q126 68 200 66Q274 68 272 136Q272 173 251 203Q227 239 200 240Q173 239 149 203Q128 173 128 136Z'}
+};
+const WAIST='M184 139Q170 147 150 152Q143 172 157 202Q167 232 156 298H244Q233 232 243 202Q257 172 250 152Q230 147 216 139Q200 150 184 139Z';
+const HEAD='translate(200 123) scale(.55) translate(-200 -240)';
+function person(s){
+  const skin=SKIN, hc=s.hairColor, covered=COVERS.includes(s.hat), dark=shade(skin,-.38);
+  let hair=s.hair;
+  if(covered && (hair==='spiky'||hair==='curly')) hair='short';
+  const back = covered && (hair==='bun'||hair==='buns') ? '' : HAIR[hair][1](hc);
+  const brow = s.hairColor==='#d9a441' ? '#8a5f2c' : shade(hc,-.2);
+  const hand = shade(skin,-.03), sex = SEX[s.sex]||SEX.f, dx = 113*(sex.wide-1), outfit = OUTFITS[s.outfit][1](s.color,skin);
+  return `<g transform="${HEAD}">${back}</g>`
+    + `<g transform="translate(200 0) scale(${sex.wide} 1) translate(-200 0)">`
+    + V('M181 96V130Q180 141 162 148L200 172L238 148Q220 141 219 130V96Z',skin)
+    + `<path d="M181 112Q200 134 219 112V124Q200 146 181 124Z" fill="#5a2310" opacity=".16"/>`
+    + '</g>' + `<g transform="translate(${-.65*dx} 0)">`
+    + V('M119 280Q111 298 116 310Q120 321 127 319Q136 316 137 302L137 282Z',hand)+crease('M122 306V316M127 305V318M134 290Q140 298 136 306',1.4) + '</g>'
+    + `<g transform="translate(200 0) scale(${sex.wide} 1) translate(-200 0)">${sex.lash ? outfit.replaceAll(TORSO,WAIST) : outfit}</g>`
+    + `<g transform="translate(${dx} 0)">${holding(s.prop,hand)}</g>`
+    + `<g transform="${HEAD}">`
+    + (hair==='bald' ? '' : `<path d="M112 162Q100 50 200 48Q300 50 288 162L268 168H132Z" fill="${shade(hc,-.28)}"/>`)
+    + both(V('M130 146Q112 138 112 160Q114 184 130 186Z',shade(skin,-.06))+crease('M126 154Q117 154 120 168',2))
+    + V(sex.face,skin,'face')
+    + '<circle cx="160" cy="188" r="18" fill="url(#rosy)" opacity=".4"/><circle cx="240" cy="188" r="18" fill="url(#rosy)" opacity=".4"/>'
+    + DECOS[s.deco][1](hc)
+    + both(`<path d="M150 142.500Q165 132.500 187 138Q187.500 140 186 141.500Q166 137.500 150 142.500Z" fill="${brow}" stroke="${brow}" stroke-width="${sex.brow}" stroke-linejoin="round" opacity=".85"/>`)
+    + EYES[s.eyes][1] + (sex.lash && ['round','big','cool'].includes(s.eyes) ? both(LASH) : '')
+    + `<g fill="none" stroke="${dark}" stroke-linecap="round"><path d="M194 168Q192 179 189.500 186" stroke-width="2.200" opacity=".22"/><path d="M189 187.500Q191 192 196 191Q200 194.500 204 191Q209 192 211 187.500" stroke-width="2.200" opacity=".6"/></g><ellipse cx="199" cy="182" rx="4.500" ry="3.500" fill="#fff" opacity=".2"/>`
+    + MOUTHS[s.mouth][1].replace(/(fill="#c9675b" opacity=)"[.\d]+"/,`$1"${sex.lip}"`) + HAIR[hair][2](hc) + GLASSES[s.glasses][1] + HATS[s.hat][1](s.color) + '</g>';
+}
+const svg = (box,inner,extra='') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" ${extra}>${DEFS}${inner}</svg>`;
+const figure = s => s.near ? `<ellipse cx="400" cy="314" rx="214" ry="264" fill="url(#portraitGlow)"/><g transform="translate(20 78) scale(1.9)">${person(s)}</g>`
+  : `<ellipse cx="400" cy="312" rx="222" ry="270" fill="url(#portraitGlow)"/><ellipse cx="400" cy="562" rx="92" ry="11" fill="#0b1626" opacity=".18"/><g transform="translate(200 32)">${person(s)}</g>`;
+const backdrop = s => s.bg==='photo' ? (bgPhoto ? `<image href="${bgPhoto}" width="800" height="600" preserveAspectRatio="xMidYMid slice"/>` : BGS.future[1]()) : BGS[s.bg][1]();
+const scene = s => svg('0 0 800 600', backdrop(s)+figure(s));
+
+
+/* ================= 직업과 글감 =================
+   이름, 좋아하는 것, 차림새, where(일하는 곳), like(좋아한 것), effort(노력한 것) */
+const LIKES = {make:'만들기',art:'그리기·꾸미기',sport:'운동하기',music:'노래·춤·연주',nature:'동물·식물',help:'사람 돕기',sci:'과학·컴퓨터',talk:'말하기·글쓰기',ride:'탈것·모험',think:'생각하기·게임'};
+const J = (name,likes,look,where,like,effort)=>({name,likes,look,where,like,effort});
+const JOBS = [
+ J('요리사',['make'],['chef','#d93f35','chef','pan','kitchen'],['우리 동네 식당','큰 호텔 주방'],['음식 만들기','맛있는 음식 먹기'],['요리 연습','여러 나라 음식 공부']),
+ J('제빵사',['make'],['apron','#f28c38','beret','bread','shop'],['내가 연 빵집','빵 냄새가 나는 가게'],['빵과 쿠키 만들기','반죽 주무르기'],['빵 굽는 연습','케이크 꾸미기 연습']),
+ J('의사',['help','sci'],['doctor','#3f7fd1','none','bag','hospital'],['큰 병원','어린이 병원'],['친구 도와주기','우리 몸에 대한 책 읽기'],['과학 공부','책 읽기']),
+ J('수의사',['nature','help'],['doctor','#4fa963','none','puppy','hospital'],['동물 병원','동물 보호소'],['강아지와 놀기','동물 돌보기'],['동물에 대한 공부','동물 돌보는 연습']),
+ J('선생님',['help','talk'],['shirt','#2f9c9c','none','book','class'],['초등학교','즐거운 교실'],['친구에게 설명해 주기','동생들과 놀아 주기'],['여러 과목 공부','친구에게 알려 주는 연습']),
+ J('소방관',['help','sport'],['fire','#c9563a','fire','ext','city'],['소방서','위험한 사고 현장'],['달리기','어려운 사람 돕기'],['체력 운동','안전 공부']),
+ J('경찰관',['help','sport'],['uniform','#3f6fb0','cap','radio','future'],['경찰서','우리 동네 곳곳'],['친구 지켜 주기','태권도'],['운동','규칙 지키는 연습']),
+ J('축구 선수',['sport'],['jersey','#d93f35','none','ball','stadium'],['넓은 축구 경기장','우리나라 국가대표 팀'],['축구','친구들과 공놀이하기'],['공차기 연습','달리기']),
+ J('체육 지도자',['sport','help'],['jersey','#f28c38','base','whistle','gym'],['체육관','수영장'],['체육 시간','줄넘기'],['여러 가지 운동','바른 자세 연습']),
+ J('가수',['music'],['stage','#ec86ab','none','mic','stage'],['커다란 공연장','반짝이는 무대'],['노래 부르기','음악에 맞춰 춤추기'],['노래 연습','춤 연습']),
+ J('연주가',['music'],['suit','#2c4470','none','violin','stage'],['음악회 무대','오케스트라'],['악기 연주하기','음악 듣기'],['악기 연습','악보 보는 공부']),
+ J('화가',['art'],['apron','#8159c2','beret','palette','studio'],['나만의 작업실','미술관'],['그림 그리기','색칠하기'],['매일 그림 그리기','여러 가지 작품 감상']),
+ J('웹툰 작가',['art','talk'],['hoodie','#4fa963','none','tablet','studio'],['나만의 작업실','만화 회사'],['만화 그리기','이야기 상상하기'],['캐릭터 그리는 연습','이야기 쓰기']),
+ J('패션 디자이너',['art','make'],['dress','#8159c2','none','scissors','studio'],['패션 회사','내 옷 가게'],['옷 꾸미기','옷 그리기'],['디자인 그리는 연습','바느질 연습']),
+ J('미용사',['art','help'],['apron','#2f9c9c','none','dryer','shop'],['내가 연 미용실','거울이 많은 미용실'],['머리 묶어 주기','인형 머리 꾸미기'],['머리 땋는 연습','여러 머리 모양 공부']),
+ J('과학자',['sci'],['coat','#2f9c9c','none','flask','lab'],['연구소','실험실'],['실험하기','왜 그런지 질문하기'],['과학 공부','궁금한 것 조사하기']),
+ J('로봇 공학자',['sci','make'],['coat','#f28c38','none','robot','lab'],['로봇 연구소','로봇 회사'],['블록 조립하기','로봇 만들기'],['코딩 공부','만들기 연습']),
+ J('게임 개발자',['sci','art'],['hoodie','#8159c2','headset','laptop','studio'],['게임 회사','컴퓨터가 많은 작업실'],['게임 규칙 만들기','컴퓨터로 만들기'],['코딩 공부','수학 공부']),
+ J('크리에이터',['talk','art'],['hoodie','#f6c343','headset','camera','studio'],['나만의 촬영실','세계 여러 곳'],['영상 찍기','친구들 웃기기'],['영상 만드는 연습','또박또박 말하는 연습']),
+ J('작가',['talk'],['shirt','#8159c2','none','pencil','studio'],['책이 가득한 작업실','조용한 도서관'],['책 읽기','이야기 지어내기'],['일기 쓰기','책 읽기']),
+ J('아나운서',['talk'],['suit','#1f6fb2','none','mic','future'],['방송국','뉴스 스튜디오'],['발표하기','소리 내어 책 읽기'],['또박또박 읽는 연습','신문 읽기']),
+ J('우주 비행사',['ride','sci'],['space','#f28c38','dome','flag','space'],['우주 정거장','달 기지'],['별 보기','우주 책 읽기'],['과학 공부','체력 운동']),
+ J('비행기 조종사',['ride'],['uniform','#2c4470','cap','plane','airport'],['비행기 조종실','세계 여러 나라의 공항'],['비행기 보기','여행하기'],['영어 공부','체력 운동']),
+ J('건축가',['make','art'],['vest','#f28c38','hard','plan','city'],['건축 사무소','집을 짓는 공사장'],['블록 쌓기','집 그리기'],['수학 공부','설계도 그리는 연습']),
+ J('바둑 선수',['think'],['suit','#2c4470','none','baduk','baduk'],['바둑 대회장','세계 바둑 대회'],['바둑 두기','생각하는 놀이'],['바둑 연습','집중하는 연습']),
+ J('프로 게이머',['think','sci'],['jersey','#8159c2','headset','gamepad','stage'],['e스포츠 경기장','우리 팀 연습실'],['게임하기','작전 짜기'],['팀 연습','규칙적인 생활']),
+ J('야구 선수',['sport'],['jersey','#3f7fd1','base','bat','stadium'],['야구장','국가대표 팀'],['공 던지기','야구 보기'],['던지기 연습','달리기']),
+ J('농구 선수',['sport'],['jersey','#f28c38','none','basket','gym'],['농구 경기장','체육관'],['농구','높이 뛰기'],['슛 연습','체력 운동']),
+ J('테니스 선수',['sport'],['jersey','#4fa963','none','racket','stadium'],['테니스장','세계 대회'],['공놀이','라켓 운동'],['라켓 연습','체력 운동']),
+ J('태권도 선수',['sport'],['dobok','#2b3138','none','trophy','gym'],['태권도장','올림픽 경기장'],['태권도','발차기'],['발차기 연습','예절 배우기']),
+ J('댄서',['music','sport'],['stage','#8159c2','base','phone','stage'],['공연장','춤 연습실'],['춤추기','음악 듣기'],['춤 연습','스트레칭']),
+ J('배우',['talk','music'],['suit','#8b2f3a','none','star','stage'],['연극 무대','영화 촬영장'],['역할놀이','영화 보기'],['연기 연습','소리 내어 책 읽기']),
+ J('영화감독',['art','talk'],['hoodie','#2c4470','base','clapper','studio'],['영화 촬영장','편집실'],['영화 보기','이야기 만들기'],['영상 찍는 연습','책 읽기']),
+ J('마술사',['art','talk'],['suit','#2a2540','none','wand','stage'],['마술 공연장','어린이 극장'],['마술 보기','친구들 놀라게 하기'],['마술 연습','손동작 연습']),
+ J('사진작가',['art'],['tee','#2f9c9c','beret','camera','forest'],['사진 스튜디오','아름다운 자연 속'],['사진 찍기','풍경 보기'],['사진 찍는 연습','관찰하기']),
+ J('간호사',['help'],['doctor','#ec86ab','none','heart','hospital'],['병원','보건소'],['친구 돌봐 주기','다친 곳 살펴 주기'],['건강 공부','친절하게 말하기']),
+ J('치과 의사',['help','sci'],['doctor','#2f9c9c','none','toothbrush','hospital'],['치과','어린이 치과'],['꼼꼼하게 살피기','친구 도와주기'],['과학 공부','손으로 만드는 연습']),
+ J('판사',['help','talk'],['suit','#2b3138','none','gavel','class'],['법원','재판이 열리는 곳'],['공평하게 나누기','친구 말 들어 주기'],['책 읽기','생각을 말하는 연습']),
+ J('변호사',['help','talk'],['suit','#59636e','none','book','city'],['법률 사무소','법원'],['친구 편들어 주기','토론하기'],['책 읽기','토론 연습']),
+ J('기자',['talk'],['shirt','#d95f43','none','mic','city'],['신문사','사건이 일어난 곳'],['궁금한 것 물어보기','글쓰기'],['글쓰기 연습','신문 읽기']),
+ J('통역사',['talk','ride'],['suit','#2f7f86','headset','globe','airport'],['국제회의장','세계 여러 나라'],['외국어 배우기','다른 나라 이야기'],['외국어 공부','소리 내어 말하기']),
+ J('여행 가이드',['ride','talk'],['vest','#4fa963','straw','flag','airport'],['유명한 관광지','세계 여러 나라'],['여행하기','지도 보기'],['역사 공부','외국어 공부']),
+ J('군인',['help','sport'],['uniform','#5f7048','beret','radio','forest'],['부대','우리나라 바다와 하늘'],['운동하기','나라 이야기 읽기'],['체력 운동','규칙 지키기']),
+ J('천문학자',['sci'],['coat','#2c4470','none','telescope','lab'],['천문대','우주 연구소'],['별 보기','우주 책 읽기'],['과학 공부','별 관찰하기']),
+ J('고고학자',['sci','ride'],['vest','#b98a4e','cowboy','magnifier','forest'],['유적지','박물관'],['공룡 책 읽기','옛날 이야기'],['역사 공부','관찰하기']),
+ J('해양 생물학자',['nature','sci'],['coat','#3f7fd1','none','whale','sea'],['바다 연구소','깊은 바다'],['바다 동물 보기','물놀이'],['과학 공부','수영']),
+ J('발명가',['make','sci'],['overalls','#2f9c9c','none','wrench','lab'],['발명 연구실','내가 만든 회사'],['만들기','고장 난 것 고치기'],['만들기 연습','아이디어 적기']),
+ J('드론 조종사',['ride','sci'],['vest','#f28c38','base','drone','farm'],['드론 비행장','넓은 들판'],['드론 날리기','하늘 보기'],['드론 연습','과학 공부']),
+ J('자동차 디자이너',['art','ride'],['shirt','#c23a33','none','car','studio'],['자동차 회사','디자인실'],['자동차 그리기','장난감 자동차'],['그림 연습','새로운 모양 생각하기']),
+ J('바리스타',['make'],['apron','#8b6547','none','coffee','shop'],['내가 연 카페','향기로운 카페'],['음료 만들기','손님 맞이 놀이'],['음료 만드는 연습','친절하게 인사하기']),
+ J('플로리스트',['nature','art'],['apron','#ec86ab','wreath','flower','shop'],['내가 연 꽃집','결혼식장'],['꽃 가꾸기','예쁘게 꾸미기'],['꽃 이름 공부','꾸미기 연습']),
+ J('농부',['nature'],['overalls','#3f7fd1','straw','plant','farm'],['넓은 농장','미래의 식물 공장'],['식물 키우기','흙 만지며 놀기'],['식물 공부','화분에 물 주기']),
+ J('사육사',['nature'],['overalls','#4fa963','base','cat','forest'],['동물원','동물이 사는 숲'],['동물 보기','동물 책 읽기'],['동물에 대한 공부','반려동물 돌보기'])
+];
+/* 직업별 낱말 힌트: work(하는 일) / joy(행복한 순간). 문장이 아니라 낱말만 보여 주어 학생이 스스로 문장을 만들게 합니다. */
+const WORDS = {
+  '바둑 선수':[['바둑을 두다','대국','한 수','작전을 세우다'],['멋진 한 수','대회에서 이기다']],
+  '프로 게이머':[['경기하다','우리 팀','작전','빠른 판단'],['팀이 이기다','팬들의 응원']],
+  '야구 선수':[['공을 치다','던지다','홈런','우리 팀'],['홈런을 치다','관중의 함성']],
+  '농구 선수':[['경기하다','슛','패스','우리 팀'],['슛이 들어가다','팀이 이기다']],
+  '테니스 선수':[['공을 치다','경기하다','서브','대회'],['경기에서 이기다','박수']],
+  '태권도 선수':[['겨루기','발차기','품새','훈련하다'],['메달을 따다','태극기']],
+  '댄서':[['춤추다','공연','동작을 만들다','팀'],['관객의 박수','동작이 딱 맞다']],
+  '배우':[['연기하다','역할','대본','촬영'],['관객이 감동하다','박수']],
+  '영화감독':[['영화를 만들다','장면','배우','촬영하다'],['영화가 완성되다','관객의 웃음']],
+  '마술사':[['마술을 보여 주다','신기하다','공연','비밀'],['깜짝 놀란 얼굴','박수']],
+  '사진작가':[['사진을 찍다','풍경','순간','전시회'],['멋진 순간을 담다','사진 속 웃음']],
+  '간호사':[['환자를 돌보다','주사','건강','친절하다'],['환자가 웃다','고맙다는 말']],
+  '치과 의사':[['이를 치료하다','튼튼한 이','검사하다','환자'],['환한 웃음','안 아프다는 말']],
+  '판사':[['판단하다','공평하다','법','재판'],['억울한 사람을 돕다','공정한 재판']],
+  '변호사':[['도와주다','법','설명하다','억울한 사람'],['문제를 해결하다','고맙다는 말']],
+  '기자':[['취재하다','기사','질문하다','사실'],['진실을 알리다','내 기사가 나오다']],
+  '통역사':[['말을 전하다','외국어','회의','여러 나라'],['서로 마음이 통하다','새로운 친구']],
+  '여행 가이드':[['안내하다','여행자','소개하다','문화'],['즐거운 여행','또 오고 싶다는 말']],
+  '군인':[['나라를 지키다','훈련하다','동료','용기'],['평화로운 나라','가족의 응원']],
+  '천문학자':[['별을 관찰하다','망원경','우주','연구하다'],['새로운 별','밤하늘']],
+  '고고학자':[['유물을 찾다','화석','조사하다','옛날 사람들'],['보물을 발견하다','새로운 사실']],
+  '해양 생물학자':[['바다를 연구하다','고래','지키다','잠수하다'],['돌고래를 만나다','깨끗한 바다']],
+  '발명가':[['발명하다','아이디어','편리하다','고치다'],['발명품이 움직이다','생활이 편리해지다']],
+  '드론 조종사':[['드론을 날리다','촬영하다','배달하다','하늘'],['높이 날다','무사히 착륙하다']],
+  '자동차 디자이너':[['디자인하다','미래 자동차','안전하다','그리다'],['내 차가 달리다','멋지다는 말']],
+  '바리스타':[['커피를 만들다','손님','향기','대접하다'],['단골손님','맛있다는 말']],
+  '플로리스트':[['꽃다발을 만들다','꾸미다','향기','선물'],['꽃을 받고 웃다','축하하는 날']],
+  '요리사':[['요리하다','새로운 메뉴','신선한 재료','손님'],['빈 그릇','맛있다는 말']],
+  '제빵사':[['굽다','반죽','케이크','달콤한 냄새'],['갓 구운 빵','생일 케이크']],
+  '의사':[['치료하다','환자','건강','진찰하다'],['건강해진 환자','고맙다는 말']],
+  '수의사':[['치료하다','아픈 동물','돌보다','주인'],['꼬리를 흔들다','다시 뛰어놀다']],
+  '선생님':[['가르치다','학생들','수업','고민을 들어 주다'],['아이들의 웃음','"알겠어요!"']],
+  '소방관':[['불을 끄다','구하다','소방차','위험한 곳'],['무사히 구하다','안전']],
+  '경찰관':[['지키다','순찰하다','안전','도와주다'],['길 잃은 아이','안전한 동네']],
+  '축구 선수':[['경기하다','골','우리 팀','훈련하다'],['골을 넣다','응원 소리']],
+  '체육 지도자':[['운동을 가르치다','건강','바른 자세','함께 뛰다'],['땀 흘리다','자신감']],
+  '가수':[['노래하다','춤추다','공연','팬'],['박수','따라 부르다']],
+  '연주가':[['연주하다','악기','음악회','아름다운 소리'],['박수','감동']],
+  '화가':[['그리다','색깔','전시회','작품'],['완성하다','작품을 보는 사람들']],
+  '웹툰 작가':[['그리다','주인공','이야기','상상하다'],['독자의 댓글','재미있다는 말']],
+  '패션 디자이너':[['디자인하다','옷감','패션쇼','편한 옷'],['내 옷을 입은 사람','멋지다는 말']],
+  '미용사':[['머리를 다듬다','어울리다','손님','염색하다'],['거울을 보고 웃다','마음에 든다는 말']],
+  '과학자':[['연구하다','실험하다','발견하다','지구'],['실험에 성공하다','새로운 발견']],
+  '로봇 공학자':[['로봇을 만들다','설계하다','코딩','돕다'],['처음 움직이다','도움이 되다']],
+  '게임 개발자':[['게임을 만들다','코딩','캐릭터','규칙'],['재미있다는 말','완성하다']],
+  '크리에이터':[['영상을 찍다','편집하다','소개하다','구독자'],['응원 댓글','많은 사람이 웃다']],
+  '작가':[['글을 쓰다','이야기','상상하다','어린이책'],['내 책','독자의 편지']],
+  '아나운서':[['전하다','뉴스','진행하다','또박또박'],['정확하게 전하다','귀 기울이다']],
+  '우주 비행사':[['탐험하다','우주선','별','무중력'],['푸른 지구','처음 도착하다']],
+  '비행기 조종사':[['조종하다','승객','하늘','여러 나라'],['구름 위','안전하게 도착하다']],
+  '건축가':[['설계하다','건물','튼튼하다','집'],['완성된 건물','새집에 사는 가족']],
+  '농부':[['키우다','채소','과일','씨앗'],['싹이 트다','수확하다']],
+  '사육사':[['돌보다','먹이','동물','청소하다'],['아기 동물','나를 알아보다']]
+};
+const COMMON = {where:['회사','연구소','가게','세계 여러 나라'],work:['만들다','돕다','가르치다','새로운 생각'],like:['책 읽기','만들기','친구 도와주기','상상하기'],effort:['책 읽기','연습','공부','운동'],joy:['고맙다는 말','성공하다']};
+const FEEL = ['뿌듯하다','신나다','행복하다'];
+
+/* ================= 글쓰기 질문 =================
+   think: 생각할 거리 / start: 문장 첫머리 */
+const QUESTIONS = [
+  {k:'work', q:'20년 후의 나는 무슨 일을 하나요?', think:['어디에서 일하나요?','하루 동안 무엇을 하나요?','누구에게 도움이 되나요?'], start:['20년 후 나는 ','내가 일하는 곳은 ','나는 날마다 '], words:j=>j?[...j.where,...WORDS[j.name][0]]:[...COMMON.where,...COMMON.work]},
+  {k:'like', q:'왜 그 일을 하게 되었나요?', think:['지금 내가 좋아하는 것은 무엇인가요?','언제부터 관심이 생겼나요?','기억에 남는 일이 있나요?'], start:['나는 어릴 때부터 ','왜냐하면 ','그래서 '], words:j=>j?[...j.like,'좋아하다','궁금하다']:[...COMMON.like,'좋아하다']},
+  {k:'effort', q:'꿈을 이루려고 어떤 노력을 했나요?', think:['3학년인 내가 지금부터 할 수 있는 일은 무엇인가요?','얼마나 자주 했나요?','힘들 때는 어떻게 했나요?'], start:['꿈을 이루려고 ','나는 매일 ','힘들 때에도 '], words:j=>[...(j?j.effort:COMMON.effort),'꾸준히','연습하다']},
+  {k:'joy', q:'일을 하면서 언제 가장 행복한가요?', think:['누가 무슨 말을 해 주나요?','어떤 장면이 보이나요?','내 마음은 어떤가요?'], start:['내가 가장 행복한 때는 ','사람들이 나에게 ','그때 내 마음은 '], words:j=>[...(j?WORDS[j.name][1]:COMMON.joy),...FEEL]},
+  {k:'msg', q:'20년 후의 내가 지금의 나에게 한마디!', think:['지금의 나에게 고마운 점이 있나요?','어떤 말을 들으면 힘이 날까요?','엽서 그림 속 말풍선에 들어가요.'], start:['지금처럼 ','걱정하지 마. ','고마워. '], words:()=>['용기','도전','꿈','친구','응원하다']}
+];
+const MORE = ['쉬는 날에는 ','내가 사는 집은 ','함께 일하는 사람들은 ','앞으로 더 이루고 싶은 꿈은 '];
+const clean = t => (t||'').trim().replace(/[.!?,\s]+$/,'');
+// 학생이 쓴 문장을 그대로 이어 붙이기만 합니다.
+const compose = () => ['work','like','effort','joy'].map(k=>S.a[k].trim()).filter(Boolean).map(t=>/[.!?~"'”’)]$/.test(t)?t:t+'.').join(' ');
+
+/* ================= 상태 ================= */
+const pick = o => { const k=Array.isArray(o)?o:Object.keys(o); return k[Math.floor(Math.random()*k.length)]; };
+const fresh = () => { const sex=pick(SEX); return {step:0,name:'',job:'',like:'',tab:'hair',q:0,text:'',edited:false,base:'',
+  hint:-1,a:{work:'',like:'',effort:'',joy:'',msg:''},
+  look:{sex,hair:pick(SEX[sex].hair),hairColor:pick(HAIRS.slice(0,3)),eyes:'round',mouth:'smile',deco:'none',glasses:'none',outfit:'tee',color:'#3f7fd1',hat:'none',prop:'none',bg:'future',near:true}}; };
+let S = fresh();
+try{ const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.look) S={...S,...o,a:{...S.a,...o.a},look:{...S.look,...o.look}}; }catch{}
+const keep = () => { try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch{} };
+const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const jobData = () => JOBS.find(j=>j.name===clean(S.job));
+
+/* ================= 화면 ================= */
+const STEPS = ['꿈 정하기','꾸미기','글쓰기','엽서 완성'];
+const ready = () => clean(S.name) && clean(S.job);
+function drawSteps(){
+  $('#steps').innerHTML = STEPS.map((t,i)=>`<li><button data-step="${i}" ${i===S.step?'aria-current="step"':''}>${i+1}. ${t}</button></li>`).join('');
+}
+function show(top=true){
+  drawSteps(); [viewDream,viewDress,viewWrite,viewDone][S.step](); keep();
+  if(top) scrollTo(0,0);
+}
+
+function viewDream(){
+  main.innerHTML = `<div class="dream">
+    <div><h2>20년 후인 ${YEAR}년, 나는 어떤 사람이 되어 있을까요?</h2><p class="lead">이름을 쓰고, 되고 싶은 모습을 골라 보세요.</p></div>
+    <div class="row2">
+      <label>이름<input class="field" id="name" maxlength="10" autocomplete="off" value="${esc(S.name)}" placeholder="이름을 써 주세요"></label>
+      <label>20년 후 나의 직업<input class="field" id="job" maxlength="14" autocomplete="off" value="${esc(S.job)}" placeholder="아래에서 고르거나 직접 써도 돼요"></label>
+    </div>
+    <div class="panel"><h3>무엇을 할 때 즐거운가요?</h3><p class="lead">아직 꿈을 못 정했다면 좋아하는 것부터 눌러 보세요.</p>
+      <div class="chips" id="likes" style="margin-top:10px"></div><div class="jobs" id="jobs"></div></div>
+    <div class="nav stick"><p class="status" id="missing" role="alert"></p><button class="btn go" id="next" data-step="1">캐릭터 꾸미러 가기</button></div></div>`;
+  drawJobs();
+  $('#name').oninput=e=>{S.name=e.target.value; dreamSync();};
+  $('#job').oninput=e=>{S.job=e.target.value; dreamSync();};
+  $('#job').onchange=()=>{const j=jobData(); if(j) wear(j); keep();};
+  dreamSync();
+}
+function drawJobs(){
+  $('#likes').innerHTML = [['','모두 보기'],...Object.entries(LIKES)].map(([k,v])=>`<button class="chip" data-like="${k}" aria-pressed="${S.like===k}">${v}</button>`).join('');
+  $('#jobs').innerHTML = JOBS.filter(j=>!S.like||j.likes.includes(S.like)).map(j=>`<button class="tile" data-job="${j.name}" aria-pressed="${clean(S.job)===j.name}">${svg('-60 -104 120 150',propArt(j.look[3]),'aria-hidden="true"')}${j.name}</button>`).join('');
+}
+function dreamSync(){
+  keep(); if(clean(S.name)) $('#name').classList.remove('need'); if(clean(S.job)) $('#job').classList.remove('need');
+  if(ready()) $('#missing').textContent='';
+  document.querySelectorAll('[data-job]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.job===clean(S.job)));
+}
+// 빠진 칸이 있으면 버튼을 잠그지 않고, 어디를 써야 하는지 알려 줍니다.
+function askMissing(){
+  if(S.step!==0){ S.step=0; show(); }
+  const noName=!clean(S.name), el=$(noName?'#name':'#job');
+  $('#missing').textContent = noName ? '이름을 먼저 써 주세요!' : '직업을 쓰거나 골라 주세요!';
+  el.classList.add('need'); el.scrollIntoView({block:'center'}); el.focus({preventScroll:true});
+}
+function wear(j){ const [outfit,color,hat,prop,bg]=j.look; Object.assign(S.look,{outfit,color,hat,prop,bg}); }
+
+const TABS = {
+  hair:['머리',[['hair','머리 모양',HAIR,'132 -16 136 196'],['hairColor','머리 색',HAIRS]]],
+  face:['얼굴',[['eyes','눈',EYES,'150 48 100 76'],['mouth','입',MOUTHS,'150 48 100 76'],['glasses','안경',GLASSES,'150 48 100 76'],['deco','얼굴 꾸미기',DECOS,'150 48 100 76']]],
+  outfit:['옷',[['outfit','옷',OUTFITS,'90 128 250 404'],['color','옷 색',COLORS]]],
+  hat:['모자',[['hat','모자',HATS,'114 -30 172 166']]],
+  prop:['손에 든 것',PROP_GROUPS.map(([title,keys])=>['prop',title,Object.fromEntries(keys.map(k=>[k,PROPS[k]])),''])],
+  bg:['배경',[['bg','배경',BGS,'']]]
+};
+const COLOR_KO = {hairColor:'머리 색',color:'옷 색'};
+function viewDress(){
+  main.innerHTML = `<div class="studio"><div class="stage"><div class="scene" id="scene" role="img" aria-label="내 캐릭터"></div>
+      <div class="chips"><button class="chip" data-act="near">${S.look.near?'전신 보기':'가까이 보기'}</button>${jobData()?`<button class="chip" data-act="jobwear">${esc(clean(S.job))} 옷 입기</button>`:''}</div></div>
+    <div><div class="panel"><div class="sexes" role="group" aria-label="캐릭터 성별">${Object.entries(SEX).map(([k,v])=>`<button class="chip" data-set="sex" data-val="${k}">${v.name}</button>`).join('')}</div><div class="tabs" role="tablist">${Object.entries(TABS).map(([k,[n]])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${n}</button>`).join('')}</div><div class="opts" id="opts"></div></div>
+    <div class="nav"><button class="btn" data-step="0">이전</button><button class="btn go" data-step="2">글 쓰러 가기</button></div></div></div>`;
+  drawLook();
+}
+function drawLook(){
+  $('#scene').innerHTML = scene(S.look);
+  document.querySelectorAll('[data-set=sex]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.val===S.look.sex));
+  const photo = S.tab!=='bg' ? '' : `<div class="photo"><button class="btn" data-act="photo">${bgPhoto?'다른 사진 고르기':'내 사진 넣기'}</button><input type="file" id="photo" accept="image/*" hidden><p class="lead" id="photoMsg" role="status">인터넷에서 내려받은 배경 사진을 태블릿에서 골라요. 가로로 긴 사진이 잘 어울려요.</p></div>`;
+  $('#opts').innerHTML = photo + TABS[S.tab][1].map(([key,title,set,box])=>{
+    const head = TABS[S.tab][1].length>1 ? `<h3>${title}</h3>` : '';
+    if(Array.isArray(set)) return head+`<div class="swatches">${set.map((c,i)=>`<button class="sw" style="background:${c}" data-set="${key}" data-val="${c}" aria-label="${COLOR_KO[key]} ${i+1}" aria-pressed="${S.look[key]===c}"></button>`).join('')}</div>`;
+    return head+`<div class="grid">${key==='bg'&&bgPhoto?`<button class="tile" data-set="bg" data-val="photo" aria-pressed="${S.look.bg==='photo'}"><img src="${bgPhoto}" alt="">내 사진</button>`:''}${Object.entries(set).map(([k,v])=>{
+      const pic = key==='bg' ? svg('0 0 800 600',v[1]()) : key==='prop' ? svg('-60 -104 120 150',propArt(k)) : svg(box,person({...S.look,prop:'none',[key]:k,...(key==='hair'?{hat:'none'}:{})}));
+      return `<button class="tile" data-set="${key}" data-val="${k}" aria-pressed="${S.look[key]===k}">${pic}${v[0]}</button>`;}).join('')}</div>`;
+  }).join('');
+}
+
+function viewWrite(){
+  if(S.q>=QUESTIONS.length) return viewReview();
+  const Q=QUESTIONS[S.q], j=jobData(), max=Q.k==='msg'?40:95, open=S.hint===S.q;
+  main.innerHTML = `<div class="write"><div class="panel">
+      <p class="qnum">질문 ${S.q+1} / ${QUESTIONS.length}</p><h2>${Q.q}</h2>
+      <ul class="think">${Q.think.map(t=>`<li>${t}</li>`).join('')}</ul>
+      <textarea class="field answer" id="answer" data-k="${Q.k}" maxlength="${max}" aria-label="${Q.q}" placeholder="떠오르는 생각을 한두 문장으로 써 보세요.">${esc(S.a[Q.k])}</textarea>
+      <p class="count" id="count"></p>
+      <button class="chip" data-act="hint" aria-expanded="${open}">${open?'힌트 접기':'힌트 보기'}</button>
+      ${open?`<div class="hint"><h3>첫머리: 이렇게 시작해 볼까요?</h3><div class="chips">${Q.start.map(t=>`<button class="chip" data-put="${t}">${t.trim()} …</button>`).join('')}</div></div>
+      <div class="hint"><h3>낱말: 골라서 나만의 문장을 만들어 보세요.</h3><div class="chips">${Q.words(j).map(t=>`<button class="chip word" data-put="${esc(t)}">${t}</button>`).join('')}</div></div>`:''}
+      <div class="nav"><button class="btn" data-act="qprev">이전</button><button class="btn go" data-act="qnext">${S.q===QUESTIONS.length-1?'내 글 읽어 보기':'다음 질문'}</button></div>
+    </div><aside class="sofar"><h3>지금까지 쓴 글</h3><p id="sofar"></p></aside></div>`;
+  const t=$('#answer');
+  t.oninput=()=>{ S.a[Q.k]=t.value; writeSync(); };
+  writeSync();
+}
+function writeSync(){
+  const t=$('#answer'), all=compose(), msg=S.a.msg.trim();
+  $('#count').textContent=`${t.value.length} / ${t.maxLength}자`;
+  $('#sofar').textContent = (all+(msg?`\n\n나에게 한마디: ${msg}`:'')).trim() || '여기에 내가 쓴 문장이 차곡차곡 모여요.';
+  $('#sofar').classList.toggle('none',!all&&!msg);
+  keep();
+}
+// 커서가 있던 자리에 힌트를 넣습니다.
+function put(t,text){
+  const a=t.selectionStart, b=t.selectionEnd, before=t.value.slice(0,a), gap=before&&!/\s$/.test(before)?' ':'';
+  const v=before+gap+text+t.value.slice(b);
+  if(v.length>t.maxLength) return;
+  t.value=v; const at=(before+gap+text).length; t.focus(); t.setSelectionRange(at,at); t.dispatchEvent(new Event('input'));
+}
+function viewReview(){
+  const made=compose();
+  if(!S.edited){ S.text=made; S.base=made; }
+  const changed = S.edited && S.base!==made;
+  main.innerHTML = `<div class="write"><div class="panel"><h2>내 글을 소리 내어 읽어 보세요</h2><p class="lead">어색한 곳은 고치고, 더 쓰고 싶은 말은 이어서 쓰세요.</p>
+      ${changed?`<div class="note">질문에 쓴 답이 바뀌었어요. 새 답으로 글을 다시 만들면 직접 고친 내용은 사라져요.<br><button class="btn" data-act="remake">새 답으로 다시 만들기</button></div>`:''}
+      <textarea class="field" id="text" maxlength="${TEXT_MAX}" aria-label="내 글" placeholder="아직 쓴 글이 없어요. 여기에 바로 써도 좋아요.">${esc(S.text)}</textarea><p class="count" id="count"></p>
+      <div class="hint"><h3>더 쓰고 싶다면 이렇게 시작해 보세요.</h3><div class="chips">${MORE.map(m=>`<button class="chip" data-more="${m}">${m.trim()}…</button>`).join('')}</div></div>
+      <div class="nav"><button class="btn" data-act="qprev">이전</button><button class="btn go" data-step="3">엽서 만들기</button></div>
+    </div><div class="stage"><div class="scene" role="img" aria-label="내 캐릭터">${scene(S.look)}</div></div></div>`;
+  const t=$('#text'), n=()=>$('#count').textContent=`${t.value.length} / ${TEXT_MAX}자`;
+  t.oninput=()=>{S.text=t.value; S.edited=true; n(); keep();}; n();
+}
+
+/* ================= 엽서 그리기 ================= */
+function wrap(ctx,text,width){
+  const lines=[];
+  for(const para of text.split('\n')){
+    let line='';
+    for(let word of para.split(/ +/).filter(Boolean)){
+      const t=line?line+' '+word:word;
+      if(ctx.measureText(t).width<=width){ line=t; continue; }
+      if(line) lines.push(line); line='';
+      for(const ch of word){ if(ctx.measureText(line+ch).width>width){ lines.push(line); line=''; } line+=ch; }
+    }
+    lines.push(line);
+  }
+  while(lines.length && !lines[lines.length-1]) lines.pop();
+  return lines;
+}
+const later = ms => new Promise(r=>setTimeout(r,ms));
+const HF="'Jua','Malgun Gothic','Apple SD Gothic Neo',sans-serif", BF="'Gowun Dodum','Malgun Gothic','Apple SD Gothic Neo',sans-serif";
+async function makeCard(){
+  const text=(S.text||compose()).trim(), name=clean(S.name), job=clean(S.job), msg=S.a.msg.trim();
+  // 글자마다 글꼴 조각이 나뉘어 있어서, 실제 글자로 미리 불러옵니다. 인터넷이 느리면 기본 글꼴로 진행해요.
+  await Promise.race([Promise.all([document.fonts.load("40px 'Gowun Dodum'",text+msg+'지금의 나에게미래 우편').catch(()=>{}),document.fonts.load("40px 'Jua'",`20년 후의 나, ${job} ${name}${YEAR}`).catch(()=>{})]),later(4000)]);
+  const load=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=src; });
+  const usePhoto=S.look.bg==='photo'&&bgPhoto;
+  const photo=usePhoto?await load(bgPhoto):null;
+  const img=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg('0 0 800 600',(usePhoto?'':backdrop(S.look))+figure(S.look),'width="1120" height="840"')));
+
+  const W=1200, E=40, SH=840, c=document.createElement('canvas'); let x=c.getContext('2d');
+  x.font=`42px ${BF}`; const lines=wrap(x,text,W-2*E-120), LH=72;
+  const bodyTop=E+SH+170; c.width=W; c.height=Math.max(1600,bodyTop+lines.length*LH+E+50);
+  x=c.getContext('2d'); const H=c.height;
+  // 항공 우편 줄무늬 테두리
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  x.save(); x.lineWidth=28; for(let i=-H,n=0;i<W+H;i+=56,n++){ x.strokeStyle=n%2?'#1f6fb2':'#d93f35'; x.beginPath(); x.moveTo(i,H+20); x.lineTo(i+H*.6,-20); x.stroke(); } x.restore();
+  x.fillStyle='#fff'; x.fillRect(E-14,E-14,W-2*E+28,H-2*E+28);
+  if(photo) x.drawImage(photo,E,E,W-2*E,SH);
+  x.drawImage(img,E,E,W-2*E,SH);
+
+  // 우표
+  const sx=W-E-196, sy=E+30, sw=160, sh=190;
+  x.fillStyle='#fff'; x.fillRect(sx,sy,sw,sh);
+  x.save(); x.globalCompositeOperation='source-over'; x.fillStyle='#fff';
+  for(let i=0;i<=10;i++){ for(const yy of [sy,sy+sh]){ x.beginPath(); x.arc(sx+i*16,yy,5.500,0,7); x.fill(); } }
+  for(let i=0;i<=12;i++){ for(const xx of [sx,sx+sw]){ x.beginPath(); x.arc(xx,sy+i*sh/12,5.500,0,7); x.fill(); } }
+  x.restore();
+  x.fillStyle='#d93f35'; x.fillRect(sx+13,sy+13,sw-26,sh-26);
+  x.textAlign='center'; x.fillStyle='#fff'; x.font=`52px ${HF}`; x.fillText(YEAR,sx+sw/2,sy+92); x.font=`25px ${HF}`; x.fillText('미래 우편',sx+sw/2,sy+134);
+
+  // 말풍선
+  if(msg){
+    x.textAlign='left'; x.font=`34px ${BF}`; const ml=wrap(x,msg,310), bw=370, bh=76+ml.length*46, bx=E+26, by=E+30;
+    x.fillStyle='#fff'; x.strokeStyle='#17324d'; x.lineWidth=4; x.lineJoin='round';
+    const r=26; x.beginPath(); x.moveTo(bx+r,by); x.arcTo(bx+bw,by,bx+bw,by+bh,r); x.lineTo(bx+bw,by+bh*.45); x.lineTo(bx+bw+42,by+bh*.45+44); x.lineTo(bx+bw,by+bh*.45+36);
+    x.arcTo(bx+bw,by+bh,bx,by+bh,r); x.arcTo(bx,by+bh,bx,by,r); x.arcTo(bx,by,bx+bw,by,r); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle='#b8322a'; x.font=`27px ${BF}`; x.fillText('지금의 나에게',bx+28,by+44);
+    x.fillStyle='#17324d'; x.font=`34px ${BF}`; ml.forEach((l,i)=>x.fillText(l,bx+28,by+90+i*46));
+  }
+  // 제목과 글
+  x.textAlign='left'; x.fillStyle='#17324d'; const title=`20년 후의 나, ${job} ${name}`; let fs=62; do{ x.font=`${fs}px ${HF}`; fs-=2; }while(x.measureText(title).width>W-2*E-120&&fs>30);
+  x.fillText(title,E+60,E+SH+88);
+  x.font=`42px ${BF}`; x.strokeStyle='#c9dbe5'; x.lineWidth=2;
+  const rows=Math.max(lines.length,Math.floor((H-E-40-bodyTop)/LH));
+  for(let i=0;i<rows;i++){ const y=bodyTop+i*LH; x.beginPath(); x.moveTo(E+60,y+18); x.lineTo(W-E-60,y+18); x.stroke(); if(lines[i]) x.fillText(lines[i],E+60,y); }
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('이미지 변환 실패')),'image/png'));
+}
+
+/* ================= 내 사진 배경 ================= */
+// 사진은 이 기기 안에서만 처리하고, 엽서 크기(4:3)에 맞게 줄여서 저장합니다.
+async function loadPhoto(f){
+  const url=URL.createObjectURL(f), msg=$('#photoMsg');
+  if(msg) msg.textContent='사진을 넣고 있어요…';
+  try{
+    const img=new Image(); await new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; img.src=url; });
+    const w=img.naturalWidth, h=img.naturalHeight, k=Math.max(1120/w,840/h), c=document.createElement('canvas');
+    c.width=1120; c.height=840; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,1120,840);
+    x.drawImage(img,(1120-w*k)/2,(840-h*k)/2,w*k,h*k);
+    bgPhoto=c.toDataURL('image/jpeg',.85); S.look.bg='photo';
+    try{ localStorage.setItem(BGKEY,bgPhoto); }catch{}
+    keep(); if(S.step===1) drawLook();
+  }catch(e){ console.error(e); const m=$('#photoMsg'); if(m) m.textContent='이 사진은 열 수 없어요. 다른 사진을 골라 주세요. (JPG나 PNG 사진이 좋아요)'; }
+  finally{ URL.revokeObjectURL(url); }
+}
+document.addEventListener('change',e=>{ if(e.target.id==='photo' && e.target.files[0]){ loadPhoto(e.target.files[0]); e.target.value=''; } });
+
+/* ================= 저장 ================= */
+const isApple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+let file=null, fileUrl='', job4=0;
+const canShare = () => { try{ return !!(file && navigator.canShare && navigator.canShare({files:[file]})); }catch{ return false; } };
+async function viewDone(){
+  if(!S.edited) S.text=S.base=compose();
+  main.innerHTML = `<div class="done"><div class="card" id="card"><p class="lead">엽서를 만들고 있어요…</p></div><div>
+      <h2>${esc(clean(S.name))}의 엽서가 도착했어요!</h2><p class="lead">내용을 확인하고 저장해 주세요.</p>
+      <button class="btn go" data-act="save" id="save" disabled>갤러리에 저장</button><button class="btn sub" data-act="share" id="share" hidden>다른 앱으로 보내기</button>
+      <p class="status" id="status" role="status"></p>
+      <ol class="how"><li>${isApple?'저장을 누르고 <b>이미지 저장</b>을 고르면 사진 앱에 들어가요.':'저장을 누르면 갤러리의 <b>다운로드(Download)</b> 앨범에 들어가요.'}</li><li>패들렛을 열고 <b>+</b> 버튼을 눌러요.</li><li>사진 올리기에서 방금 저장한 엽서를 골라요.</li></ol>
+      <div class="nav"><button class="btn" data-step="1">다시 꾸미기</button><button class="btn" data-step="2">글 고치기</button></div></div></div>`;
+  const me=++job4;
+  try{
+    const blob=await makeCard(); if(me!==job4||S.step!==3) return;
+    const d=new Date(), n=v=>String(v).padStart(2,'0');
+    file=new File([blob],`20년후의나_${clean(S.name).replace(/[\\/:*?"<>|\s]/g,'')}_${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}.png`,{type:'image/png'});
+    if(fileUrl) URL.revokeObjectURL(fileUrl); fileUrl=URL.createObjectURL(blob);
+    $('#card').innerHTML=`<img src="${fileUrl}" alt="완성된 엽서: ${esc(S.text)}">`;
+    $('#save').disabled=false; $('#share').hidden=isApple||!canShare();
+  }catch(e){ console.error(e); if(me===job4&&S.step===3) $('#card').innerHTML='<p class="note">엽서를 만들지 못했어요. 위의 "글쓰기"를 눌렀다가 다시 "엽서 완성"으로 와 주세요.</p>'; }
+}
+const say = t => { const s=$('#status'); if(s) s.textContent=t; };
+async function share(done){
+  try{ await navigator.share({files:[file]}); say(done); }
+  catch(e){ if(e.name==='AbortError') say('저장하지 않고 닫았어요. 다시 누르면 저장할 수 있어요.'); else { console.error(e); download(); } }
+}
+function download(){
+  const a=document.createElement('a'); a.href=fileUrl; a.download=file.name; document.body.append(a); a.click(); a.remove();
+  say(isApple?'내려받기를 시작했어요. 사진 앱에 없으면 엽서를 길게 눌러 "사진 앱에 저장"을 골라 주세요.':'저장했어요! 갤러리에서 엽서를 찾아보세요. 안 보이면 엽서를 길게 눌러 저장해 주세요.');
+}
+
+/* ================= 누르기 ================= */
+function restoreFocus(sel){ document.querySelector(sel)?.focus({preventScroll:true}); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return; const d=b.dataset;
+  if(d.step!==undefined){ if(+d.step && !ready()) return askMissing(); if(+d.step===2 && S.step===3) S.q=QUESTIONS.length; S.step=+d.step; return show(); }
+  if(d.like!==undefined){ S.like=d.like; drawJobs(); keep(); return restoreFocus(`[data-like="${d.like}"]`); }
+  if(d.job){ S.job=d.job; $('#job').value=d.job; wear(jobData()); return dreamSync(); }
+  if(d.tab){ S.tab=d.tab; viewDress(); keep(); return restoreFocus(`[data-tab="${d.tab}"]`); }
+  if(d.set){ if(d.set==='hair') S.hairPicked=true;
+    // 머리 모양을 직접 고른 적이 없을 때만 어울리는 머리로 바꿔 줍니다.
+    if(d.set==='sex' && d.val!==S.look.sex && !S.hairPicked) S.look.hair=pick(SEX[d.val].hair);
+    S.look[d.set]=d.val; drawLook(); keep(); return restoreFocus(`[data-set="${d.set}"][data-val="${d.val}"]`); }
+  if(d.put){ put($('#answer'),d.put); return; }
+  if(d.more){ const t=$('#text'); const v=(t.value.trimEnd()+' '+d.more).trimStart(); if(v.length>TEXT_MAX) return; t.value=v; t.dispatchEvent(new Event('input')); t.focus(); t.setSelectionRange(v.length,v.length); return; }
+  switch(d.act){
+    case 'jobwear': wear(jobData()); drawLook(); keep(); break;
+    case 'hint': S.hint = S.hint===S.q ? -1 : S.q; viewWrite(); keep(); restoreFocus('[data-act=hint]'); break;
+    case 'near': S.look.near=!S.look.near; viewDress(); keep(); restoreFocus('[data-act=near]'); break;
+    case 'photo': $('#photo').click(); break;
+    case 'qprev': if(S.q>0) S.q--; else S.step=1; show(); break;
+    case 'qnext': S.q++; show(); break;
+    case 'remake': S.edited=false; show(); break;
+    case 'reset': if(confirm('이름, 캐릭터, 글을 모두 지우고 처음부터 할까요?')){ S=fresh(); bgPhoto=''; try{ localStorage.removeItem(BGKEY); }catch{} show(); } break;
+    case 'save': if(isApple&&canShare()) share('"이미지 저장"을 골랐다면 사진 앱에서 엽서를 볼 수 있어요.'); else download(); break;
+    case 'share': share('보냈어요!'); break;
+  }
+});
+if(/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV/i.test(navigator.userAgent)) $('#warn').innerHTML='<p class="warn">이 화면에서는 저장이 안 될 수 있어요. 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.</p>';
+if(S.step&&!ready()) S.step=0;
+show();
+</script>
+</body>
+</html>
