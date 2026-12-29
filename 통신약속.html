@@ -75,7 +75,10 @@ textarea.in{resize:vertical;min-height:104px;line-height:1.6}
 .screen{background:#f6faf9;border-radius:15px;min-height:200px;padding:14px;position:relative;overflow:hidden}
 .starfield{height:230px;touch-action:none;user-select:none;-webkit-user-select:none;background:#1e3a5f}
 .star{position:absolute;width:68px;height:68px;border:0;background:none;font-size:46px;line-height:1;padding:0}
-.hud{position:absolute;left:14px;top:8px;color:#fff;font-weight:800;pointer-events:none}
+.tb{position:absolute;left:0;right:0;top:0;height:7px;background:rgba(255,255,255,.18);pointer-events:none}.tb i{display:block;height:100%;width:100%;background:var(--sun)}.tb i.hurry{background:#ff6b4a}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:92px;font-weight:800;color:var(--sun);pointer-events:none}
+.hud{position:absolute;left:14px;top:10px;color:#fff;font-weight:800;pointer-events:none}
+.hud.time{left:auto;right:14px}
 .opts{display:grid;gap:10px}
 .opts.two{grid-template-columns:1fr 1fr}
 .opt{min-height:56px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:11px 16px;text-align:left;font-weight:700}
@@ -161,28 +164,73 @@ const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t
 const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
 /* ───────── 그림 ───────── */
-function kid(x, y, s, o = {}) {
-  const { hair = "#3b2a20", shirt = "#ef6f4c", mood = "smile", long = false, phone = false } = o;
+const SK = "#f7d0b0", SKD = "#e3a984", LN = "#5b3527";
+function face(mood, adult, phone) {
+  const g = phone && mood !== "shock" ? 1.5 : 0, k = adult ? .86 : 1;
+  const eye = (x, open = 4.6, iris = 3.5) => `<ellipse cx="${x}" cy="1" rx="5.8" ry="${open}" fill="#fff"/><circle cx="${x}" cy="${1 + g}" r="${iris}" fill="#5a3420"/><circle cx="${x}" cy="${1 + g}" r="${iris * .55}" fill="#1b100b"/><circle cx="${x + 1.2}" cy="${g - .4}" r="1.1" fill="#fff"/><path d="M${x - 6.2} ${1.6 - open * .3}Q${x} ${-open - .2} ${x + 6.2} ${1.6 - open * .3}" fill="none" stroke="#2c1a13" stroke-width="1.9" stroke-linecap="round"/>`;
+  const lid = (x, y) => `<path d="M${x - 6.2} -5H${x + 6.2}V${y}Q${x} ${y + 1.6} ${x - 6.2} ${y}Z" fill="${SK}"/><path d="M${x - 6} ${y}Q${x} ${y + 1.8} ${x + 6} ${y}" fill="none" stroke="#2c1a13" stroke-width="1.8" stroke-linecap="round"/>`;
+  const both = f => f(-10.5) + f(10.5);
   const eyes = {
-    smile: `<circle cx="-9" cy="2" r="3"/><circle cx="9" cy="2" r="3"/>`,
-    meh: `<circle cx="-9" cy="2" r="3"/><circle cx="9" cy="2" r="3"/>`,
-    angry: `<circle cx="-9" cy="3" r="3"/><circle cx="9" cy="3" r="3"/><path d="M-15 -6L-5 -2M15 -6L5 -2" stroke="#222" stroke-width="3" stroke-linecap="round"/>`,
-    sad: `<circle cx="-9" cy="2" r="3"/><circle cx="9" cy="2" r="3"/><path d="M12 7q5 8 0 11q-5-3 0-11" fill="#4aa8d8"/>`,
-    shock: `<circle cx="-9" cy="1" r="5.5" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="9" cy="1" r="5.5" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="-9" cy="1" r="2"/><circle cx="9" cy="1" r="2"/>`,
-    tired: `<circle cx="-9" cy="2" r="6" fill="#ffd9d2" stroke="#d9482b" stroke-width="1.5"/><circle cx="9" cy="2" r="6" fill="#ffd9d2" stroke="#d9482b" stroke-width="1.5"/><circle cx="-9" cy="3" r="2.4"/><circle cx="9" cy="3" r="2.4"/><path d="M-15 11q6 4 12 0M3 11q6 4 12 0" stroke="#9a7a8a" stroke-width="2" fill="none"/>`,
-    sleep: `<path d="M-14 2q5 5 10 0M4 2q5 5 10 0" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+    smile: () => both(x => eye(x)), meh: () => both(x => eye(x, 4) + lid(x, -1)), angry: () => both(x => eye(x, 4.2) + lid(x, -1.4)),
+    sad: () => both(x => eye(x, 4.6, 3.8)) + `<path d="M14 7C18 13 18 17 14.500 17C11 17 11 13 14 7Z" fill="#7cc4ea" stroke="#4a9bc9" stroke-width=".7"/><path d="M-13 7q-1 4 0 7" stroke="#7cc4ea" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+    shock: () => both(x => eye(x, 6.4, 2.7)),
+    tired: () => both(x => `${eye(x, 4.4)}<g stroke="#d6483a" stroke-width=".7" fill="none"><path d="M${x - 5.400} 1l2 .8M${x - 4.800} 3l1.800-.4M${x + 5.400} 1l-2 .8M${x + 4.800} 3l-1.800-.4"/></g>${lid(x, .2)}<path d="M${x - 5} 7.500Q${x} 11 ${x + 5} 7.500" stroke="#9b7189" stroke-width="2" fill="none" opacity=".75" stroke-linecap="round"/>`),
+    sleep: () => both(x => `<path d="M${x - 5.500} 1Q${x} 5 ${x + 5.500} 1M${x - 3} 3l-1 2M${x} 3.500v2M${x + 3} 3l1 2" stroke="#2c1a13" stroke-width="1.6" fill="none" stroke-linecap="round"/>`)
+  }[mood]();
+  const brow = { smile: "M-16-7.500Q-11-12.500-5.500-11M16-7.500Q11-12.500 5.500-11", meh: "M-16-7.500L-5-7M16-7.500L5-7", angry: "M-16-9.500Q-10-8-4.500-4M16-9.500Q10-8 4.500-4", sad: "M-16-6Q-10-8-5-11.500M16-6Q10-8 5-11.500", shock: "M-16-11Q-11-15-5-12.500M16-11Q11-15 5-12.500", tired: "M-16-6Q-10-7-5-8.500M16-6Q10-7 5-8.500", sleep: "M-16-6Q-11-8.500-5-7M16-6Q11-8.500 5-7" }[mood];
+  const curve = d => `<path d="${d}" fill="none" stroke="#a34a42" stroke-width="2.1" stroke-linecap="round"/>`;
+  const mouth = {
+    smile: `<path d="M-8 15.500Q0 18.500 8 15.500Q5.500 23 0 23Q-5.500 23-8 15.500Z" fill="#93333a"/><path d="M-6.500 16.400Q0 18.600 6.500 16.400L5.500 18.800Q0 20.300-5.500 18.800Z" fill="#fff"/>`,
+    meh: curve("M-5.500 18.500Q0 17.500 5.500 18.500"), angry: curve("M-6.500 20.500Q0 15.500 6.500 20.500") + `<path d="M-1.500-6v3M1.500-6v3" stroke="${SKD}" stroke-width="1.200"/>`,
+    sad: curve("M-6 20.500Q-2 16.500 0 17.500Q2 16.500 6 20.500"), shock: `<ellipse cy="19" rx="4.500" ry="5.500" fill="#7d2830"/><path d="M-3 22Q0 19.500 3 22Q0 25-3 22Z" fill="#d9747a"/>`,
+    tired: curve("M-5 19.500Q1 17 5 19"), sleep: curve("M-3.500 17.500Q0 19.500 3.500 17.500")
   }[mood];
-  const mouth = { smile: "M-8 12q8 8 16 0", meh: "M-6 15h12", angry: "M-7 17q7-7 14 0", sad: "M-7 17q7-7 14 0", shock: "M-4 15a4 5 0 1 0 8 0a4 5 0 1 0-8 0", tired: "M-6 17q6-4 12 0", sleep: "M-4 14q4 3 8 0" }[mood];
-  return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${long ? `<path d="M-29 0C-32 -38 32 -38 29 0L31 34H-31Z" fill="${hair}"/>` : ""}
-    <path d="M-32 78V50Q-32 28 0 28Q32 28 32 50V78Z" fill="${shirt}"/>
-    <rect x="-7" y="20" width="14" height="14" fill="#f1c29b"/><circle r="26" fill="#ffd9b5"/>
-    <path d="M-27 1C-31 -36 31 -36 27 1C22 -11 8 -13 -8 -13C-16 -12 -22 -8 -27 1Z" fill="${hair}"/>
-    <g fill="#222">${eyes}</g><path d="${mouth}" stroke="#8a3324" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-    ${phone ? `<rect x="-13" y="42" width="26" height="38" rx="4" fill="#16262b"/><circle cx="0" cy="49" r="2" fill="#7fa"/><circle cx="-15" cy="60" r="7" fill="#ffd9b5"/><circle cx="15" cy="60" r="7" fill="#ffd9b5"/>` : ""}
-  </g>`;
+  return `<g transform="scale(${k} 1)">${eyes}</g><path d="${brow}" fill="none" stroke="#38231a" stroke-width="${adult ? 2.6 : 1.9}" stroke-linecap="round"/>
+    <path d="M-1 5Q-4 ${adult ? 12 : 11}-1.500 12Q1 13 3 11.500" fill="none" stroke="${SKD}" stroke-width="1.8" stroke-linecap="round"/>
+    <g fill="#ee8f7c" opacity="${mood === "angry" ? .55 : .3}"><ellipse cx="-16.500" cy="11" rx="5" ry="3.200"/><ellipse cx="16.500" cy="11" rx="5" ry="3.200"/></g>${mouth}`;
 }
-const HARU = { shirt: "#ef6f4c" }, BORI = { shirt: "#5aa469", hair: "#6b3f22", long: true };
+const HAIR = {
+  short: ["", "M-27 3C-32-18-24-37-5-37C5-42 25-36 28-18C30-10 28-3 26 3C25-4 23-9 20-13L15-7L11-15L4-8L-1-16L-9-8L-13-14C-19-11-23-6-24 3Z", "M-18-24Q-12-32-2-32M4-34Q15-33 21-22M-8-19Q-6-26 2-28"],
+  long: ["M-28-5C-34-42 34-42 28-5C30 18 35 34 33 49Q24 53 17 47H-17Q-24 53-33 49C-35 34-30 18-28-5Z", "M-27 6C-31-22-22-37 0-37C22-37 31-22 27 6C25-7 18-16 3-24C-3-15-18-9-24-4Z", "M-20-15Q-13-29-1-31M8-30Q19-24 23-11M-30 18Q-32 32-29 43M30 18Q32 32 29 43"],
+  parted: ["", "M-26 0C-32-29-15-38 3-36C23-37 31-22 26 1L22-10C15-18 3-20-9-21C-13-16-20-14-23-9Z", "M-10-23Q-2-32 11-31M-8-21Q8-28 20-20"],
+  elder: ["", "M-26 3C-36-2-33-15-28-17C-31-29-20-35-14-33C-8-42 6-41 10-35C20-37 29-29 27-19C34-14 33-2 26 3C25-7 21-14 14-17C5-22-7-21-14-17C-21-13-25-7-26 3Z", "M-24-19q4-7 10-5M-9-29q7-6 12 0M10-28q8-2 10 6"],
+  baby: ["", "M-25-5C-26-29-12-35 0-34C15-35 26-25 25-5C20-18 11-23 2-23Q-1-18-6-19Q-4-22-5-24C-14-22-21-16-25-5Z", "M0-34q-3-6 2-8M2-34q3-5 7-4"]
+};
+function kid(x, y, s, o = {}) {
+  const { hair = "#38241b", shirt = "#ef6f4c", mood = "smile", long = false, phone = false, style = long ? "long" : "short", wear = "hoodie", adult = false, glasses = false, full = false, bag = false } = o;
+  const H = HAIR[style], end = full ? 100 : 140;
+  const wearing = {
+    hoodie: `<path d="M-20 41Q-22 31-11 30Q0 47 11 30Q22 31 20 41Q12 56 0 57Q-12 56-20 41Z" fill="${shirt}"/><path d="M-20 41Q-22 31-11 30Q0 47 11 30Q22 31 20 41Q12 56 0 57Q-12 56-20 41Z" fill="#000" opacity=".15"/><path d="M-6 53v14M6 53v12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+    stripe: `<path d="M-12 35Q0 49 12 35" fill="none" stroke="#fff" stroke-width="3.500"/><path d="M-32 62Q0 69 32 62M-29 77Q0 84 29 77M-29 92Q0 99 29 92" fill="none" stroke="#fff" stroke-width="5" opacity=".75"/>`,
+    tie: `<path d="M-13 33L0 46L13 33L18 41L7 55L0 46L-7 55L-18 41Z" fill="#fff"/><path d="M-4 47H4L3 53L6 86L0 93L-6 86L-3 53Z" fill="#26476f"/>`,
+    coat: `<path d="M-12 35L0 60L12 35L8 140H-8Z" fill="#fff"/><path d="M-13 34L-24 48L-15 53L-3 90L0 60ZM13 34L24 48L15 53L3 90L0 60Z" fill="${shirt}" stroke="#000" stroke-opacity=".25" stroke-width="1.500"/>`,
+    knit: `<path d="M-12 34Q0 50 12 34L9 140H-9Z" fill="#f3ead9"/><path d="M-13 34Q-9 55-9 140M13 34Q9 55 9 140" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/><g fill="#fff"><circle cx="13" cy="68" r="2"/><circle cx="13" cy="86" r="2"/></g>`,
+    baby: `<path d="M-14 36Q-13 52 0 52Q13 52 14 36Z" fill="#fff" stroke="#e4b9c0" stroke-width="1.500"/><path d="M-3 44q3-4 6 0q-1 3-3 4q-2-1-3-4" fill="#e8798a"/>`
+  }[wear];
+  const arm = d => `<path d="${d}" fill="none" stroke="${shirt}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const hand = m => `<g transform="scale(${m} 1)"><path d="M19 58Q10 57 9 62Q8 72 13 76Q21 77 23 69Z" fill="${SK}" stroke="${SKD}" stroke-width="1"/><path d="M9 62h7M8.500 66.500h7M9.500 71h6" stroke="${SKD}" stroke-width="1.200" stroke-linecap="round"/></g>`;
+  const arms = phone ? `${arm("M-33 58Q-46 86-36 93L-22 72")}${arm("M33 58Q46 86 36 93L22 72")}<rect x="-12" y="42" width="24" height="39" rx="4" fill="#26343b" stroke="#0d171b"/><rect x="-9" y="45" width="8" height="10" rx="2.500" fill="#10191d"/><circle cx="-5" cy="48" r="1.700" fill="#6d8791"/><circle cx="-5" cy="52" r="1.700" fill="#6d8791"/>${hand(-1)}${hand(1)}`
+    : full ? arm("M-33 58L-39 92") + arm("M33 58L39 92") + `<circle cx="-40" cy="103" r="6.500" fill="${SK}"/><circle cx="40" cy="103" r="6.500" fill="${SK}"/>`
+    : `<path d="M-28 70Q-31 100-29 140M28 70Q31 100 29 140" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2"/>`;
+  const legs = full ? `<path d="M-25 96H25L27 140L24 178H7L1 118L-9 172H-26Z" fill="#35506b"/><path d="M-26 168H-8V178Q-8 184-14 184H-33Q-34 176-26 174ZM7 174H25V180Q34 182 33 190H7Z" fill="#f4f4f1" stroke="#7b8790" stroke-width="1.500"/>` : "";
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    ${H[0] ? `<path d="${H[0]}" fill="${hair}"/><path d="${H[0]}" fill="#000" opacity=".18"/>` : ""}
+    ${bag ? `<rect x="-35" y="36" width="70" height="58" rx="15" fill="#2d5f8b"/>` : ""}${legs}
+    <path d="M-43 ${end}C-44 60-41 45-13 36H13C41 45 44 60 43 ${end}Z" fill="${shirt}"/>
+    <path d="M-9 20V36Q0 45 9 36V20Z" fill="${SK}"/><path d="M-9 25Q0 35 9 25V31Q0 39-9 31Z" fill="${SKD}"/>${wearing}
+    ${bag ? `<path d="M-25 41Q-27 60-25 84M25 41Q27 60 25 84" fill="none" stroke="#234b6e" stroke-width="7"/>` : ""}
+    <g fill="${SK}" stroke="${SKD}"><ellipse cx="-26" cy="4" rx="4.500" ry="6.500"/><ellipse cx="26" cy="4" rx="4.500" ry="6.500"/></g>
+    <path d="M-26-5C-27 14-15 ${adult ? 33 : 30} 0 ${adult ? 33 : 30}C15 ${adult ? 33 : 30} 27 14 26-5C25-32-25-32-26-5Z" fill="${SK}"/>
+    ${face(mood, adult, phone)}
+    ${style === "elder" ? `<path d="M-22 14q3 4 6 4M22 14q-3 4-6 4M-10-14q10-3 20 0M-11 15q-3 4-2 7M11 15q3 4 2 7" fill="none" stroke="${SKD}" stroke-width="1.300"/>` : ""}
+    <path d="${H[1]}" fill="${hair}"/><path d="${H[2]}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
+    ${glasses ? `<g fill="#fff" fill-opacity=".12" stroke="#4a4a50" stroke-width="1.700"><rect x="-18" y="-5" width="15.500" height="12.500" rx="5"/><rect x="2.500" y="-5" width="15.500" height="12.500" rx="5"/><path d="M-2.500 0h5M-18-1h-7M18-1h7"/></g>` : ""}
+    ${arms}</g>`;
+}
+const DOG = `<g fill="#c98a4b"><path d="M92 28Q112 14 106 2" fill="none" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><rect x="26" y="24" width="70" height="28" rx="14"/><path d="M36 44l-6 28h9l8-24zM48 46l5 26h9l-3-26zM78 44l-5 28h9l8-26zM86 40l9 31h9l-6-34z"/><path d="M44 30Q44 2 22 2Q8 4 6 14L-8 20Q-9 29 2 30L18 32Q28 46 44 40Z"/></g><path d="M24 4Q40 2 39 24Q32 30 27 20Z" fill="#7d4e26"/><circle cx="13" cy="13" r="2.500" fill="#1b100b"/><ellipse cx="-7" cy="21" rx="4" ry="3" fill="#1b100b"/><path d="M27 37Q35 44 45 38" stroke="#d23b30" stroke-width="5" fill="none"/>`;
+const BIKE = `<g fill="none" stroke="#222f35" stroke-width="5"><circle cx="16" cy="62" r="24"/><circle cx="104" cy="62" r="24"/></g><path d="M16 62L34 22L62 62L88 26H38M62 62H104L86 22M34 22L30 10H20" fill="none" stroke="#d23b30" stroke-width="5" stroke-linejoin="round"/><path d="M84 16L56 32L62 62" fill="none" stroke="#35506b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 66h17" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M86 18Q86-16 66-26" fill="none" stroke="#3d8f6b" stroke-width="22" stroke-linecap="round"/><path d="M66-20L48-2L28 9" fill="none" stroke="#357d5e" stroke-width="9" stroke-linecap="round"/><circle cx="56" cy="-46" r="17" fill="${SK}"/><path d="M38-49Q40-70 60-68Q78-66 76-46Z" fill="#ffc83d"/><circle cx="46" cy="-43" r="2" fill="#1b100b"/><path d="M43-35q4 3 8 0" stroke="#a34a42" stroke-width="2" fill="none"/>`;
+const CAR = `<path d="M0 62Q0 42 20 38L44 34Q58 4 82 4H140Q164 4 176 36Q196 40 196 62V74H0Z" fill="#cf3f33"/><path d="M56 34Q66 14 84 14H104V34ZM112 14H138Q152 16 162 34H112Z" fill="#bfe3ee"/><path d="M0 60H196V74H0Z" fill="#000" opacity=".18"/><rect x="0" y="46" width="14" height="10" rx="4" fill="#fff3b8"/><rect x="186" y="46" width="10" height="10" rx="3" fill="#7d1c16"/><path d="M108 36V68M114 44h12" stroke="#8c261e" stroke-width="2.500"/><g fill="#1d262a"><circle cx="44" cy="74" r="18"/><circle cx="152" cy="74" r="18"/></g><g fill="#b9c4c8"><circle cx="44" cy="74" r="8"/><circle cx="152" cy="74" r="8"/></g>`;
+const HARU = { shirt: "#ef6f4c" }, BORI = { shirt: "#4f9a68", hair: "#5a3420", long: true, wear: "stripe" };
 const svg = (h, inner, label) => `<svg viewBox="0 0 800 ${h}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`}>${inner.replace(/<rect( y="\d+")? width="800"/g, '<rect x="-600"$1 width="2000"')}</svg>`;
 function street(light, extra) {
   return svg(300, `<rect width="800" height="300" fill="#a9dcec"/><path d="M0 170V70h90v-30h110v60h90v70zM520 170V50h100v30h180v90z" fill="#d9e6df"/>
@@ -197,10 +245,10 @@ function bus(v) {
   return svg(300, `<rect width="800" height="300" fill="#dfeaf0"/>${[40, 235, 430, 625].map(x => `<rect x="${x}" y="26" width="150" height="105" rx="14" fill="#9ed8ea"/>`).join("")}
     <rect y="8" width="800" height="7" fill="#8a9aa0"/><rect y="250" width="800" height="50" fill="#9aa9ae"/>
     ${kid(120, 165, 1.35, { ...HARU, phone: true, mood: "smile" })}
-    ${kid(300, 170, 1.25, { hair: "#8c8c8c", shirt: "#7b8fb8", mood: m(35) })}
-    ${kid(460, 165, 1.3, { hair: "#1f1f28", shirt: "#c88b3a", long: true, mood: m(25) })}
-    ${kid(610, 170, 1.25, { hair: "#4d3526", shirt: "#4e8f86", mood: m(50) })}
-    ${kid(722, 205, .85, { hair: "#7d5a3a", shirt: "#f4b6c2", mood: v >= 60 ? "sad" : "sleep" })}
+    ${kid(300, 170, 1.25, { hair: "#b9bbbd", shirt: "#7486a8", style: "elder", wear: "knit", glasses: true, adult: true, mood: m(35) })}
+    ${kid(460, 165, 1.3, { hair: "#1f1f28", shirt: "#b57f3c", long: true, wear: "coat", adult: true, mood: m(25) })}
+    ${kid(610, 170, 1.25, { hair: "#2f221c", shirt: "#8fb7cf", style: "parted", wear: "tie", adult: true, mood: m(50) })}
+    ${kid(722, 205, .85, { hair: "#6b4a30", shirt: "#f4b6c2", style: "baby", wear: "baby", mood: v >= 60 ? "sad" : "sleep" })}
     ${v < 60 ? `<text x="750" y="165" font-size="24">💤</text>` : `<text x="742" y="165" font-size="28">😭</text>`}
     ${v > 5 ? `<g fill="none" stroke="#d9482b" stroke-width="5" stroke-linecap="round" opacity=".75">${[1, 2, 3, 4, 5].filter(i => v >= i * 18).map(i => `<path d="M${165 + i * 22} ${225 - i * 7}q${8 + i * 2} ${8 + i * 7} 0 ${16 + i * 14}"/>`).join("")}</g>` : ""}`, "버스 안 승객들의 표정");
 }
@@ -214,7 +262,7 @@ const SCENES = [
     pic: mini("#a9dcec", `<rect y="105" width="320" height="45" fill="#5d6b70"/><g fill="#fff"><path d="M60 108h22l-6 40H52zM110 108h22l-6 40h-24zM210 108h22l-6 40h-24z"/></g>${kid(165, 62, .95, { ...HARU, phone: true })}`), render: rWalk },
   { id: "bus", time: "오후 2:40", title: "버스에서 영상 보기", problem: "공공장소 소음", icon: "🔊",
     fact: "나에게는 재미있는 소리도 함께 있는 사람에게는 시끄러운 소리가 될 수 있어요.",
-    pic: mini("#dfeaf0", `<rect x="20" y="16" width="120" height="70" rx="10" fill="#9ed8ea"/><rect x="170" y="16" width="120" height="70" rx="10" fill="#9ed8ea"/>${kid(95, 72, .95, { ...HARU, phone: true })}${kid(225, 72, .95, { hair: "#1f1f28", shirt: "#c88b3a", long: true, mood: "angry" })}`), render: rBus },
+    pic: mini("#dfeaf0", `<rect x="20" y="16" width="120" height="70" rx="10" fill="#9ed8ea"/><rect x="170" y="16" width="120" height="70" rx="10" fill="#9ed8ea"/>${kid(95, 72, .95, { ...HARU, phone: true })}${kid(225, 72, .95, { hair: "#1f1f28", shirt: "#b57f3c", long: true, wear: "coat", adult: true, mood: "angry" })}`), render: rBus },
   { id: "photo", time: "오후 3:30", title: "웃긴 사진이 찍혔다!", problem: "초상권 침해", icon: "📷",
     fact: "내 얼굴이 찍힌 사진을 어떻게 쓸지 정할 수 있는 권리를 ‘초상권’이라고 해요. 다른 사람의 글과 그림도 허락을 받고 써야 해요.",
     pic: mini("#ffd98a", `${kid(160, 68, 1, { ...BORI, mood: "shock" })}<path d="M80 40V20h24M216 20h24v20M80 112v20h24M216 132h24v-20" fill="none" stroke="#fff" stroke-width="6"/>`), render: rPhoto },
@@ -235,10 +283,10 @@ const stage = (pic, under) => `<div class="stage">${pic}<div class="under stack"
 
 /* 1. 등굣길 */
 function rWalk(s) {
-  if (!s.phase) return stage(street("g", kid(180, 175, 1.2, { ...HARU, phone: true })),
-    `<h3>하루가 별 모으기 게임을 하며 학교에 가요.</h3><p>12초 동안 휴대 전화 화면의 별을 <b>최대한 많이</b> 눌러 보세요!</p><div><button class="btn sun big" data-act="walkStart">⭐ 게임 시작</button></div>`);
-  if (s.phase === 1) return stage(street("g", `<text class="pass" data-from="2000" data-len="3600" x="1200" y="225" font-size="62">🐕</text><text class="pass" data-from="6200" data-len="3400" x="1200" y="230" font-size="70">🚲</text>${kid(180, 175, 1.2, { ...HARU, phone: true })}`),
-    `<div class="phone"><div class="screen starfield" id="field"><div class="hud">⭐ <span id="cnt">0</span>개</div><button class="star" id="star" data-star aria-label="별">⭐</button></div></div>`);
+  if (!s.phase) return stage(street("g", kid(180, 88, .8, { ...HARU, phone: true, full: true, bag: true })),
+    `<h3>하루가 별 모으기 게임을 하며 학교에 가요.</h3><p>별은 금방 자리를 옮겨요. <b>12초 동안</b> 휴대 전화 화면의 별을 <b>최대한 많이</b> 눌러 보세요!</p><div><button class="btn sun big" data-act="walkStart">⭐ 게임 시작</button></div>`);
+  if (s.phase === 1) return stage(street("g", `<g class="pass" transform="translate(3000 0)" data-y="200" data-from="2000" data-len="3600">${DOG}</g><g class="pass" transform="translate(3000 0)" data-y="195" data-from="6200" data-len="3400">${BIKE}</g>${kid(180, 88, .8, { ...HARU, phone: true, full: true, bag: true })}`),
+    `<div class="phone"><div class="screen starfield" id="field"><div class="hud">⭐ <span id="cnt">0</span>개</div><div class="hud time">⏱ <span id="left">12</span>초</div><div class="tb"><i id="tbar"></i></div><div class="count" id="count" role="status">3</div>${'<button class="star" aria-label="별" hidden>⭐</button>'.repeat(3)}</div></div>`);
   if (s.phase === 2) return `<div class="card stack"><h2>⭐ ${s.n}개를 모았어요! 그런데…</h2>
     <h3>별을 모으는 동안 길에서 지나간 것은? <span class="muted small">모두 골라요</span></h3>
     <div class="opts two">${["🐕 강아지", "🚑 구급차", "🚲 자전거", "🚌 버스"].map((t, i) => opt("walkSee", i, t, s.see[i])).join("")}</div>
@@ -246,19 +294,41 @@ function rWalk(s) {
     <div class="opts two">${["🟢 초록불", "🔴 빨간불", "🤔 못 봤어요"].map((t, i) => opt("walkLight", i, t, s.light === i)).join("")}</div>
     <div><button class="btn main big" data-act="walkCheck" ${s.light == null ? "disabled" : ""}>확인하기</button></div></div>`;
   const all = s.see[0] && s.see[2] && !s.see[1] && !s.see[3] && s.light === 1;
-  return stage(street("r", `${kid(400, 175, 1.2, { ...HARU, phone: true, mood: "shock" })}<text x="560" y="265" font-size="105">🚗</text><text x="478" y="165" font-size="34" font-weight="800" fill="#d9482b">끼익!</text>`),
+  return stage(street("r", `${kid(400, 88, .8, { ...HARU, phone: true, full: true, bag: true, mood: "shock" })}<g transform="translate(500 185)">${CAR}</g><text x="452" y="165" font-size="34" font-weight="800" fill="#d9482b">끼익!</text>`),
     `<h3>지나간 것은 강아지와 자전거, 신호등은 빨간불로 바뀌었어요.</h3><div class="say ${all ? "good" : "bad"}">${all ? "모두 봤군요! 하지만 별을 누를 때마다 눈은 길에서 떨어졌어요. 진짜 길에서는 한 번만 놓쳐도 크게 다칠 수 있어요." : "분명히 눈앞에 있었는데 놓친 것이 있지요? 하루도 빨간불을 못 보고 길을 건널 뻔했어요."}</div>`);
 }
+const WALK_MS = 12000, STAR_MS = 750; // 게임 시간, 별이 스스로 자리를 옮기는 간격
 function startWalk() {
+  stopTimers();
   const s = ui.s = { phase: 1, n: 0, see: [false, false, false, false], light: null }; draw(); scrollTo(0, 0);
-  const move = () => { const f = $("#field"), b = $("#star"); if (!f || !b) return; b.style.left = Math.random() * (f.clientWidth - 72) + "px"; b.style.top = 24 + Math.random() * (f.clientHeight - 96) + "px"; };
-  move();
-  const t0 = Date.now(), tick = () => { if (ui.s !== s || s.phase !== 1) return; document.querySelectorAll(".pass").forEach(e => e.setAttribute("x", 1050 - 1300 * Math.min(1, Math.max(0, (Date.now() - t0 - e.dataset.from) / e.dataset.len)))); later(tick, 30); };
+  const on = () => ui.s === s && s.phase === 1, cd = $("#count");
+  ["3", "2", "1", "시작!"].forEach((t, i) => later(() => { if (on()) cd.textContent = t; }, i * 900));
+  later(() => { if (on()) { cd.remove(); playWalk(s, on); } }, 3300);
+}
+function playWalk(s, on) {
+  const field = $("#field"), stars = [...document.querySelectorAll(".star")], t0 = Date.now();
+  const move = b => {
+    let x, y, n = 0; // 다른 별과 겹치지 않는 자리 찾기
+    do { x = Math.random() * (field.clientWidth - 72); y = 34 + Math.random() * Math.max(0, field.clientHeight - 104); } while (++n < 12 && stars.some(o => o !== b && !o.hidden && Math.hypot(o.offsetLeft - x, o.offsetTop - y) < 74));
+    b.style.left = x + "px"; b.style.top = y + "px"; b.hidden = false; b.at = Date.now();
+  };
+  const hit = b => { s.n++; $("#cnt").textContent = s.n; move(b); };
+  stars.forEach((b, i) => {
+    b.addEventListener("pointerdown", e => { e.preventDefault(); hit(b); });
+    b.addEventListener("click", e => { if (e.detail === 0) hit(b); });
+    later(() => { if (on()) move(b); }, i * 250);
+  });
+  const tick = () => {
+    if (!on()) return;
+    const t = Date.now() - t0, left = Math.max(0, WALK_MS - t);
+    if (!left) { s.phase = 2; draw(); return; }
+    document.querySelectorAll(".pass").forEach(e => e.setAttribute("transform", `translate(${1050 - 1300 * Math.min(1, Math.max(0, (t - e.dataset.from) / e.dataset.len))} ${e.dataset.y})`));
+    if (t > 8500) { $("#lg").setAttribute("fill", "#1f4731"); $("#lr").setAttribute("fill", "#ff4b33"); }
+    stars.forEach(b => { if (!b.hidden && Date.now() - b.at > STAR_MS) move(b); });
+    $("#left").textContent = Math.ceil(left / 1000); $("#tbar").style.width = left / WALK_MS * 100 + "%"; $("#tbar").classList.toggle("hurry", left <= 4000);
+    later(tick, 30);
+  };
   tick();
-  $("#star").addEventListener("pointerdown", e => { e.preventDefault(); s.n++; $("#cnt").textContent = s.n; move(); });
-  $("#star").addEventListener("click", e => { if (e.detail === 0) { s.n++; $("#cnt").textContent = s.n; move(); } });
-  later(() => { $("#lg")?.setAttribute("fill", "#1f4731"); $("#lr")?.setAttribute("fill", "#ff4b33"); }, 8500);
-  later(() => { s.phase = 2; draw(); }, 12000);
 }
 
 /* 2. 버스 */
@@ -626,6 +696,7 @@ function drawTeacher() {
       <form data-form="url" class="stack"><label class="f">웹 앱 URL<input class="in" id="url" value="${esc(state.url)}" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"></label><div class="row"><button class="btn main">연결</button>${ready() ? `<button type="button" class="btn" data-act="cpJoin">학생용 링크 복사</button><button type="button" class="btn red" data-act="off">연결 끊기</button>` : ""}</div></form>
       ${location.protocol === "file:" ? `<div class="say">지금은 내 컴퓨터의 파일로 열려 있어요. 웹 주소로 연 다음 학생용 링크를 복사해야 태블릿에서 열려요.</div>` : ""}
       <details><summary>다른 컴퓨터에서도 선생님 화면 보기</summary><form data-form="key" class="stack"><p class="small muted">다른 컴퓨터의 이 칸에 아래 교사 키를 똑같이 넣고, 웹 앱 URL도 연결하세요. 학생에게는 보여 주지 마세요.</p><input class="in" id="tkey" value="${esc(state.key)}" aria-label="교사 키" spellcheck="false"><div><button class="btn sm">교사 키 저장</button></div></form></details></section>
+      <section class="card stack"><h2>비밀번호 바꾸기</h2><p class="muted">이 기기에서 쓰는 비밀번호만 바뀌어요. 학생 기록과 시트 연결은 그대로예요.</p><form data-form="newpin" class="stack"><label class="f">새 비밀번호 (숫자 4자리)<input class="in" id="np1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label><label class="f">한 번 더<input class="in" id="np2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label><div><button class="btn main">비밀번호 바꾸기</button></div></form></section>
       <section class="card stack"><h2>이 기기의 기록</h2><p class="muted">약속 ${R.length}개가 저장돼 있어요. 지워도 구글 시트의 기록은 남아요.</p><div><button class="btn sm red" data-act="clear">이 기기의 학생 기록 지우기</button></div></section>`;
   }
   app.innerHTML = `<div class="stack"><div class="tabs noprint">${T.map(t => `<button class="btn sm ${ui.tab === t[0] ? "on" : ""}" data-act="tab" data-k="${t[0]}">${t[1]}</button>`).join("")}<button class="btn sm" data-act="lock" style="margin-left:auto">잠그기</button></div>
@@ -689,6 +760,7 @@ document.addEventListener("submit", async e => {
   e.preventDefault(); const k = e.target.dataset.form;
   if (k === "login") { const num = +$("#lgN").value, name = $("#lgM").value.replace(/\s/g, ""); if (!num) return toast("번호를 골라 주세요."); if (name.length < 2) return toast("이름을 써 주세요."); state.me = { num, name }; W(); save(); go("home"); flush(); }
   if (k === "setpin" || k === "unlock") { const v = $("#pin").value; if (!/^\d{4}$/.test(v)) return toast("숫자 4자리를 넣어 주세요."); if (k === "unlock" && hash(v) !== state.pin) { $("#pin").value = ""; return toast("비밀번호가 맞지 않아요."); } state.pin = hash(v); save(); setUnlocked(true); drawTeacher(); sync(true); }
+  if (k === "newpin") { const v = $("#np1").value; if (!/^\d{4}$/.test(v)) return toast("숫자 4자리를 넣어 주세요."); if (v !== $("#np2").value) return toast("두 번 쓴 비밀번호가 서로 달라요."); state.pin = hash(v); save(); drawTeacher(); toast("비밀번호를 바꿨어요. 다음부터 새 비밀번호로 열어 주세요."); }
   if (k === "key") { const v = $("#tkey").value.trim(); if (!/^[0-9a-f]{24}$/.test(v)) return toast("교사 키 24글자를 그대로 넣어 주세요."); state.key = v; save(); drawTeacher(); toast("교사 키를 저장했어요."); }
   if (k === "url") { const u = $("#url").value.trim(); if (!URL_OK.test(u)) return toast("/exec로 끝나는 웹 앱 URL을 넣어 주세요."); state.url = u; save(); toast("연결을 확인하고 있어요…");
     try { await api({ action: "ping", key: state.key }); toast("연결됐어요! 학생용 링크를 나누어 주세요."); } catch (x) { toast(x.message === "KEY" ? "교사 키가 달라요. 지금 코드를 다시 붙여넣고 새 버전으로 배포해 주세요." : "연결하지 못했어요. 액세스 권한이 ‘모든 사용자’인지 확인해 주세요."); } drawTeacher(); flush(); }
