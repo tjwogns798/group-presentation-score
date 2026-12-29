@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>하루의 스마트폰 하루</title>
+<style>
+:root{
+  --bg:#e9f3f1; --card:#fff; --ink:#12343b; --muted:#54706f; --line:#c9dcd9;
+  --teal:#0f766e; --teal-soft:#d5eeea; --sun:#ffc83d; --sun-soft:#fff2c9; --coral:#d9482b; --coral-soft:#fde4dd;
+  --body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink)}
+body{margin:0;min-width:320px;font:18px/1.6 var(--body);word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(28px,4.6vw,40px)} h2{font-size:26px} h3{font-size:20px}
+.muted{color:var(--muted)} .small{font-size:15px}
+.stack{display:grid;gap:16px} .stack>*{min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff}
+.hin{max-width:1040px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.brand{background:none;border:0;font-weight:800;font-size:19px;padding:8px 0;white-space:nowrap}
+.hr{margin-left:auto;display:flex;gap:8px}
+.chip{background:rgba(255,255,255,.14);border:0;border-radius:99px;padding:8px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.chip.warn{background:var(--sun);color:var(--ink)}
+main{max-width:1040px;margin:auto;padding:20px 16px 80px}
+
+.btn{min-height:50px;border:2px solid var(--ink);background:#fff;border-radius:14px;padding:9px 20px;font-weight:800}
+.btn.main{background:var(--ink);color:#fff}
+.btn.sun{background:var(--sun)}
+.btn.big{font-size:21px;min-height:60px;padding:12px 28px}
+.btn.sm{min-height:42px;font-size:15px;padding:5px 14px;border-width:1.5px}
+.btn.red{color:var(--coral);border-color:var(--coral)}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.card{background:var(--card);border-radius:20px;padding:22px}
+.tag{display:inline-block;background:var(--teal-soft);color:#0b544e;border-radius:8px;padding:2px 10px;font-size:15px;font-weight:800}
+.tag.off{background:#e8eceb;color:var(--muted)} .tag.y{background:var(--sun-soft);color:#6b4b00}
+
+nav.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+nav.steps button{border:0;background:#fff;border-radius:14px;padding:10px 6px;font-weight:800;min-height:54px;font-size:17px}
+nav.steps button.on{background:var(--ink);color:#fff}
+nav.steps button.ok:not(.on){background:var(--teal-soft)}
+
+.login{max-width:900px;margin:12px auto;display:grid;grid-template-columns:1.1fr 1fr;background:#fff;border-radius:26px;overflow:hidden}
+.login .pic{background:#8fd3e8;display:grid;align-items:end}
+.login .pic svg{width:100%;display:block}
+.login form{padding:30px;display:grid;gap:16px;align-content:center}
+label.f{display:grid;gap:6px;font-weight:800}
+.in{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 14px;background:#fff;font-size:18px;font-weight:500}
+.in:focus{border-color:var(--teal);outline:0}
+textarea.in{resize:vertical;min-height:104px;line-height:1.6}
+
+.day{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.spot{position:relative;border:0;border-radius:20px;overflow:hidden;padding:0;text-align:left;background:#fff;display:flex;flex-direction:column}
+.spot svg{display:block;width:100%}
+.spot .t{padding:12px 16px 16px}
+.spot .clock{font-size:15px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.spot b{display:block;font-size:20px;line-height:1.35}
+.spot .done{position:absolute;right:10px;top:10px;background:var(--sun);font-weight:800;font-size:15px;border-radius:99px;padding:4px 12px}
+
+.stage{border-radius:22px;overflow:hidden;background:#fff}
+.stage>svg{display:block;width:100%;height:auto;max-height:46vh}
+.under{padding:20px}
+.phone{background:#16262b;border-radius:24px;padding:12px;max-width:640px;width:100%;margin:auto}
+.screen{background:#f6faf9;border-radius:15px;min-height:200px;padding:14px;position:relative;overflow:hidden}
+.starfield{height:230px;touch-action:none;user-select:none;-webkit-user-select:none;background:#1e3a5f}
+.star{position:absolute;width:68px;height:68px;border:0;background:none;font-size:46px;line-height:1;padding:0}
+.hud{position:absolute;left:14px;top:8px;color:#fff;font-weight:800;pointer-events:none}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{min-height:56px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:11px 16px;text-align:left;font-weight:700}
+.opt.sel{border-color:var(--teal);background:var(--teal-soft)}
+.say{background:var(--sun-soft);border-radius:14px;padding:14px 18px}
+.say.bad{background:var(--coral-soft)} .say.good{background:var(--teal-soft)}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:9px}
+.msg small{font-weight:700;color:var(--muted);font-size:14px}
+.msg span{background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px;padding:7px 13px;max-width:86%}
+.msg.me{align-items:flex-end} .msg.me span{background:var(--sun);border-color:var(--sun);border-radius:14px 4px 14px 14px}
+.result{border:3px solid var(--sun);background:#fff;border-radius:20px;padding:20px}
+input[type=range]{width:100%;height:48px;accent-color:var(--coral)}
+.playing nav.steps{display:none}.playing .stage>svg{max-height:38vh;max-height:38svh}.playing .under{padding:10px 20px 14px}.playing .starfield{height:max(170px,30vh);height:max(170px,30svh)}
+
+.checks{display:grid;gap:8px}
+.ck{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.ck .btn{min-width:84px;padding:6px 10px} .ck .btn.sel{background:var(--ink);color:#fff}
+
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hint{border:0;background:var(--teal-soft);border-radius:99px;min-height:44px;padding:7px 15px;font-size:16px;font-weight:700}
+.promise{border-left:0;background:#fff;border-radius:20px;padding:20px;display:grid;gap:12px}
+.nudge{min-height:1.6em;font-size:16px;color:#7a4a00;font-weight:700}
+.nudge.ok{color:var(--teal)}
+canvas.sign{width:100%;height:170px;border:2px dashed var(--muted);border-radius:14px;background:#fff;touch-action:none;display:block}
+.sw{width:50px;height:50px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line)} .sw.sel{box-shadow:0 0 0 4px var(--ink)}
+.cert{width:100%;max-width:560px;display:block;margin:0 auto;border-radius:14px;box-shadow:0 6px 24px rgba(18,52,59,.16)}
+.final{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs .btn.on{background:var(--ink);color:#fff}
+.wall{columns:3 270px;column-gap:14px}
+.note{break-inside:avoid;margin:0 0 14px;border-radius:16px;padding:16px;background:#fff;position:relative}
+.note:nth-child(4n+1){background:#fff2c9}.note:nth-child(4n+2){background:#d5eeea}.note:nth-child(4n+3){background:#fde4dd}.note:nth-child(4n){background:#dfeaf8}
+.note p{font-weight:700;margin-bottom:8px} .wall.bigt .note p{font-size:26px;line-height:1.45}
+.note button{border:0;background:rgba(255,255,255,.65);border-radius:8px;font-size:14px;min-height:36px;padding:4px 10px}
+.bar{display:grid;grid-template-columns:150px 1fr 56px;gap:10px;align-items:center;padding:5px 0}
+.bar i{display:block;height:20px;border-radius:0 6px 6px 0;background:var(--teal);min-width:2px}
+.tw{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:16px} th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top} td.n{white-space:nowrap}
+.code{width:100%;height:150px;font:13px/1.5 Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:10px}
+ol.how{margin:0;padding-left:24px} ol.how li{margin:6px 0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 22px;border-radius:14px;font-weight:700;z-index:50;max-width:90vw;width:max-content}
+
+@media(max-width:760px){.login,.final{grid-template-columns:1fr}.day,.picks{grid-template-columns:1fr 1fr}.opts.two{grid-template-columns:1fr}nav.steps button{font-size:15px}}
+@media(max-width:480px){.day{grid-template-columns:1fr}.brand span{display:none}.bar{grid-template-columns:100px 1fr 46px}.ck{grid-template-columns:1fr}}
+@media print{header,nav,.noprint,.toast{display:none!important}html,body{background:#fff}main{padding:0;max-width:none}.final{display:block}.cert{box-shadow:none;max-width:none;width:auto;height:96vh}.wall{columns:2}.note{border:1px solid #999}}
+</style>
+</head>
+<body>
+<header><div class="hin"><button class="brand" data-act="home">📱 <span>하루의 스마트폰 하루</span></button><div class="hr" id="hr"></div></div></header>
+<main id="app"></main>
+<script>
+(() => {
+"use strict";
+/* ───────── 저장 ───────── */
+const KEY = "commPromise.v1", UNLOCK = "commPromise.unlocked", MAX_NUM = 28;
+const mem = new Map();
+const sget = k => { try { return localStorage.getItem(k); } catch { return mem.get(k) ?? null; } };
+const sset = (k, v) => { try { localStorage.setItem(k, v); } catch { mem.set(k, v); } };
+const randKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+let state = { pin: "", url: "", key: "", me: null, work: {}, records: {}, outbox: [], hidden: [], last: "" };
+try { state = { ...state, ...(JSON.parse(sget(KEY) || "null") || {}) }; } catch { /* 새로 시작 */ }
+if (!state.key) state.key = randKey();
+const save = () => sset(KEY, JSON.stringify(state));
+let unlocked = false; try { unlocked = sessionStorage.getItem(UNLOCK) === "1"; } catch { /* 무시 */ }
+const setUnlocked = v => { unlocked = v; try { sessionStorage.setItem(UNLOCK, v ? "1" : ""); } catch { /* 무시 */ } };
+const URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/;
+const ready = () => URL_OK.test(state.url);
+(function join() {
+  const m = location.hash.match(/join=([^&]+)/); if (!m) return;
+  try { const u = decodeURIComponent(m[1]); if (URL_OK.test(u)) { state.url = u; save(); } } catch { /* 무시 */ }
+  history.replaceState(null, "", location.pathname + location.search);
+})();
+
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ui = { view: "home", scene: null, s: {}, check: Array(8).fill(null), tab: "wall", names: false, big: false, busy: false, sending: false };
+const meKey = () => `${state.me.num}_${state.me.name}`;
+const blank = () => ({ scenes: {}, exp: {}, checked: false, pick: "", w1: "", w2: "", p: [{ when: "", what: "" }, { when: "", what: "" }], hard: "", sign: [], color: 0, sent: "" });
+const W = () => (state.work[meKey()] ??= blank());
+function toast(t) { document.querySelectorAll(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3400); }
+let timers = [];
+const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
+const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+/* ───────── 그림 ───────── */
+function kid(x, y, s, o = {}) {
+  const { hair = "#3b2a20", shirt = "#ef6f4c", mood = "smile", long = false, phone = false } = o;
+  const eyes = {
+    smile: `<circle cx="-9" cy="2" r="3"/><circle cx="9" cy="2" r="3"/>`,
+    meh: `<circle cx="-9" cy="2" r="3"/><circle cx="9" cy="2" r="3"/>`,
+    angry: `<circle cx="-9" cy="3" r="3"/><circle cx="9" cy="3" r="3"/><path d="M-15 -6L-5 -2M15 -6L5 -2" stroke="#222" stroke-width="3" stroke-linecap="round"/>`,
+    sad: `<circle cx="-9" cy="2" r="3"/><circle cx="9" cy="2" r="3"/><path d="M12 7q5 8 0 11q-5-3 0-11" fill="#4aa8d8"/>`,
+    shock: `<circle cx="-9" cy="1" r="5.5" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="9" cy="1" r="5.5" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="-9" cy="1" r="2"/><circle cx="9" cy="1" r="2"/>`,
+    tired: `<circle cx="-9" cy="2" r="6" fill="#ffd9d2" stroke="#d9482b" stroke-width="1.5"/><circle cx="9" cy="2" r="6" fill="#ffd9d2" stroke="#d9482b" stroke-width="1.5"/><circle cx="-9" cy="3" r="2.4"/><circle cx="9" cy="3" r="2.4"/><path d="M-15 11q6 4 12 0M3 11q6 4 12 0" stroke="#9a7a8a" stroke-width="2" fill="none"/>`,
+    sleep: `<path d="M-14 2q5 5 10 0M4 2q5 5 10 0" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+  }[mood];
+  const mouth = { smile: "M-8 12q8 8 16 0", meh: "M-6 15h12", angry: "M-7 17q7-7 14 0", sad: "M-7 17q7-7 14 0", shock: "M-4 15a4 5 0 1 0 8 0a4 5 0 1 0-8 0", tired: "M-6 17q6-4 12 0", sleep: "M-4 14q4 3 8 0" }[mood];
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    ${long ? `<path d="M-29 0C-32 -38 32 -38 29 0L31 34H-31Z" fill="${hair}"/>` : ""}
+    <path d="M-32 78V50Q-32 28 0 28Q32 28 32 50V78Z" fill="${shirt}"/>
+    <rect x="-7" y="20" width="14" height="14" fill="#f1c29b"/><circle r="26" fill="#ffd9b5"/>
+    <path d="M-27 1C-31 -36 31 -36 27 1C22 -11 8 -13 -8 -13C-16 -12 -22 -8 -27 1Z" fill="${hair}"/>
+    <g fill="#222">${eyes}</g><path d="${mouth}" stroke="#8a3324" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    ${phone ? `<rect x="-13" y="42" width="26" height="38" rx="4" fill="#16262b"/><circle cx="0" cy="49" r="2" fill="#7fa"/><circle cx="-15" cy="60" r="7" fill="#ffd9b5"/><circle cx="15" cy="60" r="7" fill="#ffd9b5"/>` : ""}
+  </g>`;
+}
+const HARU = { shirt: "#ef6f4c" }, BORI = { shirt: "#5aa469", hair: "#6b3f22", long: true };
+const svg = (h, inner, label) => `<svg viewBox="0 0 800 ${h}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`}>${inner.replace(/<rect( y="\d+")? width="800"/g, '<rect x="-600"$1 width="2000"')}</svg>`;
+function street(light, extra) {
+  return svg(300, `<rect width="800" height="300" fill="#a9dcec"/><path d="M0 170V70h90v-30h110v60h90v70zM520 170V50h100v30h180v90z" fill="#d9e6df"/>
+    <g fill="#8fb5bd">${[20, 55, 110, 150, 230, 540, 580, 640, 690, 740].map((x, i) => `<rect x="${x}" y="${100 + (i % 3) * 8}" width="18" height="22"/>`).join("")}</g>
+    <rect y="165" width="800" height="28" fill="#c9bda5"/><rect y="193" width="800" height="107" fill="#5d6b70"/>
+    <g fill="#fff">${[290, 340, 390, 440, 490].map(x => `<path d="M${x} 197h30l-10 100h-34z"/>`).join("")}</g>
+    <rect x="560" y="60" width="8" height="118" fill="#37474c"/><rect x="543" y="24" width="42" height="78" rx="8" fill="#223136"/>
+    <circle id="lr" cx="564" cy="45" r="14" fill="${light === "r" ? "#ff4b33" : "#4b2a27"}"/><circle id="lg" cx="564" cy="80" r="14" fill="${light === "g" ? "#39d67a" : "#1f4731"}"/>${extra}`, "횡단보도가 있는 등굣길");
+}
+function bus(v) {
+  const m = lim => v >= lim + 22 ? "angry" : v >= lim ? "meh" : "smile";
+  return svg(300, `<rect width="800" height="300" fill="#dfeaf0"/>${[40, 235, 430, 625].map(x => `<rect x="${x}" y="26" width="150" height="105" rx="14" fill="#9ed8ea"/>`).join("")}
+    <rect y="8" width="800" height="7" fill="#8a9aa0"/><rect y="250" width="800" height="50" fill="#9aa9ae"/>
+    ${kid(120, 165, 1.35, { ...HARU, phone: true, mood: "smile" })}
+    ${kid(300, 170, 1.25, { hair: "#8c8c8c", shirt: "#7b8fb8", mood: m(35) })}
+    ${kid(460, 165, 1.3, { hair: "#1f1f28", shirt: "#c88b3a", long: true, mood: m(25) })}
+    ${kid(610, 170, 1.25, { hair: "#4d3526", shirt: "#4e8f86", mood: m(50) })}
+    ${kid(722, 205, .85, { hair: "#7d5a3a", shirt: "#f4b6c2", mood: v >= 60 ? "sad" : "sleep" })}
+    ${v < 60 ? `<text x="750" y="165" font-size="24">💤</text>` : `<text x="742" y="165" font-size="28">😭</text>`}
+    ${v > 5 ? `<g fill="none" stroke="#d9482b" stroke-width="5" stroke-linecap="round" opacity=".75">${[1, 2, 3, 4, 5].filter(i => v >= i * 18).map(i => `<path d="M${165 + i * 22} ${225 - i * 7}q${8 + i * 2} ${8 + i * 7} 0 ${16 + i * 14}"/>`).join("")}</g>` : ""}`, "버스 안 승객들의 표정");
+}
+const photo = ok => svg(260, `<rect width="800" height="260" fill="${ok ? "#bfe6c8" : "#ffd98a"}"/><circle cx="700" cy="60" r="36" fill="#fff" opacity=".6"/>${kid(400, 110, 1.9, { ...BORI, mood: ok ? "smile" : "shock" })}${ok ? `<text x="480" y="190" font-size="60">✌️</text>` : `<text x="455" y="180" font-size="54">🍜</text><g fill="#d9482b"><circle cx="372" cy="138" r="5"/><circle cx="420" cy="150" r="4"/><circle cx="385" cy="152" r="4"/></g>`}`, ok ? "웃고 있는 보리의 사진" : "얼굴에 국물이 묻은 보리의 사진");
+const mini = (sky, inner) => `<svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="${sky}"/>${inner}</svg>`;
+
+/* ───────── 여섯 장면 ───────── */
+const SCENES = [
+  { id: "walk", time: "오전 8:20", title: "등굣길 별 모으기", problem: "교통사고 위험", icon: "🚸",
+    fact: "화면을 보며 걸으면 앞, 옆, 신호를 놓치기 쉬워요. 이렇게 걷는 사람을 ‘스몸비(스마트폰+좀비)’라고 불러요.",
+    pic: mini("#a9dcec", `<rect y="105" width="320" height="45" fill="#5d6b70"/><g fill="#fff"><path d="M60 108h22l-6 40H52zM110 108h22l-6 40h-24zM210 108h22l-6 40h-24z"/></g>${kid(165, 62, .95, { ...HARU, phone: true })}`), render: rWalk },
+  { id: "bus", time: "오후 2:40", title: "버스에서 영상 보기", problem: "공공장소 소음", icon: "🔊",
+    fact: "나에게는 재미있는 소리도 함께 있는 사람에게는 시끄러운 소리가 될 수 있어요.",
+    pic: mini("#dfeaf0", `<rect x="20" y="16" width="120" height="70" rx="10" fill="#9ed8ea"/><rect x="170" y="16" width="120" height="70" rx="10" fill="#9ed8ea"/>${kid(95, 72, .95, { ...HARU, phone: true })}${kid(225, 72, .95, { hair: "#1f1f28", shirt: "#c88b3a", long: true, mood: "angry" })}`), render: rBus },
+  { id: "photo", time: "오후 3:30", title: "웃긴 사진이 찍혔다!", problem: "초상권 침해", icon: "📷",
+    fact: "내 얼굴이 찍힌 사진을 어떻게 쓸지 정할 수 있는 권리를 ‘초상권’이라고 해요. 다른 사람의 글과 그림도 허락을 받고 써야 해요.",
+    pic: mini("#ffd98a", `${kid(160, 68, 1, { ...BORI, mood: "shock" })}<path d="M80 40V20h24M216 20h24v20M80 112v20h24M216 132h24v-20" fill="none" stroke="#fff" stroke-width="6"/>`), render: rPhoto },
+  { id: "chat", time: "오후 5:00", title: "단체 대화방 알림", problem: "사이버 학교 폭력", icon: "💬",
+    fact: "대화방이나 인터넷에서 놀리고, 욕하고, 따돌리는 것도 학교 폭력이에요. 화면 너머에도 마음을 가진 사람이 있어요.",
+    pic: mini("#cfe3d6", `<rect x="40" y="24" width="130" height="30" rx="12" fill="#fff"/><text x="54" y="45" font-size="17" fill="#12343b">ㅋㅋㅋㅋ</text><rect x="40" y="62" width="100" height="30" rx="12" fill="#fff"/><text x="54" y="83" font-size="17" fill="#12343b">ㅋㅋㅋ</text>${kid(240, 72, .95, { ...BORI, mood: "sad" })}`), render: rChat },
+  { id: "body", time: "오후 7:00", title: "몸이 보내는 신호", problem: "눈·목·손목 건강", icon: "👀",
+    fact: "오래 쓰면 눈이 마르는 안구 건조증, 목이 앞으로 나오는 거북목, 손목 통증이 생길 수 있어요.",
+    pic: mini("#f3cdb2", `<rect x="70" y="80" width="180" height="70" rx="22" fill="#c96a4a"/>${kid(160, 66, 1, { ...HARU, mood: "tired", phone: true })}`), render: rBody },
+  { id: "game", time: "오후 9:30", title: "한 판만 더!", problem: "게임 중독", icon: "🎮",
+    fact: "스스로 멈추기 어렵고 잠, 공부, 가족과의 시간까지 줄어든다면 게임에 지나치게 빠진 것일 수 있어요.",
+    pic: mini("#22335c", `<circle cx="265" cy="36" r="17" fill="#ffe9a3"/><g fill="#fff"><circle cx="50" cy="30" r="2"/><circle cx="100" cy="50" r="2"/><circle cx="205" cy="24" r="2"/></g>${kid(160, 68, 1, { ...HARU, phone: true })}`), render: rGame }
+];
+const scene = id => SCENES.find(s => s.id === id);
+const EXP = ["나도 그런 적이 있어요", "다른 사람을 본 적이 있어요", "아직 겪은 적이 없어요"];
+const opt = (act, i, t, sel) => `<button class="opt ${sel ? "sel" : ""}" aria-pressed="${!!sel}" data-act="${act}" data-i="${i}">${t}</button>`;
+const stage = (pic, under) => `<div class="stage">${pic}<div class="under stack">${under}</div></div>`;
+
+/* 1. 등굣길 */
+function rWalk(s) {
+  if (!s.phase) return stage(street("g", kid(180, 175, 1.2, { ...HARU, phone: true })),
+    `<h3>하루가 별 모으기 게임을 하며 학교에 가요.</h3><p>12초 동안 휴대 전화 화면의 별을 <b>최대한 많이</b> 눌러 보세요!</p><div><button class="btn sun big" data-act="walkStart">⭐ 게임 시작</button></div>`);
+  if (s.phase === 1) return stage(street("g", `<text class="pass" data-from="2000" data-len="3600" x="1200" y="225" font-size="62">🐕</text><text class="pass" data-from="6200" data-len="3400" x="1200" y="230" font-size="70">🚲</text>${kid(180, 175, 1.2, { ...HARU, phone: true })}`),
+    `<div class="phone"><div class="screen starfield" id="field"><div class="hud">⭐ <span id="cnt">0</span>개</div><button class="star" id="star" data-star aria-label="별">⭐</button></div></div>`);
+  if (s.phase === 2) return `<div class="card stack"><h2>⭐ ${s.n}개를 모았어요! 그런데…</h2>
+    <h3>별을 모으는 동안 길에서 지나간 것은? <span class="muted small">모두 골라요</span></h3>
+    <div class="opts two">${["🐕 강아지", "🚑 구급차", "🚲 자전거", "🚌 버스"].map((t, i) => opt("walkSee", i, t, s.see[i])).join("")}</div>
+    <h3>마지막에 신호등은 무슨 색이었나요?</h3>
+    <div class="opts two">${["🟢 초록불", "🔴 빨간불", "🤔 못 봤어요"].map((t, i) => opt("walkLight", i, t, s.light === i)).join("")}</div>
+    <div><button class="btn main big" data-act="walkCheck" ${s.light == null ? "disabled" : ""}>확인하기</button></div></div>`;
+  const all = s.see[0] && s.see[2] && !s.see[1] && !s.see[3] && s.light === 1;
+  return stage(street("r", `${kid(400, 175, 1.2, { ...HARU, phone: true, mood: "shock" })}<text x="560" y="265" font-size="105">🚗</text><text x="478" y="165" font-size="34" font-weight="800" fill="#d9482b">끼익!</text>`),
+    `<h3>지나간 것은 강아지와 자전거, 신호등은 빨간불로 바뀌었어요.</h3><div class="say ${all ? "good" : "bad"}">${all ? "모두 봤군요! 하지만 별을 누를 때마다 눈은 길에서 떨어졌어요. 진짜 길에서는 한 번만 놓쳐도 크게 다칠 수 있어요." : "분명히 눈앞에 있었는데 놓친 것이 있지요? 하루도 빨간불을 못 보고 길을 건널 뻔했어요."}</div>`);
+}
+function startWalk() {
+  const s = ui.s = { phase: 1, n: 0, see: [false, false, false, false], light: null }; draw(); scrollTo(0, 0);
+  const move = () => { const f = $("#field"), b = $("#star"); if (!f || !b) return; b.style.left = Math.random() * (f.clientWidth - 72) + "px"; b.style.top = 24 + Math.random() * (f.clientHeight - 96) + "px"; };
+  move();
+  const t0 = Date.now(), tick = () => { if (ui.s !== s || s.phase !== 1) return; document.querySelectorAll(".pass").forEach(e => e.setAttribute("x", 1050 - 1300 * Math.min(1, Math.max(0, (Date.now() - t0 - e.dataset.from) / e.dataset.len)))); later(tick, 30); };
+  tick();
+  $("#star").addEventListener("pointerdown", e => { e.preventDefault(); s.n++; $("#cnt").textContent = s.n; move(); });
+  $("#star").addEventListener("click", e => { if (e.detail === 0) { s.n++; $("#cnt").textContent = s.n; move(); } });
+  later(() => { $("#lg")?.setAttribute("fill", "#1f4731"); $("#lr")?.setAttribute("fill", "#ff4b33"); }, 8500);
+  later(() => { s.phase = 2; draw(); }, 12000);
+}
+
+/* 2. 버스 */
+const BUS = [["🎧 이어폰을 낀다", "good", "주변 사람은 조용하고 하루는 영상을 볼 수 있어요. 내릴 곳을 놓치지 않게 소리는 작게 해요."],
+  ["🔇 소리를 끄고 자막으로 본다", "good", "아무에게도 방해가 되지 않아요. 이어폰이 없을 때 쓸 수 있는 방법이에요."],
+  ["🔉 소리를 조금만 줄인다", "bad", "조금 줄여도 조용한 버스에서는 옆 사람에게 들려요. 나에게 ‘작은 소리’가 남에게도 작은 소리일까요?"]];
+function rBus(s) {
+  s.v ??= 10; s.max ??= 10;
+  return stage(`<div id="busPic">${bus(s.v)}</div>`, `<h3>하루가 버스에서 영상을 봐요. 소리를 끝까지 올렸다 내려 보며 사람들의 표정을 살펴보세요.</h3>
+    <label class="f"><span>🔊 소리 크기 <span id="vv">${s.v}</span></span><input type="range" id="vol" min="0" max="100" value="${s.v}"></label>
+    <div id="busQ" class="stack" ${s.max < 75 ? "hidden" : ""}><h3>하루라면 어떻게 하는 게 좋을까요?</h3><div class="opts">${BUS.map((b, i) => opt("bus", i, b[0], s.c === i)).join("")}</div>${s.c != null ? `<div class="say ${BUS[s.c][1]}">${BUS[s.c][2]}</div>` : ""}</div>`);
+}
+
+/* 3. 사진 */
+function rPhoto(s) {
+  let u;
+  if (!s.c) u = `<h3>보리가 라면을 먹다 웃긴 표정이 찍혔어요. 친구들이 보면 빵 터질 것 같아요!</h3><div class="opts">${opt("photo", "post", "📤 재미있으니까 바로 올린다")}${opt("photo", "mask", "🙈 눈만 가리고 올린다")}${opt("photo", "ask", "🙋 보리에게 먼저 물어본다")}</div>`;
+  else if (s.c === "ask") u = `<div class="phone"><div class="screen"><div class="msg me"><span>이 사진 올려도 돼?</span></div><div class="msg"><small>보리</small><span>앗, 그건 좀 창피해 😅 이걸로 올려 줘!</span></div></div></div><div class="say good">보리가 마음에 드는 사진을 골라 주었어요. 물어보는 데 걸린 시간은 10초였어요.</div>${s.tried ? "" : `<div><button class="btn sm" data-act="photoReset">그냥 올렸다면 어떻게 됐을까?</button></div>`}`;
+  else {
+    const n = [1, 12, 47, 130][s.k];
+    u = `<div class="row"><span class="tag y">👀 본 사람 ${n}명</span><span class="tag y">💾 저장한 사람 ${[0, 2, 8, 21][s.k]}명</span><span class="tag y">↗️ 다른 방으로 퍼짐 ${[0, 1, 3, 6][s.k]}번</span></div>
+    ${s.c === "mask" ? `<p>눈을 가렸지만 머리 모양과 옷을 보고 모두 보리인 걸 알아봤어요.</p>` : ""}
+    ${s.k < 3 ? `<p class="muted">사진이 퍼지고 있어요…</p>` : !s.del ? `<div class="msg"><small>보리</small><span>내 사진 왜 올렸어? 다른 반 애들도 나보고 웃어… 지워 줘 😢</span></div><div><button class="btn red big" data-act="photoDel">🗑 사진 지우기</button></div>`
+      : `<div class="say bad"><b>내가 올린 사진은 지웠어요.</b> 하지만 이미 저장한 21명의 휴대 전화와 다른 방 6곳에는 그대로 남아 있어요.</div><div><button class="btn sun" data-act="photoReset">⏪ 올리기 전으로 돌아가기</button></div>`}`;
+  }
+  const pic = s.c === "mask" ? photo(false).replace("</svg>", `<rect x="335" y="98" width="130" height="28" fill="#16262b"/></svg>`) : photo(s.c === "ask");
+  return stage(pic, u);
+}
+
+/* 4. 대화방 */
+const CHAT = [
+  ["ㅋㅋㅋㅋ 나도 봤어", "me", "sad", "하루까지 웃고 있네. 하루는 내 편인 줄 알았는데… 내일 학교 가기 싫다.", "bad"],
+  ["(아무 말도 하지 않는다)", "", "sad", "다들 읽었는데 아무도 말리지 않아. 모두 나를 그렇게 생각하나 봐.", "bad"],
+  ["그만하자. 보리가 보면 속상할 거야.", "me", "smile", "아직 속상하지만, 내 마음을 알아주는 친구가 있어서 다행이야.", "good"],
+  ["(보리에게 따로) 발표 잘 들었어. 괜찮아?", "dm", "smile", "먼저 물어봐 줘서 눈물이 날 뻔했어. 이 일을 선생님께도 같이 말해 볼까?", "good"]];
+function rChat(s) {
+  const base = `<div class="msg"><small>토리</small><span>오늘 보리 발표할 때 목소리 떨린 거 들었어? ㅋㅋ</span></div><div class="msg"><small>콩이</small><span>ㅋㅋㅋㅋ 염소인 줄 ㅋㅋㅋ</span></div>`;
+  const c = s.c != null ? CHAT[s.c] : null;
+  const mine = c && c[1] === "me" ? `<div class="msg me"><span>${c[0]}</span></div>` : "";
+  s.seen ??= [];
+  if (!s.flip) return `<div class="card stack"><h3>우리 반 대화방이에요. 보리도 이 방에 있어요. 하루는 뭐라고 할까요?</h3><p class="muted">정답 맞히기가 아니에요. 진짜 나라면 어떻게 할지 골라 보세요.</p>
+    <div class="phone"><div class="screen"><p class="muted small" style="text-align:center">3학년 우리 반 (24명)</p>${base}${mine}</div></div>
+    ${c ? `<div><button class="btn main big" data-act="chatFlip">🔄 보리의 휴대 전화로 바꿔 보기</button></div>` : `<div class="opts">${CHAT.map((x, i) => opt("chat", i, x[0] + (s.seen.includes(i) ? " ✓" : ""))).join("")}</div>`}</div>`;
+  return `<div class="stage">${svg(260, `<rect width="800" height="260" fill="${c[4] === "bad" ? "#7f94a8" : "#cfe3d6"}"/>${kid(400, 105, 1.9, { ...BORI, mood: c[2], phone: true })}`, "자기 방에서 휴대 전화를 보는 보리")}
+    <div class="under stack"><h3>보리의 방, 같은 시각</h3><div class="phone"><div class="screen">${base}${mine}${c[1] === "dm" ? `<p class="small muted">— 하루가 보낸 새 메시지 —</p><div class="msg"><small>하루</small><span>발표 잘 들었어. 괜찮아?</span></div>` : ""}</div></div>
+    <div class="say ${c[4]}">💭 “${c[3]}”</div><div><button class="btn" data-act="chatAgain">⏪ 다른 대답도 해 보기</button></div></div></div>`;
+}
+
+/* 5. 몸 */
+const BODY = [["👀 눈", "안구 건조증", "화면을 볼 때는 눈을 덜 깜빡여서 눈이 마르고 따가워요.", "가끔 먼 곳을 바라보고 눈을 천천히 깜빡여요."],
+  ["🐢 목", "거북목", "고개를 숙이고 오래 있으면 목이 앞으로 나오고 아파요.", "화면을 눈높이로 들고, 목과 어깨를 쭉 펴요."],
+  ["✋ 손목", "손목 통증", "같은 자세로 쥐고 누르기를 반복하면 손목이 아파요.", "잠깐 내려놓고 손목을 부드럽게 돌려요."]];
+function rBody(s) {
+  s.f ??= [];
+  const spot = (i, x, y) => `<g data-act="body" data-i="${i}" role="button" tabindex="0" aria-label="${BODY[i][0]}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="34" fill="${s.f.includes(i) ? "#0f766e" : "#ffc83d"}" stroke="#fff" stroke-width="5"/><text x="${x}" y="${y + 11}" text-anchor="middle" font-size="32" font-weight="800" fill="${s.f.includes(i) ? "#fff" : "#12343b"}">${s.f.includes(i) ? "✓" : "?"}</text></g>`;
+  const L = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#fff" stroke-width="4" stroke-dasharray="7 6"/>`;
+  return stage(svg(330, `<rect width="800" height="330" fill="#f3cdb2"/><rect x="220" y="170" width="360" height="160" rx="40" fill="#c96a4a"/>${kid(400, 118, 2.4, { ...HARU, mood: "tired", phone: true })}${L(422, 122, 560, 75)}${L(385, 180, 235, 135)}${L(436, 262, 610, 235)}${spot(0, 590, 65)}${spot(1, 205, 125)}${spot(2, 640, 225)}`, "두 시간째 휴대 전화를 보는 하루"),
+    `<h3>하루가 두 시간째 화면을 보고 있어요. 물음표를 눌러 몸이 보내는 신호 3개를 찾아보세요. (${s.f.length}/3)</h3>
+    ${s.last != null ? `<div class="say"><b>${BODY[s.last][0]} · ${BODY[s.last][1]}</b><br>${BODY[s.last][2]}<br>💡 ${BODY[s.last][3]}</div>` : ""}
+    ${s.f.length === 3 && !s.rest ? `<div class="say good"><b>지금 우리도 해 볼까요?</b><br>태블릿에서 눈을 떼고 창밖 먼 곳을 10초 동안 바라보세요.</div><div><button class="btn sun big" data-act="rest">🌳 10초 쉬기 시작</button></div>` : ""}
+    ${s.rest === 1 ? `<div class="say good" style="text-align:center"><h2>🌳 먼 곳을 보세요… <span id="rs">10</span></h2></div>` : ""}
+    ${s.rest === 2 ? `<div class="say good"><b>눈이 조금 편해졌나요?</b> 이 정도 쉬는 데 10초면 충분해요.</div>` : ""}`);
+}
+
+/* 6. 게임 */
+const GAME = [["⏰ 시작하기 전에 알람을 맞춘다", "멈출 때를 미리 정해 두면 ‘한 판만 더’를 이기기 쉬워요."],
+  ["🛋 밤에는 휴대 전화를 거실에 둔다", "손이 닿지 않으면 생각도 덜 나요. 의지보다 자리를 바꾸는 방법이에요."],
+  ["💪 그냥 꾹 참는다", "참는 것만으로는 어려운 날도 있어요. 어떤 방법을 함께 쓰면 좋을까요?"]];
+function rGame(s) {
+  s.n ??= 0;
+  const min = 21 * 60 + 30 + s.n * 25, h = Math.floor(min / 60) % 24, mm = String(min % 60).padStart(2, "0");
+  const clock = min >= 1440 ? `밤 ${h || 12}:${mm}` : `밤 ${h - 12}:${mm}`, slp = 7 * 60 + 1440 - min - 15;
+  const mood = s.n < 2 ? "smile" : s.n < 4 ? "meh" : "tired";
+  if (!s.stop) return stage(svg(290, `<rect width="800" height="290" fill="#22335c"/><rect x="70" y="35" width="170" height="130" rx="8" fill="#0f1b38"/><circle cx="190" cy="75" r="20" fill="#ffe9a3"/><path d="M155 35v130M70 100h170" stroke="#5a6b96" stroke-width="6"/>${kid(400, 130, 2, { ...HARU, mood, phone: true })}<rect x="560" y="50" width="190" height="70" rx="14" fill="#0b1226"/><text x="655" y="97" text-anchor="middle" font-size="32" font-weight="800" fill="#ffc83d">${clock}</text>`, `시계가 ${clock}을 가리키는 하루의 방`),
+    `<h3>${["내일은 학교 가는 날. 하루는 딱 한 판만 하기로 했어요.", "아깝다! 거의 이길 뻔했는데…", "드디어 이겼다! 이 기분으로 한 판 더?", "친구가 “한 판만 더 하자”고 해요.", "눈이 따갑지만 이번엔 정말 마지막…", "엄마가 부르는 소리도 못 들었어요."][s.n]}</h3>
+    <div class="row">${s.n < 5 ? `<button class="btn sun big" data-act="gameMore">🎮 한 판 더 (25분)</button>` : ""}<button class="btn big" data-act="gameStop">🌙 그만하고 자기</button></div>`);
+  const m2 = slp >= 540 ? "smile" : slp >= 480 ? "meh" : "tired";
+  return stage(svg(260, `<rect width="800" height="260" fill="#ffe7a8"/><circle cx="110" cy="70" r="38" fill="#ffb52e"/>${kid(400, 105, 1.9, { ...HARU, mood: m2 })}<rect x="560" y="130" width="180" height="90" rx="6" fill="#0f766e"/><text x="650" y="184" text-anchor="middle" font-size="28" fill="#fff">3학년 교실</text>`, "다음 날 아침 교실에 있는 하루"),
+    `<h3>다음 날 아침. 하루는 ${s.n ? `‘한 판 더’를 ${s.n}번 하고 ` : ""}${Math.floor(slp / 60)}시간 ${slp % 60 ? slp % 60 + "분 " : ""}잤어요.</h3>
+    <div class="say ${s.n < 2 ? "good" : "bad"}">${s.n < 2 ? "비교적 일찍 멈춰서 몸이 가벼워요. 여러분도 실제로 이렇게 멈추기 쉬운가요?" : "1교시부터 눈이 감기고 친구 말에도 짜증이 나요. 초등학생에게는 9시간 넘는 잠이 필요해요."}</div>
+    <h3>어떻게 하면 멈추기가 쉬워질까요?</h3><div class="opts">${GAME.map((g, i) => opt("game", i, g[0], s.c === i)).join("")}</div>${s.c != null ? `<div class="say">${GAME[s.c][1]}</div>` : ""}`);
+}
+const finished = (id, s) => ({ walk: s.phase === 3, bus: s.c != null, photo: s.c === "ask", chat: !!s.flip, body: s.rest === 2, game: s.c != null })[id];
+
+/* ───────── 학생 화면 ───────── */
+const nScenes = w => Object.keys(w.scenes).length;
+const wrote = w => w.pick && w.w1.trim().length >= 5 && w.w2.trim().length >= 5;
+const pOK = p => p.when.trim().length >= 2 && p.what.trim().length >= 5;
+const STEPS = [["home", "1 겪어 보기"], ["check", "2 돌아보기"], ["write", "3 생각 쓰기"], ["promise", "4 약속하기"]];
+const canGo = v => { const w = W(); return v === "home" || ((v === "check" || v === "write") ? nScenes(w) >= 3 : wrote(w)); };
+function nav() {
+  const w = W(), ok = { home: nScenes(w) === 6, check: w.checked, write: wrote(w), promise: !!w.sent };
+  const cur = ui.view === "scene" ? "home" : ui.view === "final" ? "promise" : ui.view;
+  return `<nav class="steps" aria-label="활동 순서">${STEPS.map(([k, t]) => `<button data-act="go" data-v="${k}" class="${cur === k ? "on" : ""} ${ok[k] ? "ok" : ""}" ${cur === k ? 'aria-current="step"' : ""} ${canGo(k) ? "" : "disabled"}>${t}${ok[k] ? " ✓" : ""}</button>`).join("")}</nav>`;
+}
+function head() {
+  const n = state.outbox.length;
+  $("#hr").innerHTML = (n && ready() ? `<button class="chip warn" data-act="resend">📮 못 보낸 약속 ${n}</button>` : "") +
+    (state.me && ui.view !== "teacher" ? `<button class="chip" data-act="logout">${state.me.num}번 ${esc(state.me.name)} · 바꾸기</button>` : "") +
+    (ui.view === "teacher" ? `<button class="chip" data-act="home">학생 화면</button>` : `<button class="chip" data-act="teacher">선생님</button>`);
+}
+function draw() {
+  head();
+  if (ui.view === "teacher") return drawTeacher();
+  if (!state.me) return drawLogin();
+  ({ home: drawHome, scene: drawScene, check: drawCheck, write: drawWrite, promise: drawPromise, final: drawFinal })[ui.view]();
+}
+function go(v) { stopTimers(); app.classList.remove("playing"); ui.view = v; draw(); scrollTo(0, 0); }
+
+function drawLogin() {
+  app.innerHTML = `<section class="login"><div class="pic"><svg viewBox="0 0 400 380" aria-hidden="true"><circle cx="325" cy="70" r="34" fill="#ffc83d"/><path d="M0 300Q100 230 200 290T400 270V380H0Z" fill="#6bb58a"/>${kid(200, 175, 2.7, { ...HARU, phone: true })}<g font-size="38"><text x="40" y="110">💬</text><text x="300" y="165">🎮</text><text x="55" y="215">📷</text></g></svg></div>
+    <form data-form="login"><h1>하루의<br>스마트폰 하루</h1><p>‘하루’라는 친구가 되어 스마트폰과 함께 하루를 보내고, 나만의 약속을 만들어요.</p>
+    <label class="f">번호<select class="in" id="lgN"><option value="">번호 고르기</option>${Array.from({ length: MAX_NUM }, (_, i) => `<option>${i + 1}</option>`).join("")}</select></label>
+    <label class="f">이름<input class="in" id="lgM" maxlength="8" autocomplete="off" placeholder="내 이름"></label>
+    <button class="btn sun big">하루 시작하기</button></form></section>`;
+}
+function drawHome() {
+  const w = W(), n = nScenes(w);
+  app.innerHTML = nav() + `<div class="stack"><div class="row between"><div><h1>하루의 하루를 따라가 볼까요?</h1><p class="muted">${n < 3 ? "장면을 3개 이상 겪으면 다음 활동이 열려요." : n < 6 ? "다음 활동으로 가도 되고, 남은 장면을 더 겪어 봐도 돼요." : "여섯 장면을 모두 겪었어요!"}</p></div>${n >= 3 ? `<button class="btn main big" data-act="go" data-v="check">돌아보기로 가기 →</button>` : ""}</div>
+    <div class="day">${SCENES.map(s => `<button class="spot" data-act="open" data-id="${s.id}">${s.pic}<span class="t"><span class="clock">${s.time}</span><b>${s.title}</b></span>${w.scenes[s.id] ? `<span class="done">✓ 겪었어요</span>` : ""}</button>`).join("")}</div></div>`;
+}
+function drawScene() {
+  const sc = scene(ui.scene), w = W(), s = ui.s;
+  app.classList.toggle("playing", sc.id === "walk" && s.phase === 1);
+  const body = sc.render(s), end = finished(sc.id, s) || s.end;
+  if (end && !s.end) { s.end = true; w.scenes[sc.id] = 1; save(); }
+  const next = SCENES.find(x => !w.scenes[x.id]);
+  app.innerHTML = nav() + `<div class="stack"><div class="row between"><h2><span class="muted">${sc.time}</span> ${sc.title}</h2><button class="btn sm" data-act="go" data-v="home">← 장면 목록</button></div>${body}
+    ${end ? `<section class="result stack" id="res"><div><span class="tag y">찾아낸 문제</span><h2>${sc.icon} ${sc.problem}</h2></div><p>${sc.fact}</p><h3>나는 어땠나요?</h3><div class="opts">${EXP.map((t, i) => opt("exp", i, t, w.exp[sc.id] === i)).join("")}</div><p class="muted small">솔직하게 골라요. 약속장을 완성하면 선생님께 전해지고, 친구들에게는 이름 없이 몇 명인지만 보여요.</p>
+      <div class="row">${next ? `<button class="btn main big" data-act="open" data-id="${next.id}">다음 장면: ${next.title} →</button>` : `<button class="btn main big" data-act="go" data-v="check">돌아보기로 가기 →</button>`}</div></section>` : ""}</div>`;
+}
+const CHECK = ["스마트폰 이용 시간을 조절하기 어렵다.", "스마트폰이 옆에 있으면 다른 일에 집중하기 어렵다.", "스마트폰 생각이 머리에서 떠나지 않는다.", "스마트폰을 이용하고 싶은 충동을 강하게 느낀다.", "스마트폰 이용 때문에 건강에 문제가 생긴 적이 있다.", "스마트폰 이용 때문에 가족과 심하게 다툰 적이 있다.", "스마트폰 이용 때문에 친구와 심한 갈등을 경험한 적이 있다.", "스마트폰 때문에 공부에 어려움이 있다."];
+function drawCheck() {
+  const done = ui.check.every(v => v != null), n = ui.check.filter(v => v === 1).length;
+  const r = n <= 2 ? ["😊 괜찮아요", "지금처럼 스스로 조절하는 습관을 이어 가요."] : n <= 4 ? ["🙂 주의가 필요해요", "‘예’라고 답한 것 가운데 하나를 골라 약속으로 바꿔 볼까요?"] : ["🤝 도움을 받으면 좋아요", "혼자 고치기 어려운 것은 잘못이 아니에요. 부모님이나 선생님과 이야기하고, 전문 기관에서 검사와 도움을 받을 수 있어요."];
+  app.innerHTML = nav() + `<div class="card stack"><div><h1>스마트폰을 쓰는 나의 모습</h1><p class="muted">🔒 나만 보는 활동이에요. 고른 답은 저장되지 않고 선생님께도 보내지 않아요.</p></div>
+    <div class="checks">${CHECK.map((t, i) => `<div class="ck"><span>${i + 1}. ${t}</span><span class="row"><button class="btn sm ${ui.check[i] === 1 ? "sel" : ""}" aria-pressed="${ui.check[i] === 1}" data-act="ck" data-i="${i}" data-v="1">예</button><button class="btn sm ${ui.check[i] === 0 ? "sel" : ""}" aria-pressed="${ui.check[i] === 0}" data-act="ck" data-i="${i}" data-v="0">아니요</button></span></div>`).join("")}</div>
+    ${done ? `<div class="say good"><b>‘예’ ${n}개 · ${r[0]}</b><br>${r[1]}</div>` : ""}<p class="small muted">점검표 출처: 스마트쉼센터 누리집 (사회 3-2 교과서 137쪽)</p>
+    <div class="row"><button class="btn main big" data-act="go" data-v="write">${done ? "생각 쓰기로 가기 →" : "건너뛰고 생각 쓰기 →"}</button></div></div>`;
+}
+const chips = (f, a) => `<div class="row">${a.map(t => `<button class="hint" data-act="ins" data-f="${f}" data-t="${esc(t)}">${esc(t)}…</button>`).join("")}</div>`;
+function drawWrite() {
+  const w = W();
+  app.innerHTML = nav() + `<div class="stack"><h1>내 생각을 써 볼까요?</h1>
+    <section class="card stack"><h3>1. 우리가 가장 먼저 해결해야 할 문제는 무엇일까요?</h3><div class="picks">${SCENES.map(s => `<button class="opt ${w.pick === s.id ? "sel" : ""}" aria-pressed="${w.pick === s.id}" data-act="pick" data-id="${s.id}">${s.icon} ${s.problem}</button>`).join("")}</div></section>
+    <section class="card stack"><label class="f" for="w1">2. 이 문제 때문에 누가, 어떤 어려움을 겪을까요?</label><textarea class="in" id="w1" data-f="w1" maxlength="300">${esc(w.w1)}</textarea>${chips("w1", ["나는", "친구는", "가족은", "같은 곳에 있는 사람들은"])}</section>
+    <section class="card stack"><label class="f" for="w2">3. 나쁜 줄 알면서도 왜 자꾸 이런 일이 생길까요?</label><textarea class="in" id="w2" data-f="w2" maxlength="300">${esc(w.w2)}</textarea>${chips("w2", ["왜냐하면", "그 순간에는", "나도 예전에"])}</section>
+    <div class="row"><button class="btn main big" id="toP" data-act="go" data-v="promise" ${wrote(w) ? "" : "disabled"}>약속 만들러 가기 →</button><span class="muted" id="wMsg">${wrote(w) ? "" : "문제를 고르고 두 질문에 모두 답하면 열려요."}</span></div></div>`;
+}
+const PT = [["나를 위한 약속", "내 몸과 시간을 지켜요", ["잠자기 전에", "게임을 시작할 때", "숙제할 때", "길을 걸을 때"], "나는 무엇을, 얼마나, 어디에서 할까요?"],
+  ["다른 사람을 위한 약속", "함께 사는 사람을 배려해요", ["버스나 지하철에서", "단체 대화방에서", "사진을 올리기 전에", "밥을 먹을 때"], "그 사람이 편안하려면 내가 어떤 행동을 할까요?"]];
+function nudge(p) {
+  const t = p.what.trim(); if (!t) return ["", false];
+  const v = t.match(/올바르게|바르게|잘 ?사용|잘 ?쓰|적당히|적절|조금만|열심히|예의 ?있게|안 ?좋은/);
+  if (v) return [`‘${v[0]}’는 어떤 행동일까요? 눈에 보이는 행동으로 바꿔 보세요.`, false];
+  if (t.length < 8) return ["조금만 더 자세히 써 볼까요?", false];
+  if (p.when.trim().length < 2) return ["언제, 어디에서 지킬 약속인가요?", false];
+  return ["👍 무엇을 할지 잘 보이는 약속이에요!", true];
+}
+const COLORS = [["#0f766e", "초록"], ["#d9482b", "주황"], ["#245c9e", "파랑"], ["#a8741a", "노랑"]];
+function drawPromise() {
+  const w = W();
+  app.innerHTML = nav() + `<div class="stack"><div><h1>내가 지킬 약속을 만들어요</h1><p class="muted">하나만 써도 좋고, 둘 다 쓰면 더 좋아요. 내일 바로 할 수 있는 약속이 좋은 약속이에요.</p></div>
+    ${PT.map((t, i) => { const n = nudge(w.p[i]); return `<section class="promise"><div><h2>${t[0]}</h2><span class="muted">${t[1]}</span></div>
+      <label class="f">언제, 어디에서<input class="in" data-f="p${i}when" maxlength="30" value="${esc(w.p[i].when)}" autocomplete="off"></label><div class="row">${t[2].map(x => `<button class="hint" data-act="when" data-i="${i}" data-t="${x}">${x}</button>`).join("")}</div>
+      <label class="f">이렇게 하겠습니다<textarea class="in" data-f="p${i}what" maxlength="70" style="min-height:84px" placeholder="${t[3]}">${esc(w.p[i].what)}</textarea></label><div class="nudge ${n[1] ? "ok" : ""}" id="ng${i}" aria-live="polite">${n[0]}</div></section>`; }).join("")}
+    <section class="promise"><label class="f">지키기 어려운 순간이 오면? <span class="muted small">(쓰고 싶은 사람만)</span><input class="in" data-f="hard" maxlength="50" value="${esc(w.hard)}" autocomplete="off" placeholder="누구에게 도와 달라고 할까요? 대신 무엇을 할까요?"></label></section>
+    <section class="promise"><div class="row between"><h3>손가락으로 서명해요</h3><button class="btn sm" data-act="signClear">다시 쓰기</button></div><canvas class="sign" id="sign" aria-label="서명하는 곳"></canvas>
+      <div class="row"><b>약속장 색</b>${COLORS.map((c, i) => `<button class="sw ${w.color === i ? "sel" : ""}" style="background:${c[0]}" data-act="color" data-i="${i}" aria-label="${c[1]}" aria-pressed="${w.color === i}"></button>`).join("")}</div></section>
+    <div class="row"><button class="btn sun big" id="fin" data-act="submit">약속장 완성하기</button><span class="muted" id="fMsg" aria-live="polite"></span></div></div>`;
+  initSign(); updPromise();
+}
+function updPromise() {
+  const w = W(), f = $("#fin"); if (!f) return;
+  const part = w.p.some(p => (p.when.trim() || p.what.trim()) && !pOK(p)), one = w.p.some(pOK), sg = w.sign.length > 0;
+  f.disabled = part || !one || !sg;
+  $("#fMsg").textContent = part ? "쓰다 만 약속이 있어요. ‘언제’와 ‘이렇게’를 모두 써 주세요." : !one ? "약속을 하나 이상 써 주세요." : !sg ? "서명을 해 주세요." : "";
+}
+function strokes(cx, sign, x, y, wd, ht) { // 서명 좌표는 0~1 비율로 저장, 가로세로 비 4:1 기준
+  cx.lineCap = cx.lineJoin = "round";
+  for (const st of sign) { cx.beginPath(); st.forEach(([a, b], i) => i ? cx.lineTo(x + a * wd, y + b * ht) : cx.moveTo(x + a * wd, y + b * ht)); if (st.length === 1) cx.lineTo(x + st[0][0] * wd + .1, y + st[0][1] * ht); cx.stroke(); }
+}
+function initSign() {
+  const c = $("#sign"), w = W(); if (!c) return;
+  const paint = () => { const d = devicePixelRatio || 1, r = c.getBoundingClientRect(); c.width = r.width * d; c.height = r.height * d; const x = c.getContext("2d"); x.scale(d, d); x.lineWidth = 5; x.strokeStyle = "#12343b"; strokes(x, w.sign, 0, 0, r.width, r.height); };
+  let cur = null;
+  const pt = e => { const r = c.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]; };
+  c.addEventListener("pointerdown", e => { e.preventDefault(); if (cur) return; try { c.setPointerCapture(e.pointerId); } catch { /* 무시 */ } const r = c.getBoundingClientRect(); w.signR = r.width / r.height; cur = [pt(e)]; w.sign.push(cur); paint(); });
+  c.addEventListener("pointermove", e => { if (cur) { cur.push(pt(e)); paint(); } });
+  const up = () => { if (cur) { cur = null; save(); updPromise(); } };
+  c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  ui.paintSign = paint; paint();
+}
+addEventListener("resize", () => { if ($("#sign")) ui.paintSign?.(); });
+
+/* 약속장 그림 */
+function wrap(x, text, max) {
+  const lines = []; let line = "";
+  for (const word of text.split(/\s+/)) {
+    const t = line ? line + " " + word : word;
+    if (x.measureText(t).width <= max) { line = t; continue; }
+    if (line) lines.push(line); line = "";
+    for (const ch of word) { if (x.measureText(line + ch).width > max) { lines.push(line); line = ch; } else line += ch; }
+  }
+  if (line) lines.push(line); return lines;
+}
+function cert() {
+  const w = W(), c = document.createElement("canvas"); c.width = 1200; c.height = 1560;
+  const x = c.getContext("2d"), col = COLORS[w.color][0], F = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  const text = (t, X, Y, size, color = "#12343b", weight = 700, al = "left") => { x.font = `${weight} ${size}px ${F}`; x.fillStyle = color; x.textAlign = al; x.fillText(t, X, Y); };
+  x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, 1560); x.fillStyle = col; x.fillRect(0, 0, 1200, 270);
+  text("나의 통신 약속", 600, 140, 86, "#fff", 800, "center"); text("통신수단을 올바르게 이용하기 위해 약속합니다", 600, 212, 36, "#fff", 600, "center");
+  const ps = w.p.map((p, i) => ({ t: PT[i][0], s: `${p.when.trim()} ${p.what.trim()}`, ok: pOK(p) })).filter(p => p.ok);
+  const blk = ps.map(p => [p.t, p.s]); if (w.hard.trim()) blk.push(["지키기 어려운 순간이 오면", w.hard.trim()]);
+  let size = 54, lay, H;
+  do { x.font = `700 ${size}px ${F}`; lay = blk.map(b => wrap(x, b[1], 1000)); H = lay.reduce((a, l) => a + 62 + l.length * size * 1.4 + 46, 0); size -= 2; } while (H > 770 && size > 24);
+  size += 2; let y = 340 + Math.max(0, (770 - H) / 2);
+  blk.forEach((b, i) => { text(b[0], 100, y + 10, 32, col, 800); y += 62; for (const l of lay[i]) { text(l, 100, y + size * .85, size); y += size * 1.4; } y += 46; });
+  x.fillStyle = "#c9dcd9"; x.fillRect(100, 1130, 1000, 3);
+  text("일주일 지킴표 · 지킨 날에 색칠해요", 100, 1190, 30, "#54706f", 700);
+  for (let i = 0; i < 7; i++) { x.beginPath(); x.arc(150 + i * 150, 1265, 44, 0, 7); x.lineWidth = 5; x.strokeStyle = col; x.stroke(); text(`${i + 1}일`, 150 + i * 150, 1276, 30, "#54706f", 700, "center"); }
+  text(new Date(w.sent || Date.now()).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" }), 100, 1450, 34, "#54706f", 600);
+  text(`${state.me.num}번 ${state.me.name}`, 100, 1505, 46, "#12343b", 800);
+  x.strokeStyle = "#12343b"; x.lineWidth = 6; const rt = w.signR || 4, sw = Math.min(520, 180 * rt), sh = sw / rt; strokes(x, w.sign, 1100 - sw, 1360 + (180 - sh) / 2, sw, sh);
+  return c;
+}
+const certName = () => `나의통신약속_${state.me.num}번_${state.me.name}.png`;
+function drawFinal() {
+  const w = W(), sent = !state.outbox.includes(meKey());
+  const st = !ready() ? `<div class="say">이 태블릿에 저장했어요. 약속장을 선생님께 보여 드리세요.</div>` : ui.sending ? `<div class="say">선생님께 보내는 중이에요…</div>` : sent ? `<div class="say good">📮 선생님께 잘 전달됐어요!</div>` : `<div class="say bad">아직 보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.<br><button class="btn sm" data-act="resend">다시 보내기</button></div>`;
+  app.innerHTML = nav() + `<div class="final"><img class="cert" alt="${esc(state.me.name)}의 약속장" src="${cert().toDataURL("image/png")}">
+    <div class="stack noprint"><h1>약속장이 완성됐어요!</h1>${st}
+    <div class="row"><button class="btn main" data-act="png">🖼 그림으로 저장</button><button class="btn" data-act="print">🖨 인쇄</button><button class="btn" data-act="go" data-v="promise">✏️ 고치기</button></div>
+    <section class="card stack"><h3>꼭! 기억해요</h3><label class="f"><span>통신수단을 올바르게 이용하지 않으면 몸과 마음의 (ㄱㄱ)을 해치고, 다른 사람에게 피해를 주기도 합니다.</span><input class="in" id="qz" maxlength="4" autocomplete="off" placeholder="두 글자" value="${esc(ui.qz || "")}"></label>
+      <p><b>통신 예절을 지키며 통신수단을 올바르게 사용해야 합니다.</b></p><div class="opts two">${opt("ox", 1, "⭕ 맞아요", ui.ox === 1)}${opt("ox", 0, "❌ 아니에요", ui.ox === 0)}</div><button class="btn sun" data-act="quiz">확인</button><div id="qr" aria-live="polite"></div></section>
+    <section class="card stack"><h3>짝과 이야기해요</h3><p>약속을 서로 읽어 주고 물어보세요. “이 약속을 지키기 가장 어려운 때는 언제일까?”</p></section></div></div>`;
+}
+
+/* ───────── 보내기 ───────── */
+async function api(params, body) {
+  const u = new URL(state.url); if (params) { for (const k in params) u.searchParams.set(k, params[k]); u.searchParams.set("_", Date.now()); }
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
+  try {
+    const r = await fetch(u, body ? { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ac.signal } : { signal: ac.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || "실패"); return j;
+  } finally { clearTimeout(t); }
+}
+async function flush() {
+  if (!ready() || !state.outbox.length || ui.sending) return;
+  ui.sending = true;
+  for (const id of [...state.outbox]) {
+    const r = state.records[id]; if (!r) { state.outbox = state.outbox.filter(x => x !== id); continue; }
+    try { await api(null, { action: "save", record: r }); if (state.records[id].savedAt === r.savedAt) state.outbox = state.outbox.filter(x => x !== id); } catch { /* 보관했다가 다시 보냄 */ }
+  }
+  ui.sending = false; save(); head();
+  if (ui.view === "final" && state.me) { ui.qz = $("#qz")?.value; drawFinal(); }
+}
+function submit() {
+  const w = W(), id = meKey(); w.sent = new Date().toISOString();
+  state.records[id] = { id, num: state.me.num, name: state.me.name, scenes: Object.keys(w.scenes), exp: { ...w.exp }, pick: w.pick, w1: w.w1.trim(), w2: w.w2.trim(),
+    p: w.p.map(p => pOK(p) ? `${p.when.trim()} ${p.what.trim()}` : ""), hard: w.hard.trim(), savedAt: w.sent };
+  if (!state.outbox.includes(id)) state.outbox.push(id);
+  save(); ui.qz = ""; ui.ox = null; const f = flush(); go("final"); return f;
+}
+function script() {
+  return `// 하루의 스마트폰 하루 · 학생 약속 모으기 코드
+var TEACHER_KEY = '${state.key}';
+var SCENE = ${JSON.stringify(Object.fromEntries(SCENES.map(s => [s.id, s.problem])))};
+var HEAD = ['id','제출 시각','번호','이름','고른 문제','누가 어떤 어려움을','왜 자꾸 생길까','나를 위한 약속','다른 사람을 위한 약속','어려운 순간에는','data'];
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  try {
+    if (p.key !== TEACHER_KEY) return out_({ ok: false, error: 'KEY' });
+    if (p.action === 'ping') return out_({ ok: true });
+    if (p.action === 'all') return out_({ ok: true, records: records_() });
+    return out_({ ok: false, error: 'ACTION' });
+  } catch (err) { return out_({ ok: false, error: String(err) }); }
+}
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    var b = JSON.parse(e.postData.contents);
+    return out_(b.action === 'save' ? save_(b.record) : { ok: false, error: 'ACTION' });
+  } catch (err) { return out_({ ok: false, error: String(err) }); }
+  finally { lock.releaseLock(); }
+}
+function sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('통신 약속');
+  if (!sh) { sh = ss.insertSheet('통신 약속'); sh.appendRow(HEAD); sh.setFrozenRows(1); }
+  return sh;
+}
+function records_() {
+  var sh = sheet_(), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, HEAD.length, n - 1, 1).getValues().map(function (r) {
+    try { return JSON.parse(r[0]); } catch (err) { return null; }
+  }).filter(function (x) { return x; });
+}
+function cut_(v, n) { return String(v == null ? '' : v).slice(0, n); }
+function cell_(v) { return /^[=+\\-@']/.test(v) ? "'" + v : v; }
+function save_(r) {
+  if (!r || !SCENE[r.pick]) return { ok: false, error: 'RECORD' };
+  var num = parseInt(r.num, 10), name = cut_(r.name, 8);
+  if (!(num >= 1 && num <= 60) || !name || r.id !== num + '_' + name) return { ok: false, error: 'STUDENT' };
+  var exp = {}, p = r.p || [];
+  Object.keys(SCENE).forEach(function (k) { var v = (r.exp || {})[k]; if (v === 0 || v === 1 || v === 2) exp[k] = v; });
+  var c = { id: r.id, num: num, name: name, exp: exp, pick: r.pick, w1: cut_(r.w1, 300), w2: cut_(r.w2, 300),
+    scenes: (r.scenes || []).filter(function (k) { return SCENE[k]; }).slice(0, 6),
+    p: [cut_(p[0], 110), cut_(p[1], 110)], hard: cut_(r.hard, 50), savedAt: cut_(r.savedAt, 30) };
+  var row = [cell_(c.id), new Date(), num, cell_(name), SCENE[c.pick], cell_(c.w1), cell_(c.w2), cell_(c.p[0]), cell_(c.p[1]), cell_(c.hard), JSON.stringify(c)];
+  var sh = sheet_(), n = sh.getLastRow(), ids = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues() : [];
+  for (var i = 0; i < ids.length; i++) if (ids[i][0] === c.id) { sh.getRange(i + 2, 1, 1, row.length).setValues([row]); return { ok: true }; }
+  sh.appendRow(row);
+  return { ok: true };
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }`;
+}
+
+/* ───────── 선생님 화면 ───────── */
+const hash = p => { let h = 2166136261; for (const c of "commpromise:" + p) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
+const recs = () => Object.values(state.records).sort((a, b) => a.num - b.num);
+const joinLink = () => location.href.split("#")[0] + "#join=" + encodeURIComponent(state.url);
+async function sync(quiet) {
+  if (!ready() || ui.busy) return; ui.busy = true;
+  try {
+    const j = await api({ action: "all", key: state.key }); let ch = 0;
+    for (const r of j.records || []) { if (!r?.id) continue; const c = state.records[r.id]; if (!c || String(r.savedAt) > String(c.savedAt)) { state.records[r.id] = r; ch++; } }
+    state.last = new Date().toISOString(); ui.err = ""; save(); if (!quiet) toast(ch ? `새 약속 ${ch}개를 불러왔어요.` : "최신 상태예요.");
+    ui.busy = false; if (ui.view === "teacher" && unlocked && ui.tab !== "set") drawTeacher();
+  } catch (e) { ui.err = e.message === "KEY" ? "교사 키가 맞지 않아요. 설정의 코드를 다시 붙여넣어 주세요." : "불러오지 못했어요: " + e.message; if (!quiet) toast(ui.err); }
+  finally { ui.busy = false; }
+}
+setInterval(() => { if (ui.view === "teacher" && unlocked && ui.tab !== "set" && !document.hidden) sync(true); }, 30000);
+function drawTeacher() {
+  if (!state.pin || !unlocked) {
+    app.innerHTML = `<form class="card stack" style="max-width:440px;margin:auto" data-form="${state.pin ? "unlock" : "setpin"}"><h2>${state.pin ? "선생님 비밀번호" : "선생님 비밀번호 만들기"}</h2><p class="muted">${state.pin ? "숫자 4자리를 넣어 주세요." : "학생이 열지 못하도록 숫자 4자리를 정해 주세요. 이 기기에만 저장돼요."}</p><input class="in" id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비밀번호 숫자 4자리"><button class="btn main">${state.pin ? "열기" : "저장"}</button>${state.pin ? `<button type="button" class="btn sm red" data-act="wipe">잊어버렸어요 (이 기기 기록 모두 지우기)</button>` : ""}</form>`; return;
+  }
+  const R = recs(), T = [["wall", "약속 게시판"], ["stat", "우리 반 결과"], ["list", "학생별 글"], ["plan", "수업 흐름"], ["set", "설정"]];
+  let b = "";
+  const empty = `<div class="card"><h3>아직 모인 약속이 없어요</h3><p class="muted">학생이 약속장을 완성하면 여기에 나타나요.${ready() ? "" : " 학생마다 다른 태블릿을 쓰면 ‘설정’에서 구글 시트를 먼저 연결해 주세요."}</p></div>`;
+  if (ui.tab === "wall") {
+    const V = R.filter(r => !state.hidden.includes(r.id));
+    b = !R.length ? empty : `<div class="row noprint"><button class="btn sm" data-act="tg" data-k="names">${ui.names ? "이름 가리기" : "이름 보이기"}</button><button class="btn sm" data-act="tg" data-k="big">${ui.big ? "글자 작게" : "글자 크게"}</button><button class="btn sm" data-act="print">인쇄</button>${state.hidden.length ? `<button class="btn sm" data-act="unhide">가린 약속 ${state.hidden.length}개 되돌리기</button>` : ""}</div>
+      <div class="wall ${ui.big ? "bigt" : ""}">${V.map(r => `<article class="note">${r.p.filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("")}<div class="row between">${ui.names ? `<b class="small">${r.num}번 ${esc(r.name)}</b>` : "<span></span>"}<button class="noprint" data-act="hide" data-id="${esc(r.id)}">가리기</button></div></article>`).join("")}</div>`;
+  } else if (ui.tab === "stat") {
+    const bar = (l, n) => `<div class="bar"><span>${l}</span><i style="width:${n / Math.max(1, R.length) * 100}%"></i><b>${n}명</b></div>`;
+    b = !R.length ? empty : `<section class="card"><h2>가장 먼저 해결해야 할 문제 <span class="muted small">${R.length}명</span></h2>${SCENES.map(s => bar(s.problem, R.filter(r => r.pick === s.id).length)).join("")}</section><section class="card"><h2>“나도 그런 적이 있어요”</h2><p class="muted small">이름 없이 수만 보여요.</p>${SCENES.map(s => bar(s.problem, R.filter(r => r.exp?.[s.id] === 0).length)).join("")}</section>`;
+  } else if (ui.tab === "list") {
+    b = !R.length ? empty : `<div class="row noprint"><button class="btn sm" data-act="csv">엑셀용 파일(CSV) 받기</button></div><div class="card tw"><table><thead><tr><th>학생</th><th>고른 문제</th><th>누가, 어떤 어려움을</th><th>왜 자꾸 생길까</th><th>약속</th><th>어려운 순간에는</th></tr></thead><tbody>${R.map(r => `<tr><td class="n">${r.num}번 ${esc(r.name)}</td><td>${esc(scene(r.pick)?.problem)}</td><td>${esc(r.w1)}</td><td>${esc(r.w2)}</td><td>${r.p.filter(Boolean).map(esc).join("<br>")}</td><td>${esc(r.hard)}</td></tr>`).join("")}</tbody></table></div>`;
+  } else if (ui.tab === "plan") {
+    b = `<div class="card tw"><h2>40분 수업 흐름 (예시)</h2><table><thead><tr><th>시간</th><th>활동</th><th>이렇게 물어보세요</th></tr></thead><tbody>
+      <tr><td class="n">5분</td><td>PPT 3~5쪽 복습, ‘좀비’ 영상</td><td>이 좀비는 왜 생겼을까요?</td></tr>
+      <tr><td class="n">13분</td><td>겪어 보기: 등굣길은 다 함께, 나머지는 각자</td><td>눈앞에 있었는데 왜 못 봤을까요? 보리의 휴대 전화로 바꿔 보니 무엇이 달라졌나요?</td></tr>
+      <tr><td class="n">4분</td><td>돌아보기 (결과는 학생만 봄)</td><td>결과를 묻지 말고, 도움이 필요하면 조용히 찾아오도록 안내해 주세요.</td></tr>
+      <tr><td class="n">7분</td><td>생각 쓰기</td><td>나쁜 줄 알면서도 왜 하게 될까요?</td></tr>
+      <tr><td class="n">7분</td><td>약속하기와 서명</td><td>내일 바로 할 수 있나요? 지켰는지 눈으로 확인할 수 있나요?</td></tr>
+      <tr><td class="n">4분</td><td>약속 게시판 함께 보기</td><td>우리 반 모두의 약속으로 삼고 싶은 것은 무엇인가요?</td></tr></tbody></table></div>`;
+  } else {
+    b = `<section class="card stack"><div class="row between"><h2>태블릿 여러 대의 약속 모으기</h2><span class="tag ${ready() ? "" : "off"}">${ready() ? "주소 저장됨" : "연결 안 됨"}</span></div>
+      <ol class="how"><li><a href="https://sheets.new" target="_blank" rel="noopener">새 구글 시트</a>에서 <b>확장 프로그램 → Apps Script</b>를 열어요.</li><li>원래 있던 내용을 지우고 아래 코드를 붙여넣은 뒤 저장해요.</li><li><b>배포 → 새 배포 → 웹 앱</b>. 실행은 <b>나</b>, 액세스 권한은 <b>모든 사용자</b>로 배포해요.</li><li>나온 웹 앱 URL을 아래에 넣고 연결한 뒤, 학생용 링크를 나누어 줘요.</li></ol>
+      <textarea class="code" readonly aria-label="Apps Script 코드">${esc(script())}</textarea><div><button class="btn sm" data-act="cpCode">코드 복사</button></div>
+      <form data-form="url" class="stack"><label class="f">웹 앱 URL<input class="in" id="url" value="${esc(state.url)}" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"></label><div class="row"><button class="btn main">연결</button>${ready() ? `<button type="button" class="btn" data-act="cpJoin">학생용 링크 복사</button><button type="button" class="btn red" data-act="off">연결 끊기</button>` : ""}</div></form>
+      ${location.protocol === "file:" ? `<div class="say">지금은 내 컴퓨터의 파일로 열려 있어요. 웹 주소로 연 다음 학생용 링크를 복사해야 태블릿에서 열려요.</div>` : ""}
+      <details><summary>다른 컴퓨터에서도 선생님 화면 보기</summary><form data-form="key" class="stack"><p class="small muted">다른 컴퓨터의 이 칸에 아래 교사 키를 똑같이 넣고, 웹 앱 URL도 연결하세요. 학생에게는 보여 주지 마세요.</p><input class="in" id="tkey" value="${esc(state.key)}" aria-label="교사 키" spellcheck="false"><div><button class="btn sm">교사 키 저장</button></div></form></details></section>
+      <section class="card stack"><h2>이 기기의 기록</h2><p class="muted">약속 ${R.length}개가 저장돼 있어요. 지워도 구글 시트의 기록은 남아요.</p><div><button class="btn sm red" data-act="clear">이 기기의 학생 기록 지우기</button></div></section>`;
+  }
+  app.innerHTML = `<div class="stack"><div class="tabs noprint">${T.map(t => `<button class="btn sm ${ui.tab === t[0] ? "on" : ""}" data-act="tab" data-k="${t[0]}">${t[1]}</button>`).join("")}<button class="btn sm" data-act="lock" style="margin-left:auto">잠그기</button></div>
+    ${ui.tab !== "set" && ui.tab !== "plan" ? `<div class="row noprint small muted">${ready() ? `${ui.err ? esc(ui.err) : state.last ? "마지막 불러오기 " + new Date(state.last).toLocaleTimeString("ko-KR") : "아직 불러오지 않았어요"} <button class="btn sm" data-act="sync">새로 불러오기</button>` : "이 기기에서 쓴 약속만 보여요."}</div>` : ""}${b}</div>`;
+}
+function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function csv() {
+  const q = v => { v = String(v ?? ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
+  const rows = [["번호", "이름", "고른 문제", "누가 어떤 어려움을", "왜 자꾸 생길까", "나를 위한 약속", "다른 사람을 위한 약속", "어려운 순간에는", "제출 시각"], ...recs().map(r => [r.num, r.name, scene(r.pick)?.problem, r.w1, r.w2, r.p[0], r.p[1], r.hard, new Date(r.savedAt).toLocaleString("ko-KR")])];
+  dl(new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }), "통신약속_기록.csv");
+}
+async function copy(t, m) { try { await navigator.clipboard.writeText(t); toast(m); } catch { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch { /* 무시 */ } a.remove(); toast(ok ? m : "복사하지 못했어요."); } }
+async function png() {
+  const blob = await new Promise(r => cert().toBlob(r, "image/png")), file = new File([blob], certName(), { type: "image/png" });
+  if (matchMedia("(pointer:coarse)").matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  dl(blob, certName());
+}
+
+/* ───────── 누르기 ───────── */
+const toRes = () => { if (ui.s.end && !ui.s.shown) { ui.s.shown = true; } };
+const re = () => { draw(); toRes(); };
+function spread() { const s = ui.s; if (s.k < 3) later(() => { if (ui.s !== s) return; s.k++; draw(); if (s.k < 3) spread(); }, 1100); }
+const A = {
+  home: () => go("home"), go: d => { if (canGo(d.v)) go(d.v); }, teacher: () => { go("teacher"); if (unlocked) sync(true); },
+  logout: () => { if (confirm("다른 친구로 바꿀까요? 지금까지 쓴 글은 이 태블릿에 남아 있어요.")) { state.me = null; ui.check = Array(8).fill(null); ui.qz = ""; ui.ox = null; save(); go("home"); } },
+  open: d => { ui.scene = d.id; ui.s = {}; go("scene"); },
+  exp: d => { W().exp[ui.scene] = +d.i; save(); draw(); },
+  walkStart: () => startWalk(), walkSee: d => { ui.s.see[d.i] = !ui.s.see[d.i]; draw(); }, walkLight: d => { ui.s.light = +d.i; draw(); }, walkCheck: () => { ui.s.phase = 3; draw(); scrollTo(0, 0); },
+  bus: d => { ui.s.c = +d.i; re(); },
+  photo: d => { ui.s.c = d.i; ui.s.k = 0; ui.s.del = false; if (d.i !== "ask") { ui.s.tried = true; spread(); } re(); }, photoDel: () => { ui.s.del = true; draw(); }, photoReset: () => { stopTimers(); ui.s.c = null; ui.s.tried = true; draw(); },
+  chat: d => { ui.s.c = +d.i; ui.s.seen.push(+d.i); draw(); }, chatFlip: () => { ui.s.flip = true; re(); scrollTo(0, 0); }, chatAgain: () => { ui.s.flip = false; ui.s.c = null; draw(); scrollTo(0, 0); },
+  body: d => { const s = ui.s, i = +d.i; if (s.rest === 1) return; if (!s.f.includes(i)) s.f.push(i); s.last = i; draw(); },
+  rest: () => { const s = ui.s; s.rest = 1; draw(); for (let i = 1; i <= 10; i++) later(() => { if (i === 10) { s.rest = 2; re(); } else { const e = $("#rs"); if (e) e.textContent = 10 - i; } }, i * 1000); },
+  gameMore: () => { ui.s.n++; draw(); }, gameStop: () => { ui.s.stop = true; draw(); }, game: d => { ui.s.c = +d.i; re(); },
+  ck: d => { ui.check[d.i] = +d.v; if (ui.check.every(v => v != null)) { W().checked = true; save(); } draw(); },
+  pick: d => { W().pick = d.id; save(); draw(); },
+  ins: d => { const t = $("#" + d.f), v = t.value; t.value = (v && !/\s$/.test(v) ? v + " " : v) + d.t + " "; t.value = t.value.slice(0, 300); t.focus(); t.dispatchEvent(new Event("input", { bubbles: true })); },
+  when: d => { const t = $(`[data-f=p${d.i}when]`); t.value = d.t; t.dispatchEvent(new Event("input", { bubbles: true })); },
+  signClear: () => { W().sign.length = 0; save(); ui.paintSign(); updPromise(); },
+  color: d => { W().color = +d.i; save(); document.querySelectorAll(".sw").forEach((b, i) => { b.classList.toggle("sel", i === +d.i); b.setAttribute("aria-pressed", i === +d.i); }); },
+  submit, resend: async () => { await flush(); toast(state.outbox.length ? "아직 보내지 못했어요. 인터넷을 확인해 주세요." : "모두 보냈어요!"); },
+  png, print: () => print(), ox: d => { ui.qz = $("#qz").value; ui.ox = +d.i; drawFinal(); },
+  quiz: () => { const a = $("#qz").value.trim() === "건강", b = ui.ox === 1; ui.qz = $("#qz").value; $("#qr").innerHTML = `<div class="say ${a && b ? "good" : ""}">${a && b ? "🎉 딱 맞아요! 오늘 배운 내용을 잘 기억하고 있어요." : !a ? "첫 번째를 다시 볼까요? 힌트: 하루의 눈, 목, 손목을 떠올려 보세요." : "두 번째 문장을 다시 읽어 보세요."}</div>`; },
+  tab: d => { ui.tab = d.k; drawTeacher(); }, tg: d => { ui[d.k] = !ui[d.k]; drawTeacher(); }, lock: () => { setUnlocked(false); drawTeacher(); }, sync: () => sync(false),
+  hide: d => { state.hidden.push(d.id); save(); drawTeacher(); }, unhide: () => { state.hidden = []; save(); drawTeacher(); }, csv,
+  cpCode: () => copy(script(), "코드를 복사했어요."), cpJoin: () => copy(joinLink(), "학생용 링크를 복사했어요."),
+  off: () => { if (confirm("구글 시트 연결을 끊을까요? 시트의 기록은 남아요.")) { state.url = ""; save(); drawTeacher(); } },
+  clear: () => { if (confirm("이 기기의 학생 글과 약속을 모두 지울까요? 되돌릴 수 없어요.")) { state.work = {}; state.records = {}; state.outbox = []; state.hidden = []; state.me = null; save(); drawTeacher(); toast("지웠어요."); } },
+  wipe: () => { if (confirm("이 기기의 모든 기록과 설정을 지울까요? 되돌릴 수 없어요.")) { try { localStorage.removeItem(KEY); } catch { /* 무시 */ } location.reload(); } }
+};
+document.addEventListener("click", e => { const t = e.target.closest("[data-act]"); if (t && !t.disabled) A[t.dataset.act]?.(t.dataset); });
+document.addEventListener("keydown", e => { const t = e.target.closest?.("g[data-act]"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); A[t.dataset.act](t.dataset); } });
+document.addEventListener("input", e => {
+  if (e.target.id === "vol") { const s = ui.s; s.v = +e.target.value; s.max = Math.max(s.max, s.v); $("#busPic").innerHTML = bus(s.v); $("#vv").textContent = s.v; if (s.max >= 75) $("#busQ").hidden = false; return; }
+  const f = e.target.dataset.f; if (!f) return; const w = W(), v = e.target.value, m = f.match(/^p(\d)(when|what)$/);
+  if (m) { w.p[m[1]][m[2]] = v; const n = nudge(w.p[m[1]]), el = $("#ng" + m[1]); el.textContent = n[0]; el.classList.toggle("ok", n[1]); updPromise(); } else w[f] = v;
+  if (f === "w1" || f === "w2") { const ok = wrote(w); $("#toP").disabled = !ok; $("#wMsg").textContent = ok ? "" : "문제를 고르고 두 질문에 모두 답하면 열려요."; }
+  save();
+});
+document.addEventListener("submit", async e => {
+  e.preventDefault(); const k = e.target.dataset.form;
+  if (k === "login") { const num = +$("#lgN").value, name = $("#lgM").value.replace(/\s/g, ""); if (!num) return toast("번호를 골라 주세요."); if (name.length < 2) return toast("이름을 써 주세요."); state.me = { num, name }; W(); save(); go("home"); flush(); }
+  if (k === "setpin" || k === "unlock") { const v = $("#pin").value; if (!/^\d{4}$/.test(v)) return toast("숫자 4자리를 넣어 주세요."); if (k === "unlock" && hash(v) !== state.pin) { $("#pin").value = ""; return toast("비밀번호가 맞지 않아요."); } state.pin = hash(v); save(); setUnlocked(true); drawTeacher(); sync(true); }
+  if (k === "key") { const v = $("#tkey").value.trim(); if (!/^[0-9a-f]{24}$/.test(v)) return toast("교사 키 24글자를 그대로 넣어 주세요."); state.key = v; save(); drawTeacher(); toast("교사 키를 저장했어요."); }
+  if (k === "url") { const u = $("#url").value.trim(); if (!URL_OK.test(u)) return toast("/exec로 끝나는 웹 앱 URL을 넣어 주세요."); state.url = u; save(); toast("연결을 확인하고 있어요…");
+    try { await api({ action: "ping", key: state.key }); toast("연결됐어요! 학생용 링크를 나누어 주세요."); } catch (x) { toast(x.message === "KEY" ? "교사 키가 달라요. 지금 코드를 다시 붙여넣고 새 버전으로 배포해 주세요." : "연결하지 못했어요. 액세스 권한이 ‘모든 사용자’인지 확인해 주세요."); } drawTeacher(); flush(); }
+});
+addEventListener("online", flush);
+draw(); flush();
+})();
+</script>
+</body>
+</html>
