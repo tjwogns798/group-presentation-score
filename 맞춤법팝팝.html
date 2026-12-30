@@ -1,0 +1,1673 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>몽글 Pop Pop! 맞춤법</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: one arcade screen centered, controls under it, info in a tabbed drawer; single dark arcade look by choice */
+:root {
+  color-scheme: dark;
+  --bg: #0d0b1f;
+  --panel: #17142f;
+  --panel-2: #211c45;
+  --line: #2e2858;
+  --fg: #ece8ff;
+  --muted: #a09ac9;
+  --mint: #5fe3b0;
+  --peach: #ffb36b;
+  --pink: #ff6fa8;
+  --gold: #ffe066;
+  --display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --pixel: "Press Start 2P", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html, body { min-height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  -webkit-user-select: none; user-select: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bar { width: min(100%, 768px); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.logo { font-family: var(--display); font-size: 1.45rem; letter-spacing: .01em; white-space: nowrap; }
+.logo b { color: var(--mint); font-weight: 400; }
+.logo .home { font-size: .9rem; color: var(--muted); text-decoration: none; margin-right: 10px; vertical-align: middle; }
+.logo .home:hover { color: var(--fg); }
+.logo i { color: var(--peach); font-style: normal; }
+.logo small { font-family: var(--display); font-size: 1rem; color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; }
+button {
+  font-family: var(--display); font-size: 1rem; color: var(--fg);
+  background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
+  padding: 6px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--mint); background: var(--panel-2); }
+.screen {
+  width: min(100%, 768px, max(260px, calc((100dvh - 190px) * 256 / 224)));
+  aspect-ratio: 256 / 224; max-width: 100%;
+  position: relative; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 0 0 3px var(--line), 0 12px 40px rgba(0,0,0,.5);
+}
+canvas#game { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; background: var(--bg); touch-action: none; }
+canvas:focus { outline: none; }
+
+/* name entry over the screen */
+.entry { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(13,11,31,.72); padding: 12px; }
+.entry-box { width: min(100%, 340px); background: var(--panel); border: 2px solid var(--gold); border-radius: 14px; padding: 16px; display: grid; gap: 10px; text-align: center; }
+.entry-box h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.35rem; color: var(--gold); }
+.entry-box p { margin: 0; color: var(--muted); font-size: .92rem; }
+.entry-box strong { color: var(--fg); font-variant-numeric: tabular-nums; }
+.entry-box input { font: inherit; font-size: 1.1rem; text-align: center; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 8px; width: 100%; -webkit-user-select: text; user-select: text; }
+.entry-row { display: flex; gap: 8px; justify-content: center; }
+.entry-row .save { border-color: var(--gold); }
+/* word quiz over the screen */
+.quiz {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; background: rgba(13,11,31,.78);
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.quiz-box { width: min(100%, 560px); grid-template-columns: minmax(0, 1fr); word-break: keep-all; max-height: 100%; overflow-y: auto; background: var(--panel); border: 3px solid var(--gold); border-radius: 16px; padding: 14px 16px 16px; display: grid; gap: 10px; text-align: center; }
+.quiz-head { font-family: var(--display); color: var(--gold); font-size: 1.05rem; }
+.quiz-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; }
+.tok { font-size: clamp(1.25rem, 5vw, 1.6rem); padding: 4px 10px 6px; min-height: 56px; border-radius: 12px; background: var(--bg); display: grid; justify-items: center; align-content: center; gap: 4px; }
+.tok .n { font-family: var(--pixel); font-size: .5rem; color: var(--muted); }
+.tok:disabled { cursor: default; color: var(--fg); border-color: transparent; }
+.tok:disabled .n { visibility: hidden; }
+.tok.bad { border-color: #ff5a6e; background: rgba(255,90,110,.16); }
+.tok.bad .t { text-decoration: underline wavy #ff5a6e; text-underline-offset: 5px; }
+.tok.miss { opacity: .55; }
+.tok.fixed { border-color: var(--mint); background: rgba(95,227,176,.18); color: var(--mint); }
+/* 받침이 또렷하게 보이도록 문제 글자는 고딕체로 */
+.tok, .quiz-ask, .quiz-result { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 700; }
+.quiz-ask { color: var(--fg); font-size: 1.05rem; }
+.quiz-tip { background: var(--bg); border-radius: 10px; padding: 10px 12px; line-height: 1.55; font-size: 1.02rem; word-break: keep-all; }
+.quiz-foot { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.review { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: 100%; }
+.chip s { color: var(--muted); }
+.quiz-ask { color: var(--muted); font-size: .98rem; }
+.quiz-form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.quiz-form input { flex: 1 1 100%; min-width: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 700; font-size: 1.6rem; text-align: center; color: var(--fg); background: var(--bg); border: 2px solid var(--mint); border-radius: 12px; padding: 8px; -webkit-user-select: text; user-select: text; }
+.quiz-form input::placeholder { color: var(--muted); font-weight: 400; font-size: 1.1rem; }
+.quiz-result .good { color: var(--fg); } .quiz-result .off { color: #ff5a6e; text-decoration: underline; text-underline-offset: 4px; }
+.quiz-result span { font-size: 1.4rem; }
+/* 휴대폰에서는 글자판에 가리지 않게 위쪽에 띄워요 */
+@media (pointer: coarse) { .quiz { align-items: start; } }
+.quiz-result { font-size: 1.15rem; min-height: 1.4em; }
+.quiz-result.ok { color: var(--mint); } .quiz-result.no { color: #ff8c9a; }
+.quiz-next { border-color: var(--gold); font-size: 1.1rem; }
+.word-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .88rem; color: var(--fg); }
+.chip small { color: var(--muted); margin-left: 4px; }
+.chip.miss { border-color: #ff5a6e; }
+.cat { margin: 12px 0 6px; font-family: var(--display); color: var(--fg); font-size: 1rem; }
+.toast { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: var(--panel); border: 2px solid var(--mint); border-radius: 999px; padding: 6px 14px; font-family: var(--display); font-size: .95rem; white-space: nowrap; }
+
+.modes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.modes button { font-size: 1.15rem; padding: 8px 18px; }
+.modes .p1 { border-color: var(--mint); }
+.modes .p2 { border-color: var(--peach); }
+
+.touch { width: min(100%, 768px); display: none; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; touch-action: none; }
+.dpad { display: flex; height: 84px; border-radius: 16px; background: var(--panel); border: 2px solid var(--line); overflow: hidden; touch-action: none; }
+.dpad span { flex: 1; display: grid; place-items: center; font-size: 1.8rem; color: var(--muted); }
+.dpad span.on { background: var(--panel-2); color: var(--fg); }
+.acts { display: flex; justify-content: flex-end; gap: 14px; }
+.acts button { width: 76px; height: 76px; border-radius: 50%; font-size: 1.05rem; touch-action: none; }
+.acts .j { border-color: var(--mint); margin-top: 22px; }
+.acts .f { border-color: var(--peach); }
+.acts button.on { background: var(--panel-2); }
+body.is-touch .touch { display: grid; }
+@media (pointer: coarse) { .touch { display: grid; } }
+
+/* info drawer */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(5,4,13,.74);
+  display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.info {
+  width: min(100%, 720px); max-height: min(100%, 640px);
+  display: flex; flex-direction: column;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  -webkit-user-select: text; user-select: text;
+}
+.info .pane { overflow-y: auto; min-height: 0; flex: 1 1 auto; overscroll-behavior: contain; }
+.info-head { display: flex; align-items: stretch; border-bottom: 2px solid var(--line); flex: none; }
+.tabs { display: flex; flex: 1; overflow-x: auto; min-width: 0; }
+.tab { border: 0; border-radius: 0; background: transparent; padding: 10px 14px; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--mint); }
+.close { border: 0; border-left: 2px solid var(--line); border-radius: 0; background: transparent; padding: 0 14px; color: var(--muted); }
+.pane { padding: 14px 16px 16px; line-height: 1.65; font-size: .95rem; color: var(--muted); }
+.pane h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: 1.08rem; color: var(--fg); }
+.pane h3.m { color: var(--mint); } .pane h3.p { color: var(--peach); }
+.pane ul { margin: 0; padding-left: 1.1em; }
+.pane li + li { margin-top: 4px; }
+.pane b { color: var(--fg); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+kbd { font-family: var(--pixel); font-size: .55rem; background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 4px; color: var(--fg); }
+.jellies { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.jelly { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.jelly canvas { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
+.jelly div { min-width: 0; }
+.jelly b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.02rem; }
+.jelly span { font-size: .82rem; }
+.jelly em { font-style: normal; font-family: var(--pixel); font-size: .55rem; color: var(--gold); }
+.maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.map { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.map canvas { width: 100%; display: block; image-rendering: pixelated; aspect-ratio: 256 / 208; }
+.map div { padding: 6px 10px 8px; font-size: .84rem; }
+.map b { display: block; font-family: var(--display); font-weight: 400; font-size: 1rem; color: var(--fg); }
+.note { margin: 10px 0 0; font-size: .88rem; }
+.board-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 400; font-family: var(--display); color: var(--muted); font-size: .9rem; }
+td { color: var(--fg); }
+td.num { text-align: right; }
+th.num { text-align: right; }
+tr.top1 td:first-child { color: var(--gold); }
+tr.mine td { background: rgba(95,227,176,.08); }
+.empty { padding: 14px 4px; color: var(--muted); }
+.status { margin: 0 0 8px; font-size: .88rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="logo"><b>몽글</b> <i>Pop Pop!</i><small>맞춤법</small></div>
+  <div class="tools">
+    <button id="infoBtn" type="button" aria-pressed="false" aria-controls="info">설명</button>
+    <button id="rankBtn" type="button" aria-pressed="false" aria-controls="info">랭킹</button>
+    <button id="pauseBtn" type="button">일시정지</button>
+    <button id="muteBtn" type="button">소리 끄기</button>
+  </div>
+</div>
+
+<div class="screen">
+  <canvas id="game" width="256" height="224" tabindex="0" aria-label="몽글 Pop Pop! 게임 화면"></canvas>
+  <div class="entry" id="entry" hidden>
+    <form class="entry-box" id="entryForm">
+      <h2>TOP 10 기록이에요!</h2>
+      <p id="entryInfo"></p>
+      <label for="entryName" class="sr">랭킹에 올릴 닉네임 (10자까지)</label>
+      <input id="entryName" maxlength="10" autocomplete="off" placeholder="닉네임">
+      <div class="entry-row">
+        <button class="save" type="submit">랭킹에 올리기</button>
+        <button type="button" id="entrySkip">건너뛰기</button>
+      </div>
+    </form>
+  </div>
+  <div class="quiz" id="quiz" hidden>
+    <div class="quiz-box" role="dialog" aria-modal="true" aria-labelledby="quizHead">
+      <div class="quiz-head" id="quizHead">? 물음표 몬스터의 문제!</div>
+      <div class="quiz-line" id="quizLine"></div>
+      <div class="quiz-ask" id="quizAsk"></div>
+      <form class="quiz-form" id="quizForm" hidden>
+        <label for="quizInput" class="sr">바르게 고친 말</label>
+        <input id="quizInput" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="여기에 써요">
+        <button class="quiz-next" type="submit">다 썼어요</button>
+        <button id="quizGiveUp" type="button">정답 보기</button>
+      </form>
+      <div class="quiz-result" id="quizResult" aria-live="polite"></div>
+      <div class="quiz-tip" id="quizTip" hidden></div>
+      <div class="quiz-foot">
+        <button id="quizSpeak" type="button" hidden>문장 듣기</button>
+        <button class="quiz-next" id="quizNext" type="button" hidden>계속하기 (Enter)</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<div class="modes" id="modes">
+  <button class="p1" id="start1" type="button">1인 플레이</button>
+  <button class="p2" id="start2" type="button">2인 협동</button>
+</div>
+
+<div class="touch" id="touch">
+  <div class="dpad" id="dpad"><span id="dl">◀</span><span id="dr">▶</span></div>
+  <div class="acts">
+    <button class="j" id="btnJump" type="button">점프</button>
+    <button class="f" id="btnFire" type="button">거품</button>
+  </div>
+</div>
+
+<div class="modal" id="info" hidden>
+<section class="info" role="dialog" aria-modal="true" aria-label="몽글 Pop Pop! 안내">
+  <div class="info-head">
+    <div class="tabs" role="tablist" aria-label="게임 설명">
+      <button class="tab" role="tab" id="tab-keys" aria-controls="pane-keys" aria-selected="true" type="button">조작법</button>
+      <button class="tab" role="tab" id="tab-rules" aria-controls="pane-rules" aria-selected="false" type="button">규칙</button>
+      <button class="tab" role="tab" id="tab-jelly" aria-controls="pane-jelly" aria-selected="false" type="button">젤리</button>
+      <button class="tab" role="tab" id="tab-rounds" aria-controls="pane-rounds" aria-selected="false" type="button">라운드</button>
+      <button class="tab" role="tab" id="tab-words" aria-controls="pane-words" aria-selected="false" type="button">맞춤법</button>
+      <button class="tab" role="tab" id="tab-rank" aria-controls="pane-rank" aria-selected="false" type="button">랭킹</button>
+    </div>
+    <button class="close" id="infoClose" type="button" aria-label="설명 닫기">닫기 ✕</button>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-keys" aria-labelledby="tab-keys">
+    <div class="cards">
+      <div class="card">
+        <h3>1인 플레이</h3>
+        이동 <kbd>←</kbd><kbd>→</kbd><br>점프 <kbd>Z</kbd> 또는 <kbd>SPACE</kbd><br>거품 <kbd>X</kbd>
+      </div>
+      <div class="card">
+        <h3 class="m">2인 · 몽이 (1P)</h3>
+        이동 <kbd>A</kbd><kbd>D</kbd><br>점프 <kbd>W</kbd><br>거품 <kbd>F</kbd>
+      </div>
+      <div class="card">
+        <h3 class="p">2인 · 글이 (2P)</h3>
+        이동 <kbd>←</kbd><kbd>→</kbd><br>점프 <kbd>↑</kbd><br>거품 <kbd>L</kbd>
+      </div>
+      <div class="card">
+        <h3>공통 · 모바일</h3>
+        시작 <kbd>ENTER</kbd> · 일시정지 <kbd>P</kbd> 또는 <kbd>ESC</kbd><br>
+        폰에서는 화면 아래 ◀ ▶, 점프, 거품 버튼으로 몽이를 움직여요.
+      </div>
+    </div>
+    <p class="note">2인 협동은 한 키보드로 두 사람이 함께 하는 방식이에요. 화면을 한 번 누르면 키보드 입력이 게임으로 들어가요.</p>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-rules" aria-labelledby="tab-rules" hidden>
+    <ul>
+      <li><b>거품으로 가두기</b> · 거품이 막 날아갈 때 적에게 닿으면 적이 거품에 갇혀요.</li>
+      <li><b>터뜨리기</b> · 갇힌 거품에 몸으로 부딪치면 터지고, 적은 젤리로 바뀌어요.</li>
+      <li><b>연쇄 터짐</b> · 붙어 있는 거품은 함께 터져요. 한 번에 많이 터뜨릴수록 점수가 1,000 → 2,000 → 4,000점으로 두 배씩 오르고 더 좋은 젤리가 나와요.</li>
+      <li><b>거품 밟기</b> · 점프 키를 누른 채 거품 위로 떨어지면 거품을 밟고 튀어 올라요.</li>
+      <li><b>화난 적</b> · 거품을 오래 두면 적이 빠져나오고, 빨갛게 화가 나서 빨라져요.</li>
+      <li><b>위아래 연결</b> · 바닥 구멍으로 떨어지면 맨 위에서 다시 나와요.</li>
+      <li><b>서둘러!</b> · 한 라운드가 35초를 넘기면 HURRY UP! 경고와 함께 모든 적이 화나요. 45초가 지나면 잡을 수 없는 유령이 쫓아와요.</li>
+      <li><b>물음표 몬스터</b> · 금색 몬스터를 터뜨리면 맞춤법이나 띄어쓰기가 틀린 문장이 나와요. 바르게 고쳐 쓰면 보너스! 자세한 내용은 맞춤법 탭에 있어요.</li>
+      <li><b>목숨</b> · 3개로 시작해요. 30,000점에 하나, 그 뒤로 50,000점마다 하나씩 늘어요.</li>
+    </ul>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-jelly" aria-labelledby="tab-jelly" hidden>
+    <p class="status">터진 적은 말랑한 젤리로 바뀌어 통통 튀다가 내려앉아요. 거품 하나를 터뜨리면 맞닿아 있는 거품이 줄줄이 같이 터지는데, 이걸 <b>연쇄</b>라고 해요. 이때 갇혀 있던 적이 한꺼번에 여러 마리 터지면 첫 번째는 초록, 두 번째는 파랑, 세 번째는 보라 젤리가 나와요. 그러니 적을 가둔 거품을 천장에 모아 두었다가 한 번에 터뜨리면 더 좋은 젤리를 얻어요. 젤리는 10초 뒤에 사라져요.</p>
+    <div class="jellies" id="jellyList"></div>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-rounds" aria-labelledby="tab-rounds" hidden>
+    <div class="maps" id="mapList"></div>
+    <p class="note">6라운드를 깨면 1번 맵으로 돌아가요. 한 바퀴 돌 때마다 적이 30%씩 빨라지고, 라운드 번호는 계속 올라가요.</p>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-words" aria-labelledby="tab-words" hidden>
+    <p class="status">금색 <b>물음표 몬스터</b>를 거품에 가둬 터뜨리면 맞춤법이나 띄어쓰기가 틀린 문장이 나와요. 라운드마다 1마리, 적이 7마리 이상인 맵에서는 2마리가 나와요. 문제를 푸는 동안 게임은 멈춰요.</p>
+    <ul>
+      <li><b>1단계 찾기</b> · 문장에서 틀린 곳을 찾으면 1,000점이에요.</li>
+      <li><b>2단계 고쳐 쓰기</b> · 바르게 고쳐 쓰면 2,000점이에요. 틀리면 힌트를 보고 한 번 더 쓸 수 있고, 이때는 1,000점이에요.</li>
+      <li><b>둘 다 해내면</b> 그 몬스터가 무지개 젤리(5,000점)로 바뀌어요.</li>
+      <li><b>못 고쳐도</b> 점수는 깎이지 않아요. 까닭을 알려 주고, 세 문제 뒤에 다시 나와요.</li>
+      <li><b>∨ 표시</b>는 띄어 쓰는 자리예요.</li>
+    </ul>
+    <div class="cat" id="missTitle">이번 판에서 틀린 단어</div>
+    <div class="word-chips" id="missList"></div>
+    <div id="bankList"></div>
+  </div>
+
+  <div class="pane" role="tabpanel" id="pane-rank" aria-labelledby="tab-rank" hidden>
+    <p class="status" id="boardStatus">순위표를 불러오는 중이에요…</p>
+    <div class="board-wrap">
+      <table>
+        <thead><tr><th>순위</th><th>닉네임</th><th class="num">점수</th><th class="num">라운드</th><th>모드</th><th>날짜</th></tr></thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const cv = document.getElementById('game');
+let ctx = cv.getContext('2d');
+const W = 256, H = 224, T = 8, TOP = 16, ROWS = 26, LH = ROWS * T, BOTTOM = TOP + LH;
+const WL = 16, WR = W - 16;               // inner faces of the side walls
+const GAME = { hurryAt: 60 * 35, ghostAt: 60 * 45, loopSpeedUp: 0.3, startLives: 3, firstExtra: 30000, extraEvery: 50000 };
+const PIX = '"Press Start 2P", ui-monospace, monospace';
+
+// 랭킹은 이 기기에만 저장해요. 함께 쓰는 순위표를 쓰려면 Google Apps Script 주소를 넣으세요.
+const RANKING_URL = '';
+const RANKING_VER = 'spell';
+
+// Extension points for a later learning-quiz edition (no-ops in v1).
+const Hooks = {
+  roundStart(round) {},
+  enemyPopped(enemy, player) {},
+  roundClear(round) {},
+  gameOver(players) {},
+};
+
+/* ---------- 맞춤법·띄어쓰기 문제: 자유롭게 고치거나 더할 수 있어요 ----------
+   [문장({ } 안이 틀린 곳), 바른 답, 도움말, 분류, [함께 인정할 답](없어도 돼요)]  */
+const WORDS = [
+  ['나는 아침밥을 {않} 먹었어요.', '안', '"안"은 "아니"를 줄인 말이에요. 안 먹다, 안 가다처럼 써요.', '안·않, 되·돼', ['아니']],
+  ['우리는 복도에서 뛰지 {안아요}.', '않아요', '"~지" 뒤에는 "않"을 써요. 뛰지 않아요!', '안·않, 되·돼'],
+  ['오늘은 비가 오지 {안습니다}.', '않습니다', '"~지" 뒤에는 "않"을 써요. 오지 않습니다!', '안·않, 되·돼'],
+  ['동생이 숙제를 하지 {안고} 놀았어요.', '않고', '"~지" 뒤에는 "않"을 써요. 하지 않고!', '안·않, 되·돼', ['아니하고']],
+  ['교실에서 뛰면 안 {되요}.', '돼요', '"돼"는 "되어"를 줄인 말이에요. 되어요 → 돼요!', '안·않, 되·돼', ['되어요']],
+  ['나는 커서 요리사가 {돼고} 싶어요.', '되고', '"되어고"는 말이 안 되니까 "되고"로 써요.', '안·않, 되·돼'],
+  ['드디어 3학년이 {됬어요}.', '됐어요', '되었어요를 줄이면 "됐어요"예요.', '안·않, 되·돼', ['되었어요']],
+  ['이제 집에 가도 {되}.', '돼', '문장이 끝날 때는 "되어"를 줄인 "돼"를 써요.', '안·않, 되·돼', ['되어']],
+  ['약속은 꼭 지켜야 {됀다}.', '된다', '"되어ㄴ다"는 말이 안 되니까 "된다"로 써요.', '안·않, 되·돼'],
+
+  ['동생에게 구구단을 {가르켜} 주었어요.', '가르쳐', '모르는 것을 알려 줄 때는 "가르치다"예요.', '뜻이 헷갈리는 말'],
+  ['손가락으로 하늘을 {가르쳤어요}.', '가리켰어요', '손으로 방향을 나타낼 때는 "가리키다"예요.', '뜻이 헷갈리는 말'],
+  ['내 신발은 동생 신발과 모양이 {틀려요}.', '달라요', '서로 같지 않으면 "다르다", 맞지 않으면 "틀리다"예요.', '뜻이 헷갈리는 말', ['다르다','다릅니다']],
+  ['친구와 한 약속을 깜빡 {잃어버렸어요}.', '잊어버렸어요', '기억이 안 나면 "잊다", 물건이 없어지면 "잃다"예요.', '뜻이 헷갈리는 말', ['잊었어요']],
+  ['놀이터에서 {잊어버린} 장갑을 찾았어요.', '잃어버린', '물건이 없어지면 "잃다", 기억이 안 나면 "잊다"예요.', '뜻이 헷갈리는 말', ['잃은']],
+  ['감기가 빨리 {낳았으면} 좋겠어요.', '나았으면', '병이 없어지는 것은 "낫다"예요. 나아, 나았으면으로 바뀌어요.', '뜻이 헷갈리는 말'],
+  ['어미 개가 강아지를 세 마리 {나았어요}.', '낳았어요', '새끼나 알을 세상에 내놓는 것은 "낳다"예요.', '뜻이 헷갈리는 말'],
+  ['우체국에서 할머니께 편지를 {붙였어요}.', '부쳤어요', '편지나 짐을 보내는 것은 "부치다"예요.', '뜻이 헷갈리는 말'],
+  ['공책에 이름표를 {부쳤어요}.', '붙였어요', '떨어지지 않게 하는 것은 "붙이다"예요.', '뜻이 헷갈리는 말'],
+  ['문이 바람에 쾅 {다쳤어요}.', '닫혔어요', '문은 "닫히다", 몸은 "다치다"예요.', '뜻이 헷갈리는 말'],
+  ['넘어져서 무릎을 {닫혔어요}.', '다쳤어요', '몸에 상처가 나는 것은 "다치다"예요.', '뜻이 헷갈리는 말'],
+  ['내일은 준비물을 {반듯이} 가져오세요.', '반드시', '"꼭"이라는 뜻은 "반드시", 바르고 곧은 모양은 "반듯이"예요.', '뜻이 헷갈리는 말', ['꼭']],
+  ['내가 퀴즈의 정답을 {맞췄어요}.', '맞혔어요', '정답을 알아내는 것은 "맞히다"예요.', '뜻이 헷갈리는 말'],
+
+  ['의자에 바르게 {안자요}.', '앉아요', '"앉다"의 받침은 ㄵ이에요.', '받침'],
+  ['책을 책상 위에 {언졌어요}.', '얹었어요', '"얹다"의 받침은 ㄵ이에요. 얹어, 얹었어요!', '받침'],
+  ['넘어져서 {무릅이} 아파요.', '무릎이', '"무릎"의 받침은 ㅍ이에요.', '받침'],
+  ['나는 매콤한 {떡복이를} 좋아해요.', '떡볶이를', '떡을 "볶아서" 만드니까 떡볶이예요. 받침은 ㄲ!', '받침'],
+  ['바람이 불어 {나무입이} 떨어져요.', '나뭇잎이', '나무와 잎이 만나면 사이에 ㅅ이 들어가요. 나뭇잎!', '받침'],
+  ['오늘 아침에 {늗게} 일어났어요.', '늦게', '"늦다"의 받침은 ㅈ이에요.', '받침'],
+  ['{부억에서} 맛있는 냄새가 나요.', '부엌에서', '"부엌"의 받침은 ㅋ이에요.', '받침'],
+  ['창문 {박에} 눈이 와요.', '밖에', '"밖"의 받침은 ㄲ이에요.', '받침'],
+  ['방을 청소하니 기분이 {조아요}.', '좋아요', '"좋다"의 받침은 ㅎ이에요. 소리가 안 나도 꼭 써요.', '받침'],
+  ['냄비에서 물이 {끌어요}.', '끓어요', '물은 "끓다", 줄은 "끊다", 수레는 "끌다"예요.', '받침'],
+  ['나는 친구가 {만아서} 즐거워요.', '많아서', '"많다"의 받침은 ㄶ이에요.', '받침'],
+  ['모르는 {낫말을} 사전에서 찾아요.', '낱말을', '"낱말"의 받침은 ㅌ이에요. 낱개의 말!', '받침'],
+  ['어제 재미있는 책을 {일겄어요}.', '읽었어요', '"읽다"의 받침은 ㄺ이에요.', '받침'],
+  ['불을 켜니 방이 {발가요}.', '밝아요', '"밝다"의 받침은 ㄺ이에요.', '받침'],
+  ['우유를 바닥에 {업질렀어요}.', '엎질렀어요', '그릇을 "엎어서" 쏟으니까 엎지르다예요.', '받침'],
+  ['지우개가 {업어서} 친구에게 빌렸어요.', '없어서', '"없다"의 받침은 ㅄ이에요. 업다는 등에 업는 거예요.', '받침'],
+  ['엄마의 손을 꼭 {잡앗어요}.', '잡았어요', '지난 일을 말할 때는 받침 ㅆ을 써요. 잡았어요!', '받침'],
+
+  ['책상을 {깨끄시} 닦았어요.', '깨끗이', '"깨끗" 뒤에는 "이"를 붙여요. 깨끗이!', '소리와 글자가 다른 말'],
+  ['우리는 운동장에서 {가치} 놀았어요.', '같이', '[가치]로 소리 나지만 "같이"로 써요.', '소리와 글자가 다른 말'],
+  ['바닷가에서 {해도지를} 보았어요.', '해돋이를', '해가 "돋는" 것이라서 해돋이예요.', '소리와 글자가 다른 말'],
+  ['나는 집에 {이쓸게요}.', '있을게요', '[께]로 소리 나도 "게"로 써요. 있을게요!', '소리와 글자가 다른 말'],
+  ['청소는 내가 먼저 {할께요}.', '할게요', '[할께요]로 소리 나도 "할게요"로 써요.', '소리와 글자가 다른 말'],
+  ['조용히 교실에 {드러갔어요}.', '들어갔어요', '"들다"와 "가다"가 만난 말이라 들어가다예요.', '소리와 글자가 다른 말'],
+  ['이 연필은 내 {거시} 아니에요.', '것이', '"것"의 받침은 ㅅ이에요.', '소리와 글자가 다른 말'],
+  ['아침에 세수하며 {눈꼽을} 닦아요.', '눈곱을', '[눈꼽]으로 소리 나도 "눈곱"으로 써요.', '소리와 글자가 다른 말'],
+  ['연극에서 맡을 {역활을} 정했어요.', '역할을', '맡은 일은 "역할"이에요. "활"이 아니라 "할"!', '소리와 글자가 다른 말'],
+  ['{희안한} 모양의 구름을 보았어요.', '희한한', '드물고 신기하다는 뜻은 "희한하다"예요.', '소리와 글자가 다른 말'],
+  ['나는 한참을 {곰곰히} 생각했어요.', '곰곰이', '"곰곰" 뒤에는 "이"를 붙여요. 곰곰이!', '소리와 글자가 다른 말'],
+
+  ['{김치찌게가} 보글보글 끓어요.', '김치찌개가', '찌개는 "개"로 써요. 된장찌개, 김치찌개!', 'ㅐ·ㅔ와 모음'],
+  ['할머니와 {육계장을} 먹었어요.', '육개장을', '닭 "계"가 아니라 "개"를 써서 육개장이에요.', 'ㅐ·ㅔ와 모음'],
+  ['나는 {어재} 축구를 했어요.', '어제', '어제, 그제는 모두 "제"로 써요.', 'ㅐ·ㅔ와 모음'],
+  ['나는 푹신한 {배게를} 베고 자요.', '베개를', '머리를 "베는" 물건이라 베개예요.', 'ㅐ·ㅔ와 모음'],
+  ['오늘은 {웬지} 기분이 좋아요.', '왠지', '"왜인지"를 줄인 말이라서 왠지예요.', 'ㅐ·ㅔ와 모음', ['왜인지']],
+  ['아니, 이게 {왠} 떡이야?', '웬', '"어찌 된"이라는 뜻은 "웬"이에요. 웬 떡, 웬일!', 'ㅐ·ㅔ와 모음'],
+  ['아기가 {금새} 잠들었어요.', '금세', '"금시에"를 줄인 말이라서 금세예요.', 'ㅐ·ㅔ와 모음'],
+  ['{가개에서} 과자를 샀어요.', '가게에서', '물건을 파는 곳은 "가게"예요.', 'ㅐ·ㅔ와 모음'],
+  ['친구와 재미있는 {예기를} 나누었어요.', '얘기를', '"이야기"를 줄인 말이라서 얘기예요.', 'ㅐ·ㅔ와 모음', ['이야기를']],
+  ['나는 과일 중에서 수박이 {재일} 좋아요.', '제일', '"가장"이라는 뜻은 "제일"이에요.', 'ㅐ·ㅔ와 모음', ['가장']],
+  ['{휴계실에서} 잠깐 쉬었어요.', '휴게실에서', '쉬는 방은 "휴게실"이에요.', 'ㅐ·ㅔ와 모음'],
+  ['급식실에서는 {차레대로} 줄을 서요.', '차례대로', '순서를 뜻하는 말은 "차례"예요.', 'ㅐ·ㅔ와 모음'],
+  ['동생과 사이좋게 {지넸어요}.', '지냈어요', '"지내다"는 "내"로 써요.', 'ㅐ·ㅔ와 모음'],
+
+  ['{몇일} 동안 비가 왔어요.', '며칠', '"몇일"은 없는 말이에요. 언제나 "며칠"로 써요.', '자주 틀리는 말'],
+  ['밥을 먹고 {설겆이를} 도왔어요.', '설거지를', '받침 없이 소리 나는 대로 "설거지"로 써요.', '자주 틀리는 말'],
+  ['{오랫만에} 할머니 댁에 갔어요.', '오랜만에', '"오래간만"을 줄인 말이라서 오랜만이에요.', '자주 틀리는 말', ['오래간만에']],
+  ['{일부로} 그런 것이 아니에요.', '일부러', '"마음먹고 하는 것"은 "일부러"예요.', '자주 틀리는 말'],
+  ['책을 {읽을려고} 도서관에 갔어요.', '읽으려고', '"~으려고"로 써요. 읽으려고, 먹으려고!', '자주 틀리는 말'],
+  ['정말 {어의없는} 실수를 했어요.', '어이없는', '기가 막힐 때 쓰는 말은 "어이없다"예요.', '자주 틀리는 말'],
+  ['선생님, 안녕히 {게세요}.', '계세요', '"있다"의 높임말은 "계시다"예요.', '자주 틀리는 말'],
+  ['손님, 어서 {오십시요}.', '오십시오', '문장 끝의 "~십시오"는 "오"로 써요.', '자주 틀리는 말'],
+  ['그것은 내 잘못이 {아니예요}.', '아니에요', '"아니" 뒤에는 "에요"를 써요. 아니에요!', '자주 틀리는 말', ['아녜요','아니어요']],
+  ['이것은 내가 좋아하는 {책이예요}.', '책이에요', '받침이 있는 말 뒤에는 "이에요"를 써요.', '자주 틀리는 말', ['책이어요']],
+
+  ['나는 {동생 과} 함께 놀았어요.', '동생과', '"과"는 혼자 쓸 수 없는 말이라 앞말에 붙여 써요.', '띄어쓰기'],
+  ['우리는 {학교 에서} 그림을 그렸어요.', '학교에서', '"에서"는 앞말에 붙여 써요. 학교에서, 집에서!', '띄어쓰기'],
+  ['언니가 가면 {나 도} 갈래요.', '나도', '"도"는 앞말에 붙여 써요. 나도, 너도!', '띄어쓰기'],
+  ['따뜻한 햇볕 아래에서 {고양이 가} 잠을 자요.', '고양이가', '"이/가"는 앞말에 붙여 써요.', '띄어쓰기'],
+  ['시장에서 빨간 {사과 를} 샀어요.', '사과를', '"을/를"은 앞말에 붙여 써요.', '띄어쓰기'],
+  ['나는 집에서 {학교 까지} 걸어가요.', '학교까지', '"까지"는 앞말에 붙여 써요.', '띄어쓰기'],
+  ['나도 {너 처럼} 빨리 달리고 싶어.', '너처럼', '"처럼"은 앞말에 붙여 써요.', '띄어쓰기'],
+  ['나는 {동생 보다} 키가 커요.', '동생보다', '견줄 때 쓰는 "보다"는 앞말에 붙여 써요.', '띄어쓰기'],
+  ['필통에 연필이 {하나 밖에} 없어요.', '하나밖에', '"그것뿐"이라는 뜻의 "밖에"는 앞말에 붙여 써요.', '띄어쓰기'],
+
+  ['동생이 {맛있는사과를} 먹었어요.', '맛있는 사과를', '낱말과 낱말 사이는 띄어 써요.', '띄어쓰기'],
+  ['운동장에서 {친구를만났어요}.', '친구를 만났어요', '"을/를" 뒤에 오는 말은 띄어 써요.', '띄어쓰기'],
+  ['도서관에서 {책을읽었어요}.', '책을 읽었어요', '"을/를" 뒤에 오는 말은 띄어 써요.', '띄어쓰기'],
+  ['꽃밭에 {예쁜꽃이} 피었어요.', '예쁜 꽃이', '꾸며 주는 말과 꾸밈을 받는 말은 띄어 써요.', '띄어쓰기'],
+  ['{아버지가방에} 들어가셨어요.', '아버지가 방에', '잘못 띄면 가방에 들어가요! "가"는 "아버지"에 붙이고 띄어 써요.', '띄어쓰기'],
+  ['오늘은 {새신발을} 신었어요.', '새 신발을', '꾸며 주는 말 "새"는 뒷말과 띄어 써요.', '띄어쓰기'],
+  ['{이책은} 정말 재미있어요.', '이 책은', '가리키는 말 "이, 그, 저"는 뒷말과 띄어 써요.', '띄어쓰기'],
+  ['{내동생은} 노래를 잘해요.', '내 동생은', '"내"와 "동생"은 서로 다른 낱말이라 띄어 써요.', '띄어쓰기'],
+  ['{우리반} 친구들은 사이가 좋아요.', '우리 반', '"우리"와 "반"은 서로 다른 낱말이라 띄어 써요.', '띄어쓰기'],
+  ['{네,저도} 좋아요.', '네, 저도', '쉼표(,) 뒤에 오는 말은 띄어 써요.', '띄어쓰기'],
+
+  ['동생에게 사과 {한개를} 주었어요.', '한 개를', '수를 나타내는 말과 단위를 나타내는 말은 띄어 써요.', '띄어쓰기'],
+  ['마당에 강아지 {두마리가} 있어요.', '두 마리가', '수를 나타내는 말과 단위를 나타내는 말은 띄어 써요.', '띄어쓰기'],
+  ['연필 {세자루를} 깎았어요.', '세 자루를', '수를 나타내는 말과 단위를 나타내는 말은 띄어 써요.', '띄어쓰기'],
+  ['방학 동안 책을 {다섯권} 읽었어요.', '다섯 권', '수를 나타내는 말과 단위를 나타내는 말은 띄어 써요.', '띄어쓰기'],
+  ['우리 반 학생은 모두 {스무명이에요}.', '스무 명이에요', '수를 나타내는 말과 단위를 나타내는 말은 띄어 써요.', '띄어쓰기'],
+  ['색종이 {열장을} 준비했어요.', '열 장을', '수를 나타내는 말과 단위를 나타내는 말은 띄어 써요.', '띄어쓰기'],
+  ['나는 올해 {열살이} 되었어요.', '열 살이', '수를 나타내는 말과 단위를 나타내는 말은 띄어 써요.', '띄어쓰기'],
+
+  ['나는 혼자서 수영을 {할수있어요}.', '할 수 있어요', '"수"는 앞뒤를 모두 띄어 써요. 할 수 있다!', '띄어쓰기'],
+  ['냉장고에 {먹을것이} 많아요.', '먹을 것이', '"것"은 앞말과 띄어 써요. 먹을 것, 마실 것!', '띄어쓰기', ['먹을 게']],
+  ['숙제를 {할때는} 텔레비전을 꺼요.', '할 때는', '"때"는 앞말과 띄어 써요. 할 때, 갈 때!', '띄어쓰기', ['할 땐']],
+  ['밥을 {먹은뒤에} 이를 닦아요.', '먹은 뒤에', '"뒤"는 앞말과 띄어 써요.', '띄어쓰기'],
+  ['깜빡하고 숙제를 {안했어요}.', '안 했어요', '"하지 않았다"는 뜻의 "안"은 뒷말과 띄어 써요.', '띄어쓰기', ['안 하였어요']],
+  ['배가 아파서 밥을 {못먹었어요}.', '못 먹었어요', '"못"은 뒷말과 띄어 써요. 못 먹다, 못 자다!', '띄어쓰기'],
+].map(([s, ok, tip, cat, also = []]) => {
+  // 문장을 띄어쓰기 단위로 나누고 틀린 곳을 표시해요 ("동생 과"처럼 두 칸에 걸칠 수도 있어요)
+  const [, pre, wrong, post] = /^(.*)\{(.+)\}(.*)$/.exec(s), tokens = [];
+  const add = (str, bad) => str.split(' ').filter(Boolean).forEach(text => tokens.push({ text, bad }));
+  add(pre, false); add(wrong, true);
+  const end = /^\S*/.exec(post)[0];            // 틀린 곳에 붙은 문장 부호
+  tokens[tokens.length - 1].text += end;
+  add(post.slice(end.length), false);
+  return { tokens, wrong, ok, post: end, answers: [ok].concat(also), tip, cat, full: pre + ok + post };
+});
+
+let quiz = null, quizQueue = [], quizStats = { right: 0, total: 0, missed: [] }, quizDeck = [];
+const FIND_BONUS = 1000, FIX_BONUS = 2000, RETRY_BONUS = 1000;
+const quizEl = document.getElementById('quiz');
+const $q = id => document.getElementById(id);
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+function speak(text) {
+  if (!canSpeak || muted) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
+}
+// 띄어쓰기 문제는 띄는 자리를 ∨ 표시로 보여 줘요
+const showGap = (w, s) => w.cat === '띄어쓰기' ? s.replace(/ /g, '∨') : s;
+const squash = s => s.replace(/ /g, '');
+// 쓴 답 다듬기: 양 끝 빈칸, 겹친 빈칸, 문장 끝의 부호는 따지지 않아요
+const cleanAnswer = s => s.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/[\s.,!?]+$/, '');
+
+function nextWord() {
+  if (!quizDeck.length) {   // 맞춤법과 띄어쓰기가 번갈아 나와요 (뒤에서부터 꺼내요)
+    const gap = shuffle(WORDS.filter(w => w.cat === '띄어쓰기')), spell = shuffle(WORDS.filter(w => w.cat !== '띄어쓰기')), order = [];
+    while (gap.length || spell.length) { if (spell.length) order.push(spell.pop()); if (gap.length) order.push(gap.pop()); }
+    quizDeck = order.reverse();
+  }
+  return quizDeck.pop();
+}
+// 게임 버튼을 연타하다가 답이 눌리지 않게 단계가 바뀐 직후에는 잠깐 입력을 막아요
+function lockQuiz(ms) { quiz.lockUntil = performance.now() + ms; }
+const quizLocked = () => performance.now() < quiz.lockUntil;
+function setResult(text, cls) { const r = $q('quizResult'); r.textContent = text; r.className = 'quiz-result' + (cls ? ' ' + cls : ''); }
+
+function openQuiz() {
+  if (quiz || !quizQueue.length || state !== 'play') return;
+  const item = quizQueue.shift(), w = nextWord();
+  quiz = { item, w, step: 'find', found: false, tries: 0, lockUntil: 0 };
+  lockQuiz(500);
+  keys.clear(); touch.left = touch.right = touch.jump = touch.fire = false;
+  $q('quizHead').textContent = (numPlayers === 2 ? (item.p.id === 0 ? '몽이(1P) 차례! ' : '글이(2P) 차례! ') : '') + '1단계 · 틀린 곳 찾기';
+  $q('quizAsk').textContent = '맞춤법이나 띄어쓰기가 틀린 곳을 누르세요. 한 칸이 붙여 쓴 한 덩어리예요.';
+  setResult('');
+  $q('quizTip').textContent = ''; $q('quizTip').hidden = true;
+  $q('quizForm').hidden = true; $q('quizNext').hidden = true; $q('quizSpeak').hidden = true;
+  const line = $q('quizLine'); line.textContent = '';
+  w.tokens.forEach((t, i) => {
+    const b = mk('button', 'tok'); b.type = 'button';
+    b.append(mk('span', 'n', String(i + 1)), mk('span', 't', t.text));
+    b.addEventListener('click', () => pickToken(i));
+    line.appendChild(b);
+  });
+  quizEl.hidden = false;
+  sfx('trap');
+  setTimeout(() => { const f = line.querySelector('button'); if (f) f.focus(); }, 30);
+}
+function pickToken(i) {
+  if (!quiz || quiz.step !== 'find' || quizLocked() || !quiz.w.tokens[i]) return;
+  const w = quiz.w;
+  quiz.found = w.tokens[i].bad; quiz.step = 'fix'; lockQuiz(350);
+  [...$q('quizLine').children].forEach((b, k) => {
+    b.disabled = true;
+    if (w.tokens[k].bad) b.classList.add('bad'); else if (k === i) b.classList.add('miss');
+  });
+  if (quiz.found) { setResult('찾았어요! +' + FIND_BONUS.toLocaleString(), 'ok'); addScore(quiz.item.p, FIND_BONUS); sfx('item'); }
+  else { setResult('틀린 곳은 "' + showGap(w, w.wrong) + '"예요.', 'no'); sfx('tick'); }
+  $q('quizHead').textContent = '2단계 · 바르게 고쳐 쓰기';
+  $q('quizAsk').textContent = '"' + showGap(w, w.wrong) + '", 바르게 고쳐 써 보세요.';
+  const inp = $q('quizInput');
+  inp.value = ''; inp.disabled = false;
+  $q('quizForm').hidden = false;
+  inp.focus();
+}
+function submitAnswer() {
+  if (!quiz || quiz.step !== 'fix' || quizLocked()) return;
+  const w = quiz.w, inp = $q('quizInput'), ans = cleanAnswer(inp.value);
+  if (!ans) { setResult('빈칸에 바른 말을 써 주세요.'); inp.focus(); return; }
+  if (/[a-z]/i.test(ans)) { setResult('한/영 키를 눌러 한글로 써 주세요.'); inp.focus(); return; }
+  if (w.answers.includes(ans)) { finishQuiz(true); return; }
+  if (ans === w.wrong) { setResult('아직 그대로예요. 어디를 고쳐야 할까요?'); inp.focus(); return; }
+  if (++quiz.tries >= 2) { finishQuiz(false); return; }
+  // 첫 번째로 틀리면 어디를 다시 볼지 알려 주고 한 번 더 써요
+  lockQuiz(350); sfx('tick');
+  const a = squash(ans), k = squash(w.ok);
+  if (w.answers.some(x => squash(x) === a)) setResult('글자는 맞았어요! 띄어쓰기를 다시 살펴보세요.', 'no');
+  else if (a.length !== k.length) setResult('글자 수가 달라요. 틀린 곳만 고쳐 다시 써 보세요.', 'no');
+  else {
+    setResult('빨간 글자를 다시 살펴보세요: ', 'no');
+    [...a].forEach((ch, i) => $q('quizResult').appendChild(mk('span', ch === k[i] ? 'good' : 'off', ch)));
+  }
+  inp.focus();
+}
+function finishQuiz(fixed) {
+  const { w, item, found, tries } = quiz;
+  quiz.step = 'done'; lockQuiz(700);
+  $q('quizInput').disabled = true; $q('quizForm').hidden = true;
+  // 문장 속 틀린 곳을 바르게 고쳐서 보여 줘요
+  const btns = [...$q('quizLine').children], at = w.tokens.findIndex(t => t.bad);
+  btns.forEach((b, k) => { if (w.tokens[k].bad && k !== at) b.hidden = true; });
+  btns[at].classList.remove('bad'); btns[at].classList.add('fixed');
+  btns[at].querySelector('.t').textContent = showGap(w, w.ok) + w.post;
+  quizStats.total++;
+  if (fixed) {
+    const pts = tries ? RETRY_BONUS : FIX_BONUS;
+    addScore(item.p, pts);
+    setResult('바르게 고쳤어요! +' + pts.toLocaleString() + (found ? ' 무지개 젤리!' : ''), 'ok');
+  } else setResult('아쉬워요! 바른 답은 "' + showGap(w, w.ok) + '"', 'no');
+  if (fixed && found) {
+    quizStats.right++; item.e.tier = JELLY.length - 1;
+    popup(item.e.x + 6, item.e.y - 8, 'GREAT!', '#9fffe0'); sfx('oneup');
+  } else {
+    if (!quizStats.missed.includes(w)) quizStats.missed.push(w);
+    quizDeck.splice(Math.max(0, quizDeck.length - 3), 0, w);   // 세 문제 뒤에 다시 나와요
+    popup(item.e.x + 6, item.e.y - 8, fixed ? 'GOOD' : 'OOPS', fixed ? '#ffe066' : '#ff8c9a'); sfx(fixed ? 'item' : 'tick');
+  }
+  $q('quizHead').textContent = '고친 문장';
+  $q('quizAsk').textContent = showGap(w, w.wrong) + ' → ' + showGap(w, w.ok);
+  $q('quizTip').textContent = w.tip; $q('quizTip').hidden = false;
+  $q('quizSpeak').hidden = !canSpeak;
+  const next = $q('quizNext'); next.hidden = false; next.focus();
+  renderWords();
+}
+function closeQuiz() {
+  if (!quiz || quiz.step !== 'done' || quizLocked()) return;
+  quiz = null; quizEl.hidden = true; keys.clear();
+  if (canSpeak) speechSynthesis.cancel();
+  if (quizQueue.length) setTimeout(openQuiz, 200); else cv.focus();
+}
+$q('quizForm').addEventListener('submit', e => { e.preventDefault(); submitAnswer(); });
+$q('quizGiveUp').addEventListener('click', () => { if (quiz && quiz.step === 'fix' && !quizLocked()) finishQuiz(false); });
+$q('quizNext').addEventListener('click', closeQuiz);
+$q('quizSpeak').addEventListener('click', () => { ensureAudio(); if (quiz) speak(quiz.w.full); });
+
+function spellChip(w, miss) {
+  const c = mk('span', 'chip' + (miss ? ' miss' : ''));
+  c.append(mk('s', '', showGap(w, w.wrong)), ' → ', mk('b', '', showGap(w, w.ok)));
+  return c;
+}
+function renderWords() {
+  const miss = $q('missList'), title = $q('missTitle');
+  miss.textContent = '';
+  title.textContent = quizStats.total
+    ? '이번 판 맞춤법: ' + quizStats.total + '문제 중 ' + quizStats.right + '개 완벽하게 고침' + (quizStats.missed.length ? ' · 다시 볼 문제' : '')
+    : '이번 판에서 틀린 문제';
+  if (!quizStats.missed.length) miss.appendChild(mk('span', 'chip', quizStats.total ? '틀린 문제가 없어요. 최고예요!' : '아직 푼 문제가 없어요.'));
+  for (const w of quizStats.missed) {
+    const row = mk('div', 'review'); row.append(spellChip(w, true), mk('span', '', w.tip)); miss.appendChild(row);
+  }
+}
+renderWords();
+(function renderBank() {
+  const bank = $q('bankList');
+  bank.appendChild(mk('div', 'cat', '나오는 문제 ' + WORDS.length + '개'));
+  for (const c of new Set(WORDS.map(w => w.cat))) {
+    const t = mk('div', 'cat', c); t.style.fontSize = '.92rem';
+    const box = mk('div', 'word-chips');
+    for (const w of WORDS) if (w.cat === c) box.appendChild(spellChip(w));
+    bank.append(t, box);
+  }
+})();
+
+/* ---------- levels: 28 interior columns, side walls added in code, E = enemy ---------- */
+const LEVELS = [
+  { name: '민트 정원', note: '좌우 대칭 4층. 몸풀기 라운드', pal: { base: '#2fb8a6', hi: '#8ff0de', lo: '#136b62', style: 'dot' }, rows: {
+    0:  '#########..........#########',
+    4:  '......E............E........',
+    5:  '....########....########....',
+    9:  '.............E..............',
+    10: '##......############......##',
+    14: '.......E..........E.........',
+    15: '....########....########....',
+    20: '##......############......##',
+    25: '#########..........#########' } },
+  { name: '벽돌 다리', note: '긴 다리와 좁은 층이 번갈아 나와요', pal: { base: '#e89a2c', hi: '#ffd27a', lo: '#8a4f0e', style: 'brick' }, rows: {
+    0:  '##########........##########',
+    4:  '........E.........E.........',
+    5:  '..######################....',
+    8:  '......E.....................',
+    9:  '....######..........######..',
+    12: '...E..................E.....',
+    13: '#######..............#######',
+    16: '.......E....................',
+    17: '....######..........######..',
+    21: '..########################..',
+    25: '##########........##########' } },
+  { name: '보라 피라미드', note: '가운데로 갈수록 높아지는 계단', pal: { base: '#9a5cf0', hi: '#d2b3ff', lo: '#4e2491', style: 'diag' }, rows: {
+    0:  '#########..........#########',
+    3:  '...........E...E............',
+    4:  '..........########..........',
+    7:  '.......E...........E........',
+    8:  '.....######......######.....',
+    11: '....E...................E...',
+    12: '##..######..........######..',
+    16: '.....######......######.....',
+    20: '##......############......##',
+    25: '#########..........#########' } },
+  { name: '분홍 지그재그', note: '적이 9마리! 층마다 길이 엇갈려요', pal: { base: '#e2577e', hi: '#ffb0c6', lo: '#86213f', style: 'check' }, rows: {
+    0:  '########............########',
+    4:  '...E.....E.........E...E....',
+    5:  '##########........##########',
+    9:  '..............E.............',
+    10: '......################......',
+    14: '..E.....................E...',
+    15: '######................######',
+    19: '..........E......E..........',
+    20: '....####################....',
+    25: '########............########' } },
+  { name: '하늘 고리', note: '가운데가 뚫린 고리 모양 층', pal: { base: '#4aa3ff', hi: '#b5dcff', lo: '#1d4f9a', style: 'ring' }, rows: {
+    0:  '##########........##########',
+    4:  '......E..............E......',
+    5:  '...######################...',
+    8:  '....E..................E....',
+    9:  '...######..........######...',
+    12: '.............E..............',
+    13: '..........########..........',
+    16: '.....E................E.....',
+    17: '...######..........######...',
+    21: '...######################...',
+    25: '##########........##########' } },
+  { name: '연두 섬', note: '작은 섬 사이를 건너뛰는 공중 라운드', pal: { base: '#7bc943', hi: '#d6f7a8', lo: '#3c6b16', style: 'leaf' }, rows: {
+    0:  '#########..........#########',
+    4:  '...E.........E.........E....',
+    5:  '..####......####......####..',
+    9:  '.......####......####.......',
+    12: '.............E..............',
+    13: '..####......####......####..',
+    16: '........E.........E.........',
+    17: '.......####......####.......',
+    21: '..####......####......####..',
+    25: '#########..........#########' } },
+];
+
+function parseLevel(def) {
+  const grid = [], spawns = [];
+  for (let r = 0; r < ROWS; r++) {
+    const s = ('##' + (def.rows[r] || '').padEnd(28, '.').slice(0, 28) + '##').split('');
+    for (let c = 0; c < s.length; c++) {
+      if (s[c] === 'E') { spawns.push({ x: c * T - 2, y: TOP + (r + 1) * T - 14 }); s[c] = '.'; }
+    }
+    grid.push(s);
+  }
+  return { grid, spawns };
+}
+function renderLevel(grid, pal) {
+  const c = document.createElement('canvas'); c.width = W; c.height = LH;
+  const g = c.getContext('2d');
+  const solid = (r, col) => r >= 0 && r < ROWS && grid[r][col] === '#';
+  g.fillStyle = 'rgba(0,0,0,0.45)';
+  for (let r = 0; r < ROWS; r++) for (let col = 0; col < 32; col++)
+    if (solid(r, col) && !solid(r + 1, col) && r + 1 < ROWS) g.fillRect(col * T + 3, (r + 1) * T, T, 3);
+  for (let r = 0; r < ROWS; r++) for (let col = 0; col < 32; col++) {
+    if (!solid(r, col)) continue;
+    const x = col * T, y = r * T;
+    g.fillStyle = pal.base; g.fillRect(x, y, T, T);
+    g.fillStyle = pal.hi; g.fillRect(x, y, T, 1); g.fillRect(x, y, 1, T);
+    g.fillStyle = pal.lo; g.fillRect(x, y + 7, T, 1); g.fillRect(x + 7, y, 1, T);
+    if (pal.style === 'dot') { g.fillStyle = pal.hi; g.fillRect(x + 3, y + 3, 2, 2); }
+    else if (pal.style === 'brick') { g.fillStyle = pal.lo; g.fillRect(x + 1, y + 3, 6, 1); g.fillRect(x + ((r % 2) ? 2 : 5), y + 4, 1, 3); }
+    else if (pal.style === 'diag') { g.fillStyle = pal.hi; for (let i = 0; i < 5; i++) g.fillRect(x + 1 + i, y + 5 - i, 1, 1); }
+    else if (pal.style === 'ring') { g.fillStyle = pal.lo; g.fillRect(x + 2, y + 2, 4, 1); g.fillRect(x + 2, y + 5, 4, 1); g.fillRect(x + 2, y + 2, 1, 4); g.fillRect(x + 5, y + 2, 1, 4); }
+    else if (pal.style === 'leaf') { g.fillStyle = pal.hi; g.fillRect(x + 2, y + 4, 1, 1); g.fillRect(x + 3, y + 3, 1, 1); g.fillRect(x + 4, y + 2, 2, 1); g.fillStyle = pal.lo; g.fillRect(x + 5, y + 5, 1, 1); }
+    else if ((r + col) % 2) { g.fillStyle = pal.lo; g.fillRect(x + 2, y + 2, 4, 4); }
+  }
+  return c;
+}
+
+/* ---------- jellies (drop from popped enemies) ---------- */
+const JELLY = [
+  { name: '초록 젤리', when: '혼자 터지거나 연쇄 1번째', pts: 500, c: '#5ad86a', d: '#1f7f36' },
+  { name: '파랑 젤리', when: '연쇄 2번째', pts: 800, c: '#4aa8ff', d: '#1b5aa8' },
+  { name: '보라 젤리', when: '연쇄 3번째', pts: 1200, c: '#a46bff', d: '#552ab0' },
+  { name: '분홍 젤리', when: '연쇄 4번째', pts: 2000, c: '#ff6fae', d: '#a8245f' },
+  { name: '금빛 젤리', when: '연쇄 5번째', pts: 3000, c: '#ffc93c', d: '#a8700a' },
+  { name: '무지개 젤리', when: '연쇄 6번째부터', pts: 5000, c: null, d: '#6a3fb0' },
+];
+
+/* ---------- state ---------- */
+let state = 'title', menuSel = 0, numPlayers = 1;
+let players = [], enemies = [], bubbles = [], items = [], popups = [], parts = [], ghost = null;
+let round = 1, grid = null, levelCanvas = null, diffMul = 1;
+let roundT = 0, intro = 0, clearT = 0, hurryT = 0, trans = null, paused = false, goT = 0, frameN = 0;
+let localHi = 30000, hi = 30000;
+try { localHi = Math.max(localHi, +localStorage.getItem('mongle-spell-hi') || 0); hi = localHi; } catch (e) {}
+const stars = Array.from({ length: 40 }, (_, i) => ({ x: (i * 97 + 13) % W, y: (i * 61 + 29) % H, b: (i % 3) }));
+const titleBubbles = Array.from({ length: 12 }, (_, i) => ({ x: (i * 41) % W, y: (i * 53) % H, s: 0.2 + (i % 4) * 0.12, r: 4 + (i % 3) * 2 }));
+
+/* ---------- input ---------- */
+const keys = new Set();
+const touch = { left: false, right: false, jump: false, fire: false };
+const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space']);
+const isTyping = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+function moveQuizFocus(d) {
+  const bs = [...quizEl.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetParent);
+  if (bs.length) bs[(bs.indexOf(document.activeElement) + d + bs.length) % bs.length].focus();
+}
+window.addEventListener('keydown', e => {
+  if (isTyping(e)) return;
+  if (quiz) {
+    e.preventDefault();
+    const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+    if (m && !e.repeat) { if (quiz.step === 'find') pickToken(+m[1] - 1); }
+    else if (e.code === 'Tab') moveQuizFocus(e.shiftKey ? -1 : 1);
+    else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') moveQuizFocus(e.code === 'ArrowRight' ? 1 : -1);
+    else if (quiz.step !== 'done' && e.code === 'Enter' && !e.repeat && quizEl.contains(document.activeElement)) document.activeElement.click();
+    else if (quiz.step === 'done' && document.activeElement === $q('quizSpeak') && (e.code === 'Enter' || e.code === 'Space')) { if (!e.repeat) $q('quizSpeak').click(); }
+    else if (quiz.step === 'done' && (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') && !e.repeat) closeQuiz();
+    return;
+  }
+  if (GAME_KEYS.has(e.code) && !(e.target && e.target.tagName === 'BUTTON' && e.code === 'Space')) e.preventDefault();
+  if (e.repeat) { keys.add(e.code); return; }
+  keys.add(e.code);
+  ensureAudio();
+  onMenuKey(e.code);
+});
+window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('blur', () => keys.clear());
+const K = c => keys.has(c);
+function getInput(id) {
+  let l, r, j, f;
+  if (numPlayers === 1) {
+    l = K('ArrowLeft') || K('KeyA'); r = K('ArrowRight') || K('KeyD');
+    j = K('KeyZ') || K('Space') || K('ArrowUp') || K('KeyW') || K('KeyK');
+    f = K('KeyX') || K('KeyF') || K('KeyJ');
+  } else if (id === 0) {
+    l = K('KeyA'); r = K('KeyD'); j = K('KeyW') || K('Space'); f = K('KeyF') || K('KeyG');
+  } else {
+    l = K('ArrowLeft'); r = K('ArrowRight'); j = K('ArrowUp');
+    f = K('KeyL') || K('Slash') || K('Period') || K('Numpad0') || K('ShiftRight');
+  }
+  if (id === 0) { l = l || touch.left; r = r || touch.right; j = j || touch.jump; f = f || touch.fire; }
+  return { l: !!l, r: !!r, j: !!j, f: !!f };
+}
+function onMenuKey(code) {
+  if (code === 'Escape' && !infoEl.hidden) { closeInfo(); return; }
+  if (!entryEl.hidden) return;
+  if (state === 'title') {
+    if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowDown' || code === 'KeyS') { menuSel = 1 - menuSel; sfx('tick'); }
+    if (code === 'Enter' || code === 'Space' || code === 'KeyZ' || code === 'KeyX' || code === 'KeyF') startGame(menuSel + 1);
+  } else if (state === 'gameover') {
+    if (goT > 60 && (code === 'Enter' || code === 'Space' || code === 'KeyZ')) toTitle();
+  } else if (code === 'KeyP' || code === 'Escape') togglePause();
+}
+
+// touch controls
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('is-touch');
+const dpad = document.getElementById('dpad'), dl = document.getElementById('dl'), dr = document.getElementById('dr');
+const padPointers = new Map();
+function updatePad() {
+  touch.left = touch.right = false;
+  const rect = dpad.getBoundingClientRect(), mid = rect.left + rect.width / 2;
+  for (const x of padPointers.values()) { if (x < mid - 6) touch.left = true; else if (x > mid + 6) touch.right = true; }
+  dl.classList.toggle('on', touch.left); dr.classList.toggle('on', touch.right);
+}
+dpad.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); try { dpad.setPointerCapture(e.pointerId); } catch (_) {} padPointers.set(e.pointerId, e.clientX); updatePad(); });
+dpad.addEventListener('pointermove', e => { if (padPointers.has(e.pointerId)) { padPointers.set(e.pointerId, e.clientX); updatePad(); } });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => dpad.addEventListener(ev, e => { padPointers.delete(e.pointerId); updatePad(); }));
+function holdButton(el, prop) {
+  const on = e => { e.preventDefault(); ensureAudio(); touch[prop] = true; el.classList.add('on'); if (state === 'title' && entryEl.hidden) startGame(1); };
+  const off = () => { touch[prop] = false; el.classList.remove('on'); };
+  el.addEventListener('pointerdown', on);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, off));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+holdButton(document.getElementById('btnJump'), 'jump');
+holdButton(document.getElementById('btnFire'), 'fire');
+document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.touch, #game')) e.preventDefault(); }, { passive: false });
+
+const modesEl = document.getElementById('modes');
+document.getElementById('start1').addEventListener('click', () => { ensureAudio(); startGame(1); cv.focus(); });
+document.getElementById('start2').addEventListener('click', () => { ensureAudio(); startGame(2); cv.focus(); });
+cv.addEventListener('pointerdown', () => {
+  cv.focus(); ensureAudio();
+  if (!entryEl.hidden) return;
+  if (state === 'title') startGame(menuSel + 1);
+  else if (state === 'gameover' && goT > 60) toTitle();
+});
+const pauseBtn = document.getElementById('pauseBtn'), muteBtn = document.getElementById('muteBtn');
+pauseBtn.addEventListener('click', () => { togglePause(); cv.focus(); });
+muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.textContent = muted ? '소리 켜기' : '소리 끄기'; cv.focus(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (state === 'play' || state === 'trans')) { paused = true; syncPause(); } });
+function togglePause() { if (state === 'play' || state === 'trans') { paused = !paused; syncPause(); } }
+function syncPause() { pauseBtn.textContent = paused ? '계속하기' : '일시정지'; }
+
+/* ---------- info drawer with tabs ---------- */
+const infoEl = document.getElementById('info'), infoBtn = document.getElementById('infoBtn'), rankBtn = document.getElementById('rankBtn');
+const tabs = [...document.querySelectorAll('.tab')];
+let pausedByInfo = false;
+function selectTab(id) {
+  for (const t of tabs) {
+    const on = t.id === id;
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  }
+  try { localStorage.setItem('mongle-tab', id); } catch (e) {}
+}
+function openInfo(tabId) {
+  selectTab(tabId);
+  if (tabId === 'tab-rank') fetchSheetTop();
+  infoEl.hidden = false;
+  if ((state === 'play' || state === 'trans') && !paused) { paused = true; pausedByInfo = true; syncPause(); }
+  infoBtn.setAttribute('aria-pressed', tabId !== 'tab-rank' ? 'true' : 'false');
+  rankBtn.setAttribute('aria-pressed', tabId === 'tab-rank' ? 'true' : 'false');
+  setTimeout(() => document.getElementById(tabId).focus(), 30);
+}
+function closeInfo() {
+  infoEl.hidden = true;
+  infoBtn.setAttribute('aria-pressed', 'false'); rankBtn.setAttribute('aria-pressed', 'false');
+  if (pausedByInfo) { paused = false; pausedByInfo = false; syncPause(); }
+  cv.focus();
+}
+infoBtn.addEventListener('click', () => {
+  if (!infoEl.hidden && infoBtn.getAttribute('aria-pressed') === 'true') { closeInfo(); return; }
+  let last = 'tab-keys';
+  try { const s = localStorage.getItem('mongle-tab'); if (s && s !== 'tab-rank' && document.getElementById(s)) last = s; } catch (e) {}
+  openInfo(last);
+});
+rankBtn.addEventListener('click', () => {
+  if (!infoEl.hidden && rankBtn.getAttribute('aria-pressed') === 'true') { closeInfo(); return; }
+  openInfo('tab-rank');
+});
+document.getElementById('infoClose').addEventListener('click', closeInfo);
+infoEl.addEventListener('click', e => { if (e.target === infoEl) closeInfo(); });
+for (const t of tabs) t.addEventListener('click', () => {
+  selectTab(t.id);
+  if (t.id === 'tab-rank') fetchSheetTop();
+  infoBtn.setAttribute('aria-pressed', t.id !== 'tab-rank' ? 'true' : 'false');
+  rankBtn.setAttribute('aria-pressed', t.id === 'tab-rank' ? 'true' : 'false');
+});
+
+/* ---------- sound ---------- */
+let actx = null, muted = false;
+function ensureAudio() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+}
+function tone(f0, f1, dur, type = 'square', vol = 0.06, delay = 0) {
+  if (!actx || muted) return;
+  const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+function sfx(n) {
+  switch (n) {
+    case 'jump': tone(260, 620, 0.12, 'square', 0.04); break;
+    case 'shoot': tone(980, 420, 0.09, 'triangle', 0.08); break;
+    case 'pop': tone(520, 1300, 0.06, 'sine', 0.1); break;
+    case 'trap': tone(400, 800, 0.1, 'triangle', 0.08); tone(800, 1000, 0.08, 'triangle', 0.06, 0.08); break;
+    case 'kill': [660, 880, 1100, 1320].forEach((f, i) => tone(f, f * 1.02, 0.08, 'square', 0.05, i * 0.05)); break;
+    case 'item': tone(700, 1400, 0.07, 'sine', 0.09); tone(1000, 2000, 0.09, 'sine', 0.07, 0.06); break;
+    case 'boing': tone(200, 500, 0.1, 'sine', 0.1); break;
+    case 'die': tone(600, 60, 0.7, 'sawtooth', 0.06); break;
+    case 'hurry': for (let i = 0; i < 4; i++) tone(1000, 700, 0.1, 'square', 0.05, i * 0.16); break;
+    case 'clear': [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'square', 0.05, i * 0.11)); break;
+    case 'oneup': [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.1, 'triangle', 0.07, i * 0.08)); break;
+    case 'tick': tone(700, 700, 0.04, 'square', 0.03); break;
+    case 'over': [392, 330, 262, 196].forEach((f, i) => tone(f, f * 0.98, 0.25, 'triangle', 0.08, i * 0.22)); break;
+  }
+}
+
+/* ---------- physics helpers ---------- */
+function physX(e) {
+  e.x += e.vx;
+  if (e.x < WL) { e.x = WL; return -1; }
+  if (e.x + e.w > WR) { e.x = WR - e.w; return 1; }
+  return 0;
+}
+function physY(e, grav, maxFall) {
+  e.vy = Math.min(e.vy + grav, maxFall);
+  const oldY = e.y; let ny = oldY + e.vy;
+  e.onGround = false;
+  const c0 = Math.floor((e.x + 2) / T), c1 = Math.floor((e.x + e.w - 3) / T);
+  if (e.vy >= 0) {
+    const oldFeet = oldY + e.h, newFeet = ny + e.h;
+    const r = Math.floor((newFeet - TOP) / T), t = TOP + r * T;
+    if (r >= 1 && r < ROWS && oldFeet <= t + 0.001 && newFeet >= t) {
+      for (let c = c0; c <= c1; c++) if (c >= 2 && c < 30 && grid[r][c] === '#') { ny = t - e.h; e.vy = 0; e.onGround = true; break; }
+    }
+  } else {
+    const ceil = TOP + T;
+    if (oldY >= ceil && ny < ceil) for (let c = c0; c <= c1; c++) if (grid[0][c] === '#') { ny = ceil; e.vy = 0; break; }
+  }
+  e.y = ny;
+  if (e.y > BOTTOM) e.y = TOP - e.h;          // fell through the floor gap: reappear at the top
+  else if (e.y + e.h < TOP - 2) e.y = BOTTOM;  // jumped out of the ceiling gap: reappear at the bottom
+}
+const overlap = (a, b, s = 0) => a.x + s < b.x + b.w - s && a.x + a.w - s > b.x + s && a.y + s < b.y + b.h - s && a.y + a.h - s > b.y + s;
+function circleRect(b, e, r) {
+  const cx = Math.max(e.x, Math.min(b.x, e.x + e.w)), cy = Math.max(e.y, Math.min(b.y, e.y + e.h));
+  return (b.x - cx) ** 2 + (b.y - cy) ** 2 < r * r;
+}
+
+/* ---------- entities ---------- */
+function makePlayer(id) { return { id, x: 0, y: 0, w: 12, h: 14, vx: 0, vy: 0, dir: id ? -1 : 1, onGround: false, lives: GAME.startLives, score: 0, nextExtra: GAME.firstExtra, inv: 0, state: 'alive', dt: 0, cd: 0, anim: 0, shootAnim: 0, pj: false, pf: false, jh: false, lastRound: 1 }; }
+function spawnPlayer(p) {
+  p.x = p.id === 0 ? 24 : W - 24 - p.w; p.y = BOTTOM - T - p.h;
+  p.vx = p.vy = 0; p.dir = p.id ? -1 : 1; p.state = 'alive'; p.inv = 120; p.cd = 0;
+}
+function makeEnemy(x, y) { return { x, y, w: 12, h: 14, vx: 0, vy: 0, dir: Math.random() < 0.5 ? -1 : 1, onGround: false, state: 'walk', angry: false, think: 40 + Math.random() * 80, anim: Math.random() * 50, t: 0, bubble: null }; }
+
+function startGame(n) {
+  if (!entryEl.hidden) return;
+  numPlayers = n; players = [];
+  quizStats = { right: 0, total: 0, missed: [] }; quizQueue = []; quiz = null; quizEl.hidden = true;
+  for (let i = 0; i < n; i++) players.push(makePlayer(i));
+  loadRound(1);
+  state = 'play'; paused = false; pausedByInfo = false; syncPause();
+  modesEl.hidden = true;
+  if (!infoEl.hidden) closeInfo();
+}
+function toTitle() { state = 'title'; modesEl.hidden = false; players = []; enemies = []; bubbles = []; items = []; ghost = null; }
+function loadRound(n) {
+  round = n;
+  const li = (n - 1) % LEVELS.length;
+  diffMul = 1 + Math.floor((n - 1) / LEVELS.length) * GAME.loopSpeedUp;
+  const L = parseLevel(LEVELS[li]);
+  grid = L.grid; levelCanvas = renderLevel(grid, LEVELS[li].pal);
+  enemies = L.spawns.map(s => makeEnemy(s.x, s.y));
+  // question monsters: 1 per round, 2 on maps with 7+ enemies
+  const qn = enemies.length >= 7 ? 2 : 1;
+  const idx = enemies.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, qn);
+  for (const i of idx) enemies[i].quiz = true;
+  bubbles = []; items = []; ghost = null;
+  roundT = 0; clearT = 0; hurryT = 0; intro = 110;
+  for (const p of players) if (p.state !== 'out') { spawnPlayer(p); p.lastRound = n; }
+  Hooks.roundStart(n);
+}
+function addScore(p, n) {
+  p.score += n;
+  if (p.score > hi) hi = p.score;
+  if (p.score >= p.nextExtra) { p.lives++; p.nextExtra += GAME.extraEvery; popup(p.x + 6, p.y - 6, '1UP', '#ffe066'); sfx('oneup'); }
+}
+function popup(x, y, text, color) { popups.push({ x, y, text, color, t: 0 }); }
+function puff(x, y, col, n = 6) {
+  parts.push({ kind: 'ring', x, y, t: 0, col });
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; parts.push({ kind: 'dot', x, y, vx: Math.cos(a) * 1.4, vy: Math.sin(a) * 1.4, t: 0, col }); }
+}
+
+function shoot(p) {
+  if (bubbles.length >= 16) return;
+  const x = p.x + p.w / 2 + p.dir * 10, y = p.y + 7;
+  const b = { x, y, vx: p.dir * 4.2, vy: 0, state: 'shoot', t: 0, life: 420, enemy: null, owner: p.id, seed: Math.random() * 100, popped: false };
+  if (x < WL + 8 || x > WR - 8) { b.x = Math.max(WL + 8, Math.min(WR - 8, x)); toFloat(b); }
+  bubbles.push(b); p.cd = 14; p.shootAnim = 10; sfx('shoot');
+}
+function toFloat(b) { b.state = 'float'; b.vx *= 0.15; b.vy = -0.2; }
+function trap(e, b) {
+  e.state = 'trapped'; e.bubble = b; b.enemy = e; b.life = 480; toFloat(b); b.vx = 0; sfx('trap');
+}
+function popBubble(b, p) {
+  const group = [b]; b.popped = true;
+  for (let i = 0; i < group.length; i++) {
+    const g = group[i];
+    for (const o of bubbles) if (!o.popped && o.state === 'float' && (o.x - g.x) ** 2 + (o.y - g.y) ** 2 < 18 * 18) { o.popped = true; group.push(o); }
+  }
+  let k = 0;
+  for (const g of group) {
+    puff(g.x, g.y, g.enemy ? '#ffe066' : '#9fe8ff', g.enemy ? 8 : 5);
+    if (g.enemy) { killEnemy(g.enemy, k, p); k++; }
+    else addScore(p, 10);
+  }
+  bubbles = bubbles.filter(o => !o.popped);
+  sfx(k ? 'kill' : 'pop');
+  if (quizQueue.length && !quiz) setTimeout(openQuiz, 350);
+}
+function killEnemy(e, k, p) {
+  const pts = 1000 * Math.pow(2, Math.min(k, 6));
+  addScore(p, pts); popup(e.x + 6, e.y, String(pts), '#ffe066');
+  e.state = 'dead'; e.bubble = null; e.t = 0; e.tier = Math.min(k, JELLY.length - 1);
+  e.vx = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 1.3); e.vy = -3.6;
+  if (e.quiz) quizQueue.push({ e, p });
+  Hooks.enemyPopped(e, p);
+}
+function killPlayer(p) {
+  p.state = 'dying'; p.dt = 90; p.vy = -3; sfx('die');
+  ghost = null; roundT = Math.min(roundT, GAME.hurryAt - 600);
+}
+
+/* ---------- update ---------- */
+function update() {
+  frameN++;
+  for (const tb of titleBubbles) { tb.y -= tb.s; if (tb.y < -10) { tb.y = H + 10; tb.x = Math.random() * W; } }
+  updateFx();
+  if (state === 'title') return;
+  if (state === 'gameover') { goT++; return; }
+  if (paused || quiz) return;
+  if (state === 'trans') {
+    trans.t++;
+    if (trans.t >= 90) { trans = null; state = 'play'; }
+    return;
+  }
+  if (intro > 0) { intro--; return; }
+  roundT++;
+  if (roundT === GAME.hurryAt && enemies.length) { hurryT = 120; sfx('hurry'); for (const e of enemies) e.angry = true; }
+  if (roundT === GAME.ghostAt && enemies.length && !ghost) ghost = { x: W / 2 - 7, y: TOP - 14, w: 14, h: 14, t: 0 };
+  if (hurryT > 0) hurryT--;
+
+  for (const p of players) updatePlayer(p);
+  for (const e of enemies) updateEnemy(e);
+  enemies = enemies.filter(e => !e.remove);
+  updateBubbles();
+  updateItems();
+  if (ghost) updateGhost();
+
+  for (const p of players) {
+    if (p.state !== 'alive' || p.inv > 0) continue;
+    for (const e of enemies) if (e.state === 'walk' && overlap(p, e, 3)) { killPlayer(p); break; }
+    if (p.state === 'alive' && ghost && overlap(p, ghost, 3)) killPlayer(p);
+  }
+
+  if (players.every(p => p.state === 'out')) { gameOver(); return; }
+  if (enemies.length === 0) {
+    if (clearT === 0) { sfx('clear'); ghost = null; Hooks.roundClear(round); }
+    clearT++;
+    if (clearT > 210) {
+      trans = { old: levelCanvas, t: 0 };
+      loadRound(round + 1);
+      intro = 70;
+      state = 'trans';
+    }
+  }
+}
+function gameOver() {
+  state = 'gameover'; goT = 0; sfx('over'); modesEl.hidden = false;
+  if (hi > localHi) { localHi = hi; try { localStorage.setItem('mongle-spell-hi', String(hi)); } catch (e) {} }
+  renderWords();
+  Hooks.gameOver(players);
+  const board = currentBoard();
+  entryQueue = players.filter(p => qualifies(p.score, board)).map(p => ({ id: p.id, score: p.score, round: p.lastRound }));
+  setTimeout(showNextEntry, 1200);
+}
+function updatePlayer(p) {
+  if (p.state === 'out') return;
+  if (p.state === 'dying') {
+    p.dt--; p.vy = Math.min(p.vy + 0.15, 3); p.y += p.vy * 0.5;
+    if (p.dt <= 0) { p.lives--; if (p.lives > 0) spawnPlayer(p); else { p.state = 'out'; p.y = -100; } }
+    return;
+  }
+  const inp = getInput(p.id);
+  p.vx = ((inp.r ? 1 : 0) - (inp.l ? 1 : 0)) * 1.3;
+  if (p.vx) p.dir = Math.sign(p.vx);
+  physX(p);
+  if (inp.j && !p.pj && p.onGround) { p.vy = -4.9; sfx('jump'); }
+  physY(p, 0.22, 3);
+  if (inp.f && !p.pf && p.cd <= 0) shoot(p);
+  if (p.cd > 0) p.cd--;
+  if (p.inv > 0) p.inv--;
+  if (p.shootAnim > 0) p.shootAnim--;
+  if (p.vx && p.onGround) p.anim++;
+  p.pj = inp.j; p.pf = inp.f; p.jh = inp.j;
+}
+function nearestPlayer(x, y) {
+  let best = null, bd = 1e9;
+  for (const p of players) if (p.state === 'alive') { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+function updateEnemy(e) {
+  if (e.state === 'trapped') { e.x = e.bubble.x - e.w / 2; e.y = e.bubble.y - e.h / 2 + 1; e.anim++; return; }
+  if (e.state === 'dead') {
+    e.t++;
+    if (physX(e)) e.vx = -e.vx;
+    if (e.t < 25) { e.vy += 0.15; e.y += e.vy; }
+    else physY(e, 0.15, 3);
+    if (e.t > 25 && e.onGround) {
+      e.remove = true;
+      const J = JELLY[e.tier];
+      items.push({ x: e.x, y: e.y + 2, w: 12, h: 12, vx: 0, vy: -2.2, onGround: false, tier: e.tier, pts: J.pts, life: 600, t: 0 });
+    }
+    if (e.t > 600) e.remove = true;
+    return;
+  }
+  const sp = (e.angry ? 1.05 : 0.55) * diffMul;
+  e.vx = e.dir * sp;
+  if (physX(e)) e.dir = -e.dir;
+  e.think--;
+  if (e.onGround && e.think <= 0) {
+    e.think = (e.angry ? 40 : 70) + Math.random() * 110;
+    const tg = nearestPlayer(e.x, e.y);
+    if (tg) {
+      if (tg.y + tg.h < e.y - 4 && Math.random() < 0.65) e.vy = -4.9;
+      else if (Math.random() < 0.55) e.dir = Math.sign(tg.x - e.x) || e.dir;
+    } else if (Math.random() < 0.3) e.dir = -e.dir;
+  }
+  physY(e, 0.22, 2.2);
+  e.anim++;
+}
+function updateBubbles() {
+  const topY = TOP + T + 9;
+  for (const b of bubbles) {
+    b.t++;
+    if (b.state === 'shoot') {
+      b.x += b.vx;
+      if (b.x < WL + 8) { b.x = WL + 8; toFloat(b); }
+      else if (b.x > WR - 8) { b.x = WR - 8; toFloat(b); }
+      for (const e of enemies) if (e.state === 'walk' && circleRect(b, e, 7)) { trap(e, b); break; }
+      if (b.state === 'shoot' && b.t >= 13) toFloat(b);
+      continue;
+    }
+    if (b.y > topY + 1) { b.vy += (-0.5 - b.vy) * 0.08; b.vx *= 0.9; }
+    else { b.vy *= 0.7; b.vx += Math.sign(W / 2 - b.x) * 0.025; b.vx *= 0.95; }
+    b.x += b.vx + Math.sin((b.t + b.seed) * 0.07) * 0.12;
+    b.y += b.vy;
+    if (b.y < topY) b.y = topY;
+    b.x = Math.max(WL + 8, Math.min(WR - 8, b.x));
+    b.life--;
+    if (b.life <= 0) {
+      b.popped = true;
+      if (b.enemy) { const e = b.enemy; e.state = 'walk'; e.angry = true; e.bubble = null; e.vy = 0; e.think = 20; }
+      puff(b.x, b.y, '#6a6890', 4);
+    }
+  }
+  for (let i = 0; i < bubbles.length; i++) for (let j = i + 1; j < bubbles.length; j++) {
+    const a = bubbles[i], c = bubbles[j];
+    if (a.state !== 'float' || c.state !== 'float') continue;
+    const dx = c.x - a.x, dy = c.y - a.y, d2 = dx * dx + dy * dy;
+    if (d2 < 15 * 15 && d2 > 0.01) { const d = Math.sqrt(d2), f = (15 - d) * 0.04; a.x -= dx / d * f; a.y -= dy / d * f; c.x += dx / d * f; c.y += dy / d * f; }
+  }
+  for (const b of bubbles) {
+    if (b.popped || b.state !== 'float') continue;
+    for (const p of players) {
+      if (p.state !== 'alive') continue;
+      const feet = p.y + p.h;
+      if (p.vy > 0 && p.jh && Math.abs(p.x + p.w / 2 - b.x) < 10 && feet >= b.y - 9 && feet <= b.y - 1) {
+        p.vy = -4.4; b.vy += 1.2; sfx('boing'); continue;
+      }
+      if (circleRect(b, p, 6.5)) { popBubble(b, p); break; }
+    }
+  }
+  bubbles = bubbles.filter(b => !b.popped);
+}
+function updateItems() {
+  for (const it of items) {
+    if (physX(it)) it.vx = -it.vx;
+    physY(it, 0.2, 3);
+    it.t++; it.life--;
+    for (const p of players) if (p.state === 'alive' && overlap(p, it, 1)) {
+      it.life = -1; addScore(p, it.pts); popup(it.x + 6, it.y, String(it.pts), '#9fffe0'); puff(it.x + 6, it.y + 6, JELLY[it.tier].c || '#fff', 6); sfx('item'); break;
+    }
+  }
+  items = items.filter(it => it.life > 0);
+}
+function updateGhost() {
+  ghost.t++;
+  const tg = nearestPlayer(ghost.x, ghost.y);
+  if (!tg) return;
+  const dx = tg.x - ghost.x, dy = tg.y - ghost.y, d = Math.hypot(dx, dy) || 1, sp = 0.6 * diffMul;
+  ghost.x += dx / d * sp; ghost.y += dy / d * sp;
+}
+function updateFx() {
+  for (const q of popups) { q.t++; q.y -= 0.4; }
+  popups = popups.filter(q => q.t < 50);
+  for (const q of parts) { q.t++; if (q.kind === 'dot') { q.x += q.vx; q.y += q.vy; q.vx *= 0.92; q.vy *= 0.92; } }
+  parts = parts.filter(q => q.t < 16);
+}
+
+/* ---------- drawing ---------- */
+function withCtx(g, fn) { const old = ctx; ctx = g; try { fn(); } finally { ctx = old; } }
+function ell(x, y, rx, ry, fill, stroke, rot = 0) {
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function txt(s, x, y, col, size = 8, align = 'center') {
+  ctx.font = size + 'px ' + PIX; ctx.textAlign = align; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#05040d'; ctx.fillText(s, x + 1, y + 1);
+  ctx.fillStyle = col; ctx.fillText(s, x, y);
+}
+const HERO = [
+  { body: '#5fe3b0', dark: '#1d7f60', belly: '#d6fbea' },   // 몽이 (1P)
+  { body: '#ffb36b', dark: '#a4561a', belly: '#ffead2' },   // 글이 (2P)
+];
+function drawHero(id, x, y, dir, o = {}) {
+  const P = HERO[id];
+  ctx.save(); ctx.translate(Math.round(x + 6), Math.round(y + 14));
+  if (o.rot) { ctx.translate(0, -7); ctx.rotate(o.rot); ctx.translate(0, 7); }
+  const st = o.step || 0;
+  ell(-3.5, -1.6 - (st > 0 ? 1 : 0), 3, 1.8, P.dark);
+  ell(3.5, -1.6 - (st < 0 ? 1 : 0), 3, 1.8, P.dark);
+  const sy = o.sq || 1; ctx.scale(2 - sy, sy);
+  ell(0, -7.5, 7, 7, P.body, P.dark);
+  ell(dir * 1.5, -5, 4.2, 3.4, P.belly);
+  const ex = dir * 1.6;
+  ell(ex - 2.6, -9.5, 1.9, 2.5, '#fff'); ell(ex + 2.6, -9.5, 1.9, 2.5, '#fff');
+  if (o.dead) {
+    ctx.fillStyle = '#1a1030'; ctx.fillRect(ex - 3.5, -10, 2, 1); ctx.fillRect(ex + 1.6, -10, 2, 1);
+  } else {
+    ell(ex - 2.6 + dir * 0.7, -9.2, 1, 1.5, '#1a1030'); ell(ex + 2.6 + dir * 0.7, -9.2, 1, 1.5, '#1a1030');
+  }
+  ell(ex - 5, -6.3, 1.3, 0.8, 'rgba(255,110,150,.85)'); ell(ex + 5, -6.3, 1.3, 0.8, 'rgba(255,110,150,.85)');
+  if (o.shoot) ell(dir * 3.6, -5.2, 1.6, 1.6, '#5a1630');
+  else { ctx.fillStyle = '#5a1630'; ctx.fillRect(dir * 2 - 1, -5, 2, 1); }
+  if (id === 0) {
+    ctx.fillStyle = '#2f9a4a'; ctx.fillRect(-0.5, -17, 1, 3);
+    ell(-2.2, -17.4, 2.4, 1.2, '#7ad86a', null, -0.5); ell(2.2, -17.4, 2.4, 1.2, '#7ad86a', null, 0.5);
+  } else {
+    ctx.strokeStyle = P.dark; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -14.4); ctx.quadraticCurveTo(3.5, -17, 1, -19); ctx.stroke();
+    ell(1, -19.5, 1.7, 1.7, '#ff6fa8');
+  }
+  ctx.restore();
+}
+function rrect(x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+}
+// 뿔뿔이: one-eyed horned blob
+function drawFoe(x, y, dir, o = {}) {
+  ctx.save(); ctx.translate(Math.round(x + 6), Math.round(y + 14));
+  if (o.scale) { ctx.translate(0, -7); ctx.scale(o.scale, o.scale); ctx.translate(0, 7); }
+  if (o.rot) { ctx.translate(0, -7); ctx.rotate(o.rot); ctx.translate(0, 7); }
+  const body = o.quiz ? (o.angry ? '#ff9a3c' : '#ffc93c') : (o.angry ? '#ff5a6e' : '#8f6bff');
+  const dark = o.quiz ? '#8a5200' : (o.angry ? '#8e1830' : '#3f2a8c');
+  const st = o.step || 0;
+  if (o.quiz) {
+    ctx.fillStyle = dark; ctx.fillRect(-5, -2 - (st > 0 ? 1 : 0), 3, 2); ctx.fillRect(2, -2 - (st < 0 ? 1 : 0), 3, 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(-5.5, -12); ctx.lineTo(-6.5, -17); ctx.lineTo(-2, -12.5); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(5.5, -12); ctx.lineTo(6.5, -17); ctx.lineTo(2, -12.5); ctx.fill();
+    rrect(-6.5, -13.5, 13, 12, 4); ctx.fillStyle = body; ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 1; ctx.stroke();
+    ctx.font = '8px ' + PIX; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillStyle = dark; ctx.fillText(o.dead ? 'x' : '?', 0.5, -12);
+    ctx.restore();
+    return;
+  }
+  ctx.fillStyle = dark; ctx.fillRect(-5, -2 - (st > 0 ? 1 : 0), 3, 2); ctx.fillRect(2, -2 - (st < 0 ? 1 : 0), 3, 2);
+  ctx.fillStyle = '#ffd66b';
+  ctx.beginPath(); ctx.moveTo(-5.5, -12); ctx.lineTo(-6.5, -17); ctx.lineTo(-2, -12.5); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(5.5, -12); ctx.lineTo(6.5, -17); ctx.lineTo(2, -12.5); ctx.fill();
+  rrect(-6.5, -13.5, 13, 12, 4); ctx.fillStyle = body; ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 1; ctx.stroke();
+  ell(dir * 1, -8.5, 3.4, 3.4, '#fff', dark);
+  if (o.dead) { ctx.fillStyle = '#1a1030'; ctx.fillRect(dir - 2, -9, 4, 1); ctx.fillRect(dir - 0.5, -10.5, 1, 4); }
+  else ell(dir * 2.2, -8.3, 1.4, 1.7, '#1a1030');
+  ctx.fillStyle = '#fff'; ctx.fillRect(-3, -4.6, 6, 1.6);
+  ctx.fillStyle = dark; ctx.fillRect(-1, -4.6, 0.7, 1.6); ctx.fillRect(1, -4.6, 0.7, 1.6);
+  ctx.restore();
+}
+function drawJelly(cx, by, tier, t) {
+  const J = JELLY[tier], w = Math.sin(t * 0.22) * 0.08;
+  ctx.save(); ctx.translate(cx, by); ctx.scale(1 + w, 1 - w);
+  ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-6, -4); ctx.bezierCurveTo(-6, -12, 6, -12, 6, -4); ctx.lineTo(6, 0); ctx.closePath();
+  let fill = J.c;
+  if (!fill) {
+    fill = ctx.createLinearGradient(-6, 0, 6, 0);
+    ['#ff5a6e', '#ffb33c', '#ffe14d', '#5ad86a', '#4aa8ff', '#a46bff'].forEach((c, i) => fill.addColorStop(i / 5, c));
+  }
+  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = J.d; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(-5.5, -2, 11, 1.5);
+  ell(-2.8, -7.2, 1.6, 1, 'rgba(255,255,255,0.9)', null, -0.4);
+  ctx.fillStyle = '#2a1440'; ctx.fillRect(-2.5, -5.2, 1, 1.5); ctx.fillRect(1.5, -5.2, 1, 1.5);
+  ctx.restore();
+}
+function drawBubble(b) {
+  const blink = b.life < 110 && Math.floor(b.t / 5) % 2;
+  const edge = blink ? '#ff7a8a' : (b.owner === 0 ? '#8ff5cf' : '#ffd2a0');
+  if (b.enemy) drawFoe(b.x - 6, b.y - 8, Math.sin(b.t * 0.15) > 0 ? 1 : -1, { scale: 0.78, angry: b.enemy.angry, quiz: b.enemy.quiz, rot: Math.sin(b.t * 0.1) * 0.3 });
+  ctx.beginPath(); ctx.arc(b.x, b.y, 7.5, 0, Math.PI * 2);
+  ctx.fillStyle = b.enemy ? 'rgba(150,200,255,0.25)' : 'rgba(140,215,255,0.18)'; ctx.fill();
+  ctx.strokeStyle = edge; ctx.lineWidth = 1.2; ctx.stroke();
+  ell(b.x - 3, b.y - 3, 1.8, 1.2, 'rgba(255,255,255,0.85)', null, -0.6);
+}
+function drawGhost(g) {
+  ctx.save(); ctx.translate(Math.round(g.x + 7), Math.round(g.y + 7));
+  ctx.globalAlpha = 0.75 + Math.sin(g.t * 0.2) * 0.2;
+  ctx.beginPath(); ctx.arc(0, -1, 7, Math.PI, 0);
+  ctx.lineTo(7, 7);
+  for (let i = 0; i < 4; i++) ctx.lineTo(7 - (i + 0.5) * 3.5, 7 - ((i + Math.floor(g.t / 8)) % 2 ? 2.5 : 0));
+  ctx.lineTo(-7, 7); ctx.closePath(); ctx.fillStyle = '#f4f1ff'; ctx.fill();
+  ell(-2.5, -1, 1.5, 2, '#2a1850'); ell(2.5, -1, 1.5, 2, '#2a1850');
+  ell(0, 3, 1.6, 1.2, '#2a1850');
+  ctx.restore();
+}
+function drawItem(it) {
+  if (it.life < 120 && Math.floor(it.life / 5) % 2) return;
+  drawJelly(Math.round(it.x + 6), Math.round(it.y + 12), it.tier, it.t);
+}
+function drawBackground() {
+  ctx.fillStyle = '#0d0b1f'; ctx.fillRect(0, 0, W, H);
+  for (const s of stars) { ctx.fillStyle = ['#221d44', '#2d2760', '#3b3477'][s.b]; ctx.fillRect(s.x, s.y, 1, 1); }
+}
+const pad6 = n => String(Math.min(n, 999999)).padStart(6, '0');
+function drawHud() {
+  ctx.fillStyle = '#0d0b1f'; ctx.fillRect(0, 0, W, TOP);
+  const p1 = players[0], p2 = players[1];
+  txt('1UP', 28, 0, '#5fe3b0', 8); txt(pad6(p1 ? p1.score : 0), 32, 8, '#fff', 8);
+  txt('HI-SCORE', 128, 0, '#ff6fa8', 8); txt(pad6(hi), 128, 8, '#fff', 8);
+  if (p2) { txt('2UP', 228, 0, '#ffb36b', 8); txt(pad6(p2.score), 224, 8, '#fff', 8); }
+  else { txt('2UP', 228, 0, '#4a4478', 8); txt('------', 224, 8, '#4a4478', 8); }
+}
+function drawLives() {
+  players.forEach((p, i) => {
+    if (p.state === 'out') return;
+    const x = i === 0 ? 4 : W - 12;
+    for (let k = 0; k < Math.min(p.lives - 1, 5); k++) {
+      const y = BOTTOM - 14 - k * 9;
+      ell(x + 4, y + 4, 3.5, 3.5, HERO[i].body, HERO[i].dark);
+      ctx.fillStyle = '#1a1030'; ctx.fillRect(x + 2, y + 3, 1, 1); ctx.fillRect(x + 5, y + 3, 1, 1);
+    }
+  });
+  txt(String(round), 8, TOP + 2, '#fff', 8);
+}
+function banner(text, y, col, size = 8) {
+  ctx.font = size + 'px ' + PIX;
+  const w = ctx.measureText(text).width + 16;
+  ctx.fillStyle = 'rgba(13,11,31,0.85)'; ctx.fillRect(W / 2 - w / 2, y - 4, w, size + 8);
+  txt(text, W / 2, y, col, size);
+}
+function drawFx() {
+  for (const q of parts) {
+    const a = 1 - q.t / 16;
+    ctx.globalAlpha = Math.max(0, a);
+    if (q.kind === 'ring') { ctx.beginPath(); ctx.arc(q.x, q.y, 6 + q.t * 0.8, 0, Math.PI * 2); ctx.strokeStyle = q.col; ctx.lineWidth = 1; ctx.stroke(); }
+    else { ctx.fillStyle = q.col; ctx.fillRect(q.x - 1, q.y - 1, 2, 2); }
+  }
+  ctx.globalAlpha = 1;
+  for (const q of popups) txt(q.text, q.x, q.y, q.color, 8);
+}
+
+function renderPlayfield() {
+  drawBackground();
+  if (state === 'trans' && trans) {
+    const e = trans.t / 90, k = e * e * (3 - 2 * e);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, TOP, W, LH); ctx.clip();
+    ctx.drawImage(trans.old, 0, TOP - LH * k);
+    ctx.drawImage(levelCanvas, 0, TOP + LH * (1 - k));
+    ctx.restore();
+    drawHud();
+    if (paused) banner('PAUSE', 104, '#fff', 16);
+    return;
+  }
+  ctx.drawImage(levelCanvas, 0, TOP);
+  for (const it of items) drawItem(it);
+  for (const e of enemies) {
+    if (e.state === 'walk') drawFoe(e.x, e.y, e.dir, { angry: e.angry, quiz: e.quiz, step: e.onGround ? (Math.floor(e.anim / 8) % 2 ? 1 : -1) : 0 });
+    else if (e.state === 'dead') drawFoe(e.x, e.y, 1, { dead: true, quiz: e.quiz, rot: e.t * 0.35 });
+  }
+  for (const b of bubbles) drawBubble(b);
+  for (const p of players) {
+    if (p.state === 'out') continue;
+    if (p.state === 'dying') { drawHero(p.id, p.x, p.y, p.dir, { dead: true, rot: (90 - p.dt) * 0.3 }); continue; }
+    if (p.inv > 0 && Math.floor(p.inv / 4) % 2) continue;
+    const sq = p.onGround ? 1 : (p.vy < 0 ? 1.08 : 0.95);
+    drawHero(p.id, p.x, p.y, p.dir, { shoot: p.shootAnim > 0, sq, step: p.onGround && p.vx ? (Math.floor(p.anim / 6) % 2 ? 1 : -1) : 0 });
+  }
+  if (ghost) drawGhost(ghost);
+  drawFx();
+  drawHud();
+  drawLives();
+  if (intro > 0) { banner('ROUND ' + round, 96, '#fff', 8); if (intro < 60) banner('READY?', 116, '#ffe066', 8); }
+  if (hurryT > 0 && Math.floor(hurryT / 8) % 2) banner('HURRY UP!', 104, '#ff5a6e', 16);
+  if (clearT > 0 && clearT < 200) banner('ROUND CLEAR!', 104, '#9fffe0', 8);
+  if (paused && state === 'play') { ctx.fillStyle = 'rgba(13,11,31,0.6)'; ctx.fillRect(0, TOP, W, LH); banner('PAUSE', 104, '#fff', 16); }
+}
+function renderTitle() {
+  drawBackground();
+  for (const tb of titleBubbles) { ctx.beginPath(); ctx.arc(tb.x, tb.y, tb.r, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(143,245,207,0.35)'; ctx.lineWidth = 1; ctx.stroke(); }
+  const bob = Math.sin(frameN * 0.06) * 3;
+  txt('MONGLE', W / 2, 30 + bob * 0.3, '#5fe3b0', 24);
+  txt('POP POP!', W / 2, 62 - bob * 0.3, '#ffb36b', 24);
+  ctx.save(); ctx.translate(30, 156 + bob); ctx.scale(2.4, 2.4); drawHero(0, -6, -14, 1, { step: Math.floor(frameN / 15) % 2 ? 1 : -1 }); ctx.restore();
+  ctx.save(); ctx.translate(226, 156 - bob); ctx.scale(2.4, 2.4); drawHero(1, -6, -14, -1, { step: Math.floor(frameN / 15) % 2 ? -1 : 1 }); ctx.restore();
+  const opts = ['1 PLAYER', '2 PLAYERS'];
+  opts.forEach((s, i) => txt(s, W / 2 + 6, 112 + i * 16, menuSel === i ? '#fff' : '#6d6799', 8));
+  ctx.beginPath(); ctx.arc(W / 2 - 46, 116 + menuSel * 16, 4, 0, Math.PI * 2); ctx.strokeStyle = '#8ff5cf'; ctx.lineWidth = 1.2; ctx.stroke();
+  txt('HI ' + pad6(hi), W / 2, 160, '#ff6fa8', 8);
+  if (Math.floor(frameN / 30) % 2) txt('PRESS ENTER', W / 2, 184, '#ffe066', 8);
+  ctx.font = '14px Jua, "Malgun Gothic", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#ffe066'; ctx.fillText('맞춤법을 고쳐라!', W / 2, 90);
+}
+function renderGameOver() {
+  renderPlayfield();
+  ctx.fillStyle = 'rgba(13,11,31,0.7)'; ctx.fillRect(0, TOP, W, LH);
+  banner('GAME OVER', 90, '#ff5a6e', 16);
+  if (quizStats.total) txt('QUIZ ' + quizStats.right + '/' + quizStats.total, W / 2, 114, '#9fffe0', 8);
+  if (goT > 60 && entryEl.hidden && Math.floor(frameN / 30) % 2) txt('PRESS ENTER', W / 2, 134, '#ffe066', 8);
+}
+function render() {
+  ctx.imageSmoothingEnabled = false;
+  if (state === 'title') renderTitle();
+  else if (state === 'gameover') renderGameOver();
+  else renderPlayfield();
+}
+
+/* ---------- info drawer art: jelly list and map thumbnails ---------- */
+(function buildInfoArt() {
+  const jl = document.getElementById('jellyList');
+  JELLY.forEach((J, i) => {
+    const row = document.createElement('div'); row.className = 'jelly';
+    const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+    const g = c.getContext('2d');
+    withCtx(g, () => { ctx.save(); ctx.translate(12, 20); ctx.scale(1.4, 1.4); drawJelly(0, 0, i, 0); ctx.restore(); });
+    const d = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = J.name;
+    const s = document.createElement('span'); s.textContent = J.when + ' ';
+    const em = document.createElement('em'); em.textContent = J.pts.toLocaleString() + 'P';
+    s.appendChild(em); d.append(b, s); row.append(c, d); jl.appendChild(row);
+  });
+  const ml = document.getElementById('mapList');
+  LEVELS.forEach((L, i) => {
+    const card = document.createElement('div'); card.className = 'map';
+    const c = document.createElement('canvas'); c.width = W; c.height = LH;
+    const g = c.getContext('2d');
+    const P = parseLevel(L);
+    withCtx(g, () => {
+      ctx.fillStyle = '#0d0b1f'; ctx.fillRect(0, 0, W, LH);
+      ctx.drawImage(renderLevel(P.grid, L.pal), 0, 0);
+      for (const s of P.spawns) drawFoe(s.x, s.y - TOP, 1);
+    });
+    const d = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = 'ROUND ' + (i + 1) + ' · ' + L.name;
+    const s = document.createElement('span'); s.textContent = L.note + ' · 적 ' + P.spawns.length + '마리';
+    d.append(b, s); card.append(c, d); ml.appendChild(card);
+  });
+})();
+
+/* ---------- shared leaderboard (db capability) with local fallback ---------- */
+const LOCAL_KEY = 'mongle-spell-scores';
+let db = null, myId = null, boardState = 'loading', boardRows = [], sheetBusy = false;
+let entryQueue = [];
+const entryEl = document.getElementById('entry'), entryForm = document.getElementById('entryForm');
+const entryInfo = document.getElementById('entryInfo'), entryName = document.getElementById('entryName');
+const boardBody = document.getElementById('boardBody'), boardStatus = document.getElementById('boardStatus');
+const toastEl = document.getElementById('toast');
+
+function localScores() {
+  try { const v = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+function saveLocal(entry) {
+  const l = localScores(); l.push(entry); l.sort((a, b) => b.score - a.score);
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(l.slice(0, 10))); } catch (e) {}
+}
+function currentBoard() { return (boardState === 'shared' || boardState === 'sheet') ? boardRows : localScores(); }
+function qualifies(score, board) { return score > 0 && (board.length < 10 || score > (board[board.length - 1].score || 0)); }
+function syncHi() {
+  const top = currentBoard()[0];
+  hi = Math.max(localHi, top && typeof top.score === 'number' ? top.score : 0, ...players.map(p => p.score));
+}
+function fmtDate(iso) {
+  const d = new Date(iso); if (isNaN(d)) return '';
+  return (d.getMonth() + 1) + '/' + d.getDate();
+}
+function renderBoard() {
+  const msg = {
+    loading: '순위표를 불러오는 중이에요…',
+    slow: '순위표를 아직 불러오지 못했어요. 잠시 뒤에 다시 열어 보세요.',
+    shared: '이 게임 링크로 들어온 모든 사람이 함께 쓰는 TOP 10이에요.',
+    sheet: '이 게임 주소로 플레이한 모든 사람이 함께 쓰는 TOP 10이에요.',
+    offline: '순위표 서버에 연결하지 못해서 이 기기에 저장된 기록만 보여요. 잠시 뒤 다시 열어 보세요.',
+    local: '이 기기에 저장된 TOP 10 기록이에요.',
+  }[boardState];
+  boardStatus.textContent = msg;
+  const rows = currentBoard();
+  boardBody.textContent = '';
+  if (!rows.length) {
+    const tr = document.createElement('tr'); const td = document.createElement('td');
+    td.colSpan = 6; td.className = 'empty'; td.textContent = '아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!';
+    tr.appendChild(td); boardBody.appendChild(tr); return;
+  }
+  rows.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    if (i === 0) tr.className = 'top1';
+    if (myId && r.by === myId) tr.classList.add('mine');
+    const cells = [
+      String(i + 1),
+      String(r.name || '익명').slice(0, 10),
+      Number(r.score || 0).toLocaleString(),
+      String(r.round || 1),
+      r.mode === 2 ? '2인 · ' + (r.player === 2 ? '글이' : '몽이') : '1인',
+      fmtDate(r.at),
+    ];
+    cells.forEach((v, k) => { const td = document.createElement('td'); td.textContent = v; if (k === 2 || k === 3) td.className = 'num'; tr.appendChild(td); });
+    boardBody.appendChild(tr);
+  });
+}
+renderBoard();
+
+(async () => {
+  const timer = setTimeout(() => { if (boardState === 'loading') { boardState = 'slow'; renderBoard(); } }, 10000);
+  let d = null;
+  try { d = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { d = null; }
+  if (!d) {
+    clearTimeout(timer);
+    if (RANKING_URL) { await fetchSheetTop(); return; }
+    boardState = 'local'; renderBoard(); syncHi(); return;
+  }
+  db = d;
+  try { const u = await window.claude.use('user'); myId = u ? await u.id() : null; } catch (e) { myId = null; }
+  db.collection('scores').orderBy('score', 'desc').limit(10).onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    boardRows = snap.docs.map(x => x.data()).filter(r => r && typeof r.score === 'number');
+    boardState = 'shared'; renderBoard(); syncHi();
+  }, () => { clearTimeout(timer); boardState = 'local'; renderBoard(); syncHi(); });
+})();
+
+// Google Sheets ranking (Apps Script web app)
+async function fetchSheetTop() {
+  if (!RANKING_URL || db || sheetBusy) return;
+  sheetBusy = true;
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 10000);
+  try {
+    const res = await fetch(RANKING_URL + '?action=top&ver=' + encodeURIComponent(RANKING_VER) + '&t=' + Date.now(), { signal: ac.signal });
+    const j = await res.json();
+    if (!j || !Array.isArray(j.rows)) throw new Error('bad response');
+    boardRows = j.rows.filter(r => r && typeof r.score === 'number').slice(0, 10);
+    boardState = 'sheet';
+  } catch (e) {
+    if (boardState !== 'sheet') boardState = 'offline';
+  } finally {
+    clearTimeout(to); sheetBusy = false; renderBoard(); syncHi();
+  }
+}
+async function submitSheet(entry) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);
+  try {
+    const res = await fetch(RANKING_URL, {
+      method: 'POST', signal: ac.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ ver: RANKING_VER }, entry)),
+    });
+    const j = await res.json();
+    if (!j || !j.ok) throw new Error('rejected');
+    await fetchSheetTop();
+    return 'shared';
+  } catch (e) { return 'local'; }
+  finally { clearTimeout(to); }
+}
+
+async function submitScore(entry) {
+  saveLocal(entry);
+  if (!db && RANKING_URL) return submitSheet(entry);
+  if (!db || boardState === 'local') return 'local';
+  const doc = Object.assign({}, entry, { by: myId || null });
+  try { await db.collection('scores').add(doc); return 'shared'; }
+  catch (e) {
+    if (e && e.code === 'unavailable') {
+      await new Promise(r => setTimeout(r, 600 + Math.random() * 800));
+      try { await db.collection('scores').add(doc); return 'shared'; } catch (_) {}
+    }
+    return 'local';
+  }
+}
+let toastTimer = 0;
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
+}
+let currentEntry = null;
+function showNextEntry() {
+  if (state !== 'gameover') return;
+  currentEntry = entryQueue.shift() || null;
+  if (!currentEntry) { entryEl.hidden = true; cv.focus(); return; }
+  const who = numPlayers === 2 ? (currentEntry.id === 0 ? '몽이(1P) ' : '글이(2P) ') : '';
+  entryInfo.textContent = '';
+  const strong = document.createElement('strong'); strong.textContent = currentEntry.score.toLocaleString() + '점';
+  entryInfo.append(who, strong, ' · ROUND ' + currentEntry.round + ' · 맞춤법 ' + quizStats.right + '/' + quizStats.total + ' 정답. 랭킹에 올릴 닉네임을 적어 주세요.');
+  try { entryName.value = localStorage.getItem('mongle-name-' + currentEntry.id) || ''; } catch (e) { entryName.value = ''; }
+  entryEl.hidden = false;
+  setTimeout(() => entryName.focus(), 50);
+}
+entryForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!currentEntry) return;
+  const name = entryName.value.replace(/\s+/g, ' ').trim().slice(0, 10) || '익명';
+  try { localStorage.setItem('mongle-name-' + currentEntry.id, name); } catch (_) {}
+  const entry = { name, score: currentEntry.score, round: currentEntry.round, mode: numPlayers, player: currentEntry.id + 1, at: new Date().toISOString() };
+  const btn = entryForm.querySelector('.save'); btn.disabled = true;
+  const where = await submitScore(entry);
+  btn.disabled = false;
+  if (where === 'local') { renderBoard(); toast('이 기기에 기록을 저장했어요'); }
+  else toast('랭킹에 올렸어요!');
+  syncHi();
+  showNextEntry();
+});
+document.getElementById('entrySkip').addEventListener('click', () => showNextEntry());
+
+/* ---------- loop ---------- */
+let last = performance.now(), acc = 0;
+const STEP = 1000 / 60;
+function frame(now) {
+  acc += Math.min(100, now - last); last = now;
+  while (acc >= STEP) { update(); acc -= STEP; }
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+cv.focus();
+})();
+</script>
+
+</body>
+</html>
